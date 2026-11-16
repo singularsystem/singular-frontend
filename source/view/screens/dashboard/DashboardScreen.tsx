@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
+import { QuotaIndicator } from "@/source/view/components/plan/QuotaIndicator";
 import { estados, tiposDeficiencia } from "@/lib/constants";
 import {
   BookOpen,
@@ -756,9 +757,12 @@ export function DashboardScreen() {
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="flex items-center justify-between space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight text-brand-navy">
-          Dashboard
-        </h2>
+        <div className="flex items-center gap-3">
+          <h2 className="text-3xl font-bold tracking-tight text-brand-navy">
+            Dashboard
+          </h2>
+          <QuotaIndicator />
+        </div>
         <Button
           variant="outline"
           className="gap-2"

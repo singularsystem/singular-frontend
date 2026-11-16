@@ -2,17 +2,19 @@ import { IssuerProfile, UpdateIssuerProfileDto } from "../entities/issuer-profil
 
 export class IssuerProfileRepository {
   private apiUrl: string;
+  private secureFetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
-  constructor(apiUrl?: string) {
+  constructor(
+    secureFetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>,
+    apiUrl?: string
+  ) {
+    this.secureFetch = secureFetch;
     this.apiUrl = apiUrl || process.env.NEXT_PUBLIC_API_URL || "";
   }
 
-  async getProfile(token: string): Promise<IssuerProfile> {
-    const res = await fetch(`${this.apiUrl}/api/v1/issuer-profile`, {
+  async getProfile(): Promise<IssuerProfile> {
+    const res = await this.secureFetch(`${this.apiUrl}/api/v1/issuer-profile`, {
       method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
     });
 
     if (!res.ok) {
@@ -22,12 +24,11 @@ export class IssuerProfileRepository {
     return await res.json();
   }
 
-  async updateProfile(dto: UpdateIssuerProfileDto, token: string): Promise<IssuerProfile> {
-    const res = await fetch(`${this.apiUrl}/api/v1/issuer-profile`, {
+  async updateProfile(dto: UpdateIssuerProfileDto): Promise<IssuerProfile> {
+    const res = await this.secureFetch(`${this.apiUrl}/api/v1/issuer-profile`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(dto),
     });
@@ -40,15 +41,12 @@ export class IssuerProfileRepository {
     return await res.json();
   }
 
-  async uploadLogo(file: File, token: string): Promise<{ logoUrl: string }> {
+  async uploadLogo(file: File): Promise<{ logoUrl: string }> {
     const formData = new FormData();
     formData.append("file", file);
 
-    const res = await fetch(`${this.apiUrl}/api/v1/issuer-profile/logo`, {
+    const res = await this.secureFetch(`${this.apiUrl}/api/v1/issuer-profile/logo`, {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
       body: formData,
     });
 

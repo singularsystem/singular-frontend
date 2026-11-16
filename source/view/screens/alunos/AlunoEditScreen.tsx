@@ -26,6 +26,7 @@ import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useFetchCitiesByUf } from "@/hooks/useFetchCitiesByUf";
 import { useFetchSchoolsByCity } from "@/hooks/useFetchSchools";
+import { usePlanStatus } from "@/source/view-model/plan";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { User, GraduationCap, FileText, ArrowLeft, Eye } from "lucide-react";
 
@@ -36,6 +37,7 @@ interface AlunoEditScreenProps {
 export function AlunoEditScreen({ id }: AlunoEditScreenProps) {
   const router = useRouter();
   const { toast } = useToast();
+  const { isPrivatePlan, isReadOnly } = usePlanStatus();
   const { state, updateField, submit } = useAlunoEdit(id);
   const [showConfirm, setShowConfirm] = useState(false);
 
@@ -285,7 +287,9 @@ export function AlunoEditScreen({ id }: AlunoEditScreenProps) {
               <GraduationCap className="h-5 w-5" />
               <span className="text-sm font-bold uppercase tracking-wider">Seção 02</span>
             </div>
-            <CardTitle className="text-2xl">Dados Escolares</CardTitle>
+            <CardTitle className="text-2xl">
+              Dados Escolares {isPrivatePlan && <span className="text-base font-normal text-muted-foreground">(opcional)</span>}
+            </CardTitle>
             <CardDescription>Informações sobre a unidade de ensino e série atual.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -418,7 +422,8 @@ export function AlunoEditScreen({ id }: AlunoEditScreenProps) {
             form="edicao-aluno-form"
             size="lg"
             className="bg-brand-navy hover:bg-blue-800 px-8 shadow-md"
-            disabled={state.isLoading}
+            disabled={state.isLoading || isReadOnly}
+            title={isReadOnly ? "Assinatura vencida: apenas consulta é permitida." : undefined}
           >
             {state.isLoading ? "Salvando..." : "Salvar Alterações"}
           </Button>

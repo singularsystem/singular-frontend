@@ -20,6 +20,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAuth } from "@/contexts/auth-context";
+import { formatOptionalText, useAlunosWrite } from "@/source/view-model/plan";
 import { getDocumentTypeLabel } from "../../../model/entities/alunos/AlunoEntity";
 import { DetalhesEstudanteCard } from "../../components/alunos/DetalhesEstudanteCard";
 import { useToast } from "@/hooks/use-toast";
@@ -36,9 +37,7 @@ export function AlunoDetailsScreen({ id }: AlunoDetailsScreenProps) {
   const [mostrarHistorico, setMostrarHistorico] = useState(false);
   const [dragOver, setDragOver] = useState(false);
 
-  const isAdmin = user?.roles?.some(r => r.toLowerCase() === "admin");
-  const isSecretary = user?.roles?.some(r => r.toLowerCase() === "secretary");
-  const canRemove = isAdmin || isSecretary;
+  const { canEditOrRemove } = useAlunosWrite();
 
   const handleOpenDocument = (docId: string, type: string) => {
     const route = getDocumentUrl(docId, type);
@@ -127,7 +126,7 @@ export function AlunoDetailsScreen({ id }: AlunoDetailsScreenProps) {
         aluno={aluno}
         onBack={() => router.push("/alunos")}
         onEdit={() => router.push(`/alunos/${id}/editar`)}
-        canEdit={canRemove}
+        canEdit={canEditOrRemove}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-8">
@@ -156,16 +155,14 @@ export function AlunoDetailsScreen({ id }: AlunoDetailsScreenProps) {
                   {aluno.sex}
                 </p>
               </div>
-              {aluno.schoolName && (
-                <div className="space-y-2">
-                  <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest">
-                    Escola
-                  </span>
-                  <p className="text-slate-800 font-semibold text-sm md:text-base leading-relaxed">
-                    {aluno.schoolName}
-                  </p>
-                </div>
-              )}
+              <div className="space-y-2">
+                <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                  Escola
+                </span>
+                <p className="text-slate-800 font-semibold text-sm md:text-base leading-relaxed">
+                  {formatOptionalText(aluno.schoolName)}
+                </p>
+              </div>
               <div className="space-y-2">
                 <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest">
                   Endereço
@@ -320,7 +317,7 @@ export function AlunoDetailsScreen({ id }: AlunoDetailsScreenProps) {
                       <a href={att.url} download={att.fileName || att.name} className="p-2 text-slate-500 hover:text-green-600 rounded-lg hover:bg-white transition-colors">
                         <Download className="w-4 h-4" />
                       </a>
-                      {canRemove && (
+                      {canEditOrRemove && (
                         <Button
                           variant="ghost"
                           size="icon"

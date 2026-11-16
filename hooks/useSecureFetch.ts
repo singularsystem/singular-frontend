@@ -3,14 +3,31 @@ export const dynamic = "force-dynamic";
 import { useAuth } from "@/contexts/auth-context";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef } from "react";
+import { classifyBlock, parseBlockBody } from "@/source/infrastructure/plan/classifyBlock";
+import { planEvents } from "@/source/infrastructure/plan/planEvents";
 
 type SecureFetchOptions = RequestInit & {
   auth?: boolean;
 };
 
 export function useSecureFetch() {
-  const { token, logout } = useAuth();
-  const router = useRouter();
+  let token: string | null = null;
+  let logout: () => Promise<void> | void = () => {};
+  try {
+    const auth = useAuth();
+    token = auth.token;
+    logout = auth.logout;
+  } catch {
+    // Fallback when outside AuthProvider (e.g., isolated unit tests)
+  }
+
+  let router: any = null;
+  try {
+    router = useRouter();
+  } catch {
+    // Fallback when outside Next.js Router context
+  }
+
   const hasLoggedOutRef = useRef(false);
 
   const secureFetch = useCallback(
@@ -42,6 +59,25 @@ export function useSecureFetch() {
           }
 
           throw new Error("Sessão expirada. Faça login novamente.");
+        }
+
+        if (response.status === 402 || response.status === 403) {
+          try {
+            const cloned = response.clone();
+            const parsed = await parseBlockBody(cloned);
+            const noticeType = classifyBlock(response.status, parsed);
+            if (noticeType !== "none" && parsed?.errorCode) {
+              planEvents.emit({
+                type: noticeType,
+                status: response.status,
+                errorCode: parsed.errorCode,
+                message: parsed.message,
+                data: parsed.data,
+              });
+            }
+          } catch {
+            // Non-blocking: swallow error to not interfere with response reading
+          }
         }
 
         return response;

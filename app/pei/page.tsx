@@ -38,6 +38,7 @@ import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/auth-context";
 import { useDeletePEI, useFetchPEIs } from "@/hooks/useFetchPEI";
 import { useSecureFetch } from "@/hooks/useSecureFetch";
+import { usePlanStatus } from "@/source/view-model/plan";
 import { getPageNumbers } from "@/lib/utils";
 import { Student } from "@/types/aluno";
 import { Filters } from "@/types/filters";
@@ -52,6 +53,7 @@ export default function Pei() {
   const [searchTerm, setSearchTerm] = useState("");
   const [openSelecaoStudents, setOpenSelecaoStudents] = useState(false);
   const { user, token, isLoading: authLoading } = useAuth();
+  const { isReadOnly } = usePlanStatus();
   const { secureFetch } = useSecureFetch();
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
   const [refreshTrigger, setRefreshTrigger] = useState(0);
@@ -274,7 +276,12 @@ const [mySummary, setMySummary] = useState({
             <Button
               onClick={() => setOpenSelecaoStudents(true)}
               className="bg-brand-navy hover:bg-blue-800"
-              disabled={fetchLoading}
+              disabled={fetchLoading || isReadOnly}
+              title={
+                isReadOnly
+                  ? "Ação não permitida com assinatura em atraso ou vencida."
+                  : undefined
+              }
             >
               <Plus className="mr-2 h-4 w-4" />
               Novo PEI
@@ -517,7 +524,14 @@ const [mySummary, setMySummary] = useState({
                         {(userRole === "teacher" || userRole === "admin") &&
                           plano.teacherSign !== true && (
                             <DropdownMenuItem
-                              onClick={() => handleRemove(plano)}
+                              onClick={() => !isReadOnly && handleRemove(plano)}
+                              disabled={isReadOnly}
+                              title={
+                                isReadOnly
+                                  ? "Ação não permitida com assinatura em atraso ou vencida."
+                                  : undefined
+                              }
+                              className={isReadOnly ? "opacity-50 cursor-not-allowed" : ""}
                             >
                               <Trash className="mr-2 h-4 w-4" />
                               Excluir

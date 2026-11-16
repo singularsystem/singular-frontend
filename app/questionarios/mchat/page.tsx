@@ -33,6 +33,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useAuth } from "@/contexts/auth-context";
+import { useSecureFetch } from "@/hooks/useSecureFetch";
 import { useToast } from "@/hooks/use-toast";
 import { useFetchQuestionnairesMCHAT } from "@/hooks/useFetchMCHATQuestionnaire";
 import { Student } from "@/types/aluno";
@@ -59,6 +60,7 @@ export default function MCHATRPage() {
   const [error, setError] = useState<string | null>(null);
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
   const { user, token } = useAuth();
+  const { secureFetch } = useSecureFetch();
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [showConfirm, setShowConfirm] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -156,13 +158,12 @@ export default function MCHATRPage() {
   const confirmRemove = async () => {
     if (selectedId) {
       try {
-        const response = await fetch(
+        const response = await secureFetch(
           `${apiUrl}/api/v1/mchat-questionnaires/${selectedId}`,
           {
             method: "DELETE",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
             },
           },
         );

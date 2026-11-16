@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { IssuerProfile, UpdateIssuerProfileDto } from "../../model/entities/issuer-profile";
 import { IssuerProfileRepository } from "../../model/repositories/issuer-profile.repository";
+import { useSecureFetch } from "@/hooks/useSecureFetch";
 
-export function useIssuerProfileViewModel(token: string | null) {
+export function useIssuerProfileViewModel(token?: string | null) {
   const [profile, setProfile] = useState<IssuerProfile | null>(null);
   const [displayName, setDisplayName] = useState("");
   const [professionalRegistration, setProfessionalRegistration] = useState("");
@@ -15,14 +16,14 @@ export function useIssuerProfileViewModel(token: string | null) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const repository = new IssuerProfileRepository();
+  const { secureFetch } = useSecureFetch();
+  const repository = useMemo(() => new IssuerProfileRepository(secureFetch), [secureFetch]);
 
   const loadProfile = useCallback(async () => {
-    if (!token) return;
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const data = await repository.getProfile(token);
+      const data = await repository.getProfile();
       setProfile(data);
       setDisplayName(data.displayName || "");
       setProfessionalRegistration(data.professionalRegistration || "");
@@ -39,7 +40,7 @@ export function useIssuerProfileViewModel(token: string | null) {
     } finally {
       setIsLoading(false);
     }
-  }, [token]);
+  }, [repository]);
 
   useEffect(() => {
     loadProfile();
@@ -55,7 +56,6 @@ export function useIssuerProfileViewModel(token: string | null) {
   };
 
   const saveProfile = async (): Promise<boolean> => {
-    if (!token) return false;
     setIsSaving(true);
     setErrorMessage(null);
     setSuccessMessage(null);
@@ -68,11 +68,11 @@ export function useIssuerProfileViewModel(token: string | null) {
         email: email.trim() || null,
       };
 
-      const updated = await repository.updateProfile(dto, token);
+      const updated = await repository.updateProfile(dto);
       setProfile(updated);
 
       if (selectedFile) {
-        const logoRes = await repository.uploadLogo(selectedFile, token);
+        const logoRes = await repository.uploadLogo(selectedFile);
         setLogoPreviewUrl(logoRes.logoUrl);
         setSelectedFile(null);
       }

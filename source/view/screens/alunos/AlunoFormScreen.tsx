@@ -27,6 +27,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useFetchCitiesByUf } from "@/hooks/useFetchCitiesByUf";
 import { useFetchSchoolsByCity } from "@/hooks/useFetchSchools";
 import { useAuth } from "@/contexts/auth-context";
+import { usePlanStatus } from "@/source/view-model/plan";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { User, GraduationCap, FileText, ArrowLeft } from "lucide-react";
 
@@ -34,6 +35,7 @@ export function AlunoFormScreen() {
   const router = useRouter();
   const { toast } = useToast();
   const { user } = useAuth();
+  const { isPrivatePlan, isReadOnly } = usePlanStatus();
   const { state, updateField, submit } = useAlunoForm();
   const [showConfirm, setShowConfirm] = useState(false);
   const isSecretary = user?.roles?.includes("Secretary");
@@ -257,7 +259,9 @@ export function AlunoFormScreen() {
               <GraduationCap className="h-5 w-5" />
               <span className="text-sm font-bold uppercase tracking-wider">Seção 02</span>
             </div>
-            <CardTitle className="text-2xl">Dados Escolares</CardTitle>
+            <CardTitle className="text-2xl">
+              Dados Escolares {isPrivatePlan && <span className="text-base font-normal text-muted-foreground">(opcional)</span>}
+            </CardTitle>
             <CardDescription>Informações sobre a unidade de ensino e série atual.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -390,7 +394,8 @@ export function AlunoFormScreen() {
             form="cadastro-aluno-form"
             size="lg"
             className="bg-brand-navy hover:bg-blue-800 px-8 shadow-md text-white"
-            disabled={state.isLoading}
+            disabled={state.isLoading || isReadOnly}
+            title={isReadOnly ? "Assinatura vencida: apenas consulta é permitida." : undefined}
           >
             {state.isLoading ? "Cadastrando..." : "Finalizar Cadastro"}
           </Button>

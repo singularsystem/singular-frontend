@@ -55,10 +55,12 @@ import { PAEEEntity } from "../../../model/entities/paee/PAEEEntity";
 import { usePaeeList } from "../../hooks/paee/usePaeeList";
 import { PaeeTableSkeleton } from "../../components/paee/PaeeTableSkeleton";
 import { useSecureFetch } from "@/hooks/useSecureFetch";
+import { usePlanStatus } from "@/source/view-model/plan";
 
 export function PaeeScreen() {
   const router = useRouter();
   const { user, isLoading: authLoading } = useAuth();
+  const { isReadOnly } = usePlanStatus();
   
   const {
     state,
@@ -250,7 +252,12 @@ export function PaeeScreen() {
             <Button
               onClick={() => setOpenSelecaoStudents(true)}
               className="bg-brand-navy hover:bg-blue-800 text-white"
-              disabled={state.isLoading}
+              disabled={state.isLoading || isReadOnly}
+              title={
+                isReadOnly
+                  ? "Ação não permitida com assinatura em atraso ou vencida."
+                  : undefined
+              }
             >
               <Plus className="mr-2 h-4 w-4" />
               Novo PAEE
@@ -464,19 +471,36 @@ export function PaeeScreen() {
                         </Link>
                       )}
                       {userRole === "teacher" && (
-                        <Link href={`/paee/plano/${plano.id}/editar`} title="Editar">
-                          <Button variant="ghost" size="icon" className="rounded-full h-8 w-8 text-amber-600 hover:text-amber-800 hover:bg-amber-50">
+                        isReadOnly ? (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="rounded-full h-8 w-8 text-amber-600 opacity-50 cursor-not-allowed"
+                            disabled={true}
+                            title="Ação não permitida com assinatura em atraso ou vencida."
+                          >
                             <Pencil className="h-4 w-4" />
                           </Button>
-                        </Link>
+                        ) : (
+                          <Link href={`/paee/plano/${plano.id}/editar`} title="Editar">
+                            <Button variant="ghost" size="icon" className="rounded-full h-8 w-8 text-amber-600 hover:text-amber-800 hover:bg-amber-50">
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                          </Link>
+                        )
                       )}
                       {(userRole === "teacher" || userRole === "admin") && plano.teacherSign !== true && (
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="rounded-full h-8 w-8 text-red-600 hover:text-red-800 hover:bg-red-50"
-                          onClick={() => handleRemove(plano)}
-                          title="Excluir"
+                          className={`rounded-full h-8 w-8 text-red-600 hover:text-red-800 hover:bg-red-50 ${isReadOnly ? "opacity-50 cursor-not-allowed" : ""}`}
+                          onClick={() => !isReadOnly && handleRemove(plano)}
+                          disabled={isReadOnly}
+                          title={
+                            isReadOnly
+                              ? "Ação não permitida com assinatura em atraso ou vencida."
+                              : "Excluir"
+                          }
                         >
                           <Trash className="h-4 w-4" />
                         </Button>

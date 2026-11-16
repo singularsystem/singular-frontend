@@ -33,6 +33,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useAuth } from "@/contexts/auth-context";
+import { useSecureFetch } from "@/hooks/useSecureFetch";
 import { useToast } from "@/hooks/use-toast";
 import { useFetchQuestionnairesCARSChildhood } from "@/hooks/useFetchCARSQuestionnaire";
 import { downloadBase64File } from "@/lib/utils";
@@ -61,6 +62,7 @@ export default function CARSChildhoodPage() {
   const [error, setError] = useState<string | null>(null);
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
   const { user, token } = useAuth();
+  const { secureFetch } = useSecureFetch();
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [showConfirm, setShowConfirm] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -140,11 +142,10 @@ export default function CARSChildhoodPage() {
 
   const handleGeneratePDF = async () => {
     try {
-      const response = await fetch(`${apiUrl}/api/v1/files/name=cars`, {
+      const response = await secureFetch(`${apiUrl}/api/v1/files/name=cars`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
       });
 
@@ -207,13 +208,12 @@ export default function CARSChildhoodPage() {
   const confirmRemove = async () => {
     if (selectedId) {
       try {
-        const response = await fetch(
+        const response = await secureFetch(
           `${apiUrl}/api/v1/cars-questionnaires/${selectedId}`,
           {
             method: "DELETE",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
             },
           },
         );

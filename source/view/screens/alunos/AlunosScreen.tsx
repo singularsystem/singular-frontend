@@ -36,6 +36,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useAuth } from "@/contexts/auth-context";
+import { QuotaIndicator } from "@/source/view/components/plan/QuotaIndicator";
+import { formatOptionalText, useAlunosWrite, usePlanAccess } from "@/source/view-model/plan";
 import {
   Eye,
   Pencil,
@@ -112,11 +114,8 @@ export function AlunosScreen() {
   }, [importState.error, toast]);
 
 
-  const userRoles = Array.isArray(user?.roles)
-    ? user!.roles.map((r) => r.toLowerCase())
-    : [];
-  const isAdmin = userRoles.includes("admin");
-  const isSecretary = userRoles.includes("secretary");
+  const alunosWrite = useAlunosWrite();
+  const { allowed: canImport } = usePlanAccess("alunosImportacao");
 
   const totalPages = Math.ceil(listState.total / listState.pageSize);
 
@@ -160,11 +159,14 @@ export function AlunosScreen() {
   return (
     <main className="flex-1 p-6 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden">
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
-        <h1 className="text-3xl font-bold tracking-tight text-brand-navy">
-          Alunos
-        </h1>
+        <div className="flex items-center gap-3">
+          <h1 className="text-3xl font-bold tracking-tight text-brand-navy">
+            Alunos
+          </h1>
+          <QuotaIndicator />
+        </div>
         <div className="flex flex-wrap gap-2">
-          {(isAdmin || isSecretary) && (
+          {canImport && (
             <>
               <Button
                 type="button"
@@ -248,10 +250,19 @@ export function AlunosScreen() {
             )}
           </Button>
 
-          {(isAdmin || isSecretary) && (
+          {alunosWrite.canWrite && (
             <Button
               onClick={() => router.push("/alunos/cadastro")}
               className="bg-brand-navy hover:bg-blue-800"
+              disabled={!alunosWrite.canCreate}
+              title={
+                !alunosWrite.canCreate
+                  ? alunosWrite.createDisabledReason
+                  : undefined
+              }
+              aria-describedby={
+                !alunosWrite.canCreate ? "novo-aluno-disabled-reason" : undefined
+              }
             >
               <Plus className="mr-2 h-4 w-4" />
               Novo Aluno
@@ -301,10 +312,10 @@ export function AlunosScreen() {
                 <TableRow key={aluno.id}>
                   <TableCell className="font-medium text-brand-navy">{aluno.fullName}</TableCell>
                   <TableCell className="text-gray-800">{aluno.dataNascimento}</TableCell>
-                  <TableCell className="text-gray-800">{aluno.schoolName}</TableCell>
-                  <TableCell className="text-gray-800">{aluno.serie}</TableCell>
-                  <TableCell className="text-gray-800">{aluno.city}</TableCell>
-                  <TableCell className="text-gray-800">{aluno.state}</TableCell>
+                  <TableCell className="text-gray-800">{formatOptionalText(aluno.schoolName)}</TableCell>
+                  <TableCell className="text-gray-800">{formatOptionalText(aluno.serie)}</TableCell>
+                  <TableCell className="text-gray-800">{formatOptionalText(aluno.city)}</TableCell>
+                  <TableCell className="text-gray-800">{formatOptionalText(aluno.state)}</TableCell>
                   <TableCell>
                     <div className="flex items-center justify-center gap-1">
                       <Button
@@ -316,23 +327,56 @@ export function AlunosScreen() {
                       >
                         <Eye className="h-4 w-4" />
                       </Button>
-                      {(isAdmin || isSecretary) && (
+                      {alunosWrite.canWrite && (
                         <>
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 text-amber-600 hover:text-amber-800 hover:bg-amber-50"
-                            onClick={() => router.push(`/alunos/${aluno.id}/editar`)}
-                            title="Editar"
+                            className={`h-8 w-8 text-amber-600 hover:text-amber-800 hover:bg-amber-50 ${
+                              !alunosWrite.canEditOrRemove
+                                ? "opacity-50 cursor-not-allowed"
+                                : ""
+                            }`}
+                            onClick={() =>
+                              alunosWrite.canEditOrRemove &&
+                              router.push(`/alunos/${aluno.id}/editar`)
+                            }
+                            disabled={!alunosWrite.canEditOrRemove}
+                            title={
+                              !alunosWrite.canEditOrRemove
+                                ? alunosWrite.editDisabledReason
+                                : "Editar"
+                            }
+                            aria-describedby={
+                              !alunosWrite.canEditOrRemove
+                                ? `editar-${aluno.id}-disabled`
+                                : undefined
+                            }
                           >
                             <Pencil className="h-4 w-4" />
                           </Button>
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 text-red-600 hover:text-red-800 hover:bg-red-50"
-                            onClick={() => handleRemove(aluno.id)}
-                            title="Excluir"
+                            className={`h-8 w-8 text-red-600 hover:text-red-800 hover:bg-red-50 ${
+                              !alunosWrite.canEditOrRemove
+                                ? "opacity-50 cursor-not-allowed"
+                                : ""
+                            }`}
+                            onClick={() =>
+                              alunosWrite.canEditOrRemove && handleRemove(aluno.id)
+                            }
+                            disabled={!alunosWrite.canEditOrRemove}
+                            title={
+                              !alunosWrite.canEditOrRemove
+                                ? alunosWrite.editDisabledReason
+                                : "Excluir"
+                            }
+                            aria-describedby={
+                              !alunosWrite.canEditOrRemove
+                                ? `excluir-${aluno.id}-disabled`
+                                : undefined
+                            }
                           >
                             <Trash className="h-4 w-4" />
                           </Button>

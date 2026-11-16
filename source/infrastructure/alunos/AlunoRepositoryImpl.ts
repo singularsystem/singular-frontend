@@ -93,12 +93,18 @@ export class AlunoRepositoryImpl implements IAlunoRepository {
   }
 
   async createAluno(aluno: CreateAlunoDTO): Promise<AlunoEntity> {
+    const payload = { ...aluno } as any;
+    if (!payload.schoolName || !String(payload.schoolName).trim()) delete payload.schoolName;
+    if (!payload.schoolCity || !String(payload.schoolCity).trim()) delete payload.schoolCity;
+    if (!payload.schoolState || !String(payload.schoolState).trim()) delete payload.schoolState;
+    if (!payload.schoolID || !String(payload.schoolID).trim()) delete payload.schoolID;
+
     const response = await this.secureFetch(`${this.apiUrl}/api/v1/students`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(aluno),
+      body: JSON.stringify(payload),
     });
 
     if (!response.ok) {
@@ -112,7 +118,7 @@ export class AlunoRepositoryImpl implements IAlunoRepository {
 
   async updateAluno(aluno: UpdateAlunoDTO): Promise<AlunoEntity> {
     // Para garantir compatibilidade total de maiúsculas/minúsculas no backend C# (System.Text.Json)
-    const payload = {
+    const payload: any = {
       ...aluno,
       id: aluno.id,
       ID: aluno.id,
@@ -124,6 +130,11 @@ export class AlunoRepositoryImpl implements IAlunoRepository {
       cpf: aluno.cpf,
       CPF: aluno.cpf,
     };
+
+    if (!payload.schoolName || !String(payload.schoolName).trim()) delete payload.schoolName;
+    if (!payload.schoolCity || !String(payload.schoolCity).trim()) delete payload.schoolCity;
+    if (!payload.schoolState || !String(payload.schoolState).trim()) delete payload.schoolState;
+    if (!payload.schoolID || !String(payload.schoolID).trim()) delete payload.schoolID;
 
     const response = await this.secureFetch(`${this.apiUrl}/api/v1/students`, {
       method: "PUT",

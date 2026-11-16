@@ -1,10 +1,12 @@
 import { useState, useCallback, useEffect } from "react";
+import { useSecureFetch } from "@/hooks/useSecureFetch";
 
 export function usePdfViewerViewModel(documentId: string, initialIsOpen = false) {
   const [isOpen, setIsOpen] = useState(initialIsOpen);
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { secureFetch } = useSecureFetch();
 
   const cleanup = useCallback(() => {
     if (blobUrl) {
@@ -21,13 +23,14 @@ export function usePdfViewerViewModel(documentId: string, initialIsOpen = false)
 
       try {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || "";
-        const authToken = token || localStorage.getItem("token") || "";
+        const headers: Record<string, string> = {};
+        if (token) {
+          headers.Authorization = `Bearer ${token}`;
+        }
 
-        const res = await fetch(`${apiUrl}/api/v1/documents/${documentId}/pdf?profile=${profile}`, {
+        const res = await secureFetch(`${apiUrl}/api/v1/documents/${documentId}/pdf?profile=${profile}`, {
           method: "GET",
-          headers: {
-            Authorization: `Bearer ${authToken}`,
-          },
+          headers,
         });
 
         if (!res.ok) {

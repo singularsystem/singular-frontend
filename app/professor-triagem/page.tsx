@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/table";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/auth-context";
+import { useSecureFetch } from "@/hooks/useSecureFetch";
 import { useFetchTeacherScreenings } from "@/hooks/useFetchTeacherScreenings";
 import { getPageNumbers } from "@/lib/utils";
 import { Student } from "@/types/aluno";
@@ -60,6 +61,7 @@ export default function TeachersScreenings() {
   const [openSelecaoStudents, setOpenSelecaoStudents] = useState(false);
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
   const { user, token, isLoading: authLoading } = useAuth();
+  const { secureFetch } = useSecureFetch();
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [openFilterModal, setOpenFilterModal] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -154,15 +156,14 @@ export default function TeachersScreenings() {
   };
 
   const confirmRemove = async () => {
-    if (selectedId && token) {
+    if (selectedId) {
       try {
-        const response = await fetch(
+        const response = await secureFetch(
           `${apiUrl}/api/v1/regular-teacher-screenings/${selectedId}`,
           {
             method: "DELETE",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
             },
           },
         );

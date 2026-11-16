@@ -15,6 +15,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useAuth } from "@/contexts/auth-context";
+import { useSecureFetch } from "@/hooks/useSecureFetch";
 import { useBack } from "@/hooks/use-back";
 import { useToast } from "@/hooks/use-toast";
 import { useFetchPsychopedagogueReport } from "@/hooks/useFetchReports";
@@ -33,6 +34,7 @@ export default function EditarQuestionarioCARSChildhood({
   const [isLoading, setIsLoading] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const { user, token } = useAuth();
+  const { secureFetch } = useSecureFetch();
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
   const [totalRange, setTotalRange] = useState<
     "Até 30" | "30 até 36.5" | "37 até 60" | ""
@@ -121,11 +123,10 @@ export default function EditarQuestionarioCARSChildhood({
 
       formData.totalScore = totalRange;
 
-      const response = await fetch(`${apiUrl}/api/v1/cars-questionnaires`, {
+      const response = await secureFetch(`${apiUrl}/api/v1/cars-questionnaires`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(formData),
       });

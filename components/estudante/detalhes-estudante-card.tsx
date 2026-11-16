@@ -1,6 +1,7 @@
 "use client";
 
 import { Student, StudentSummary } from "@/types/aluno";
+import { formatOptionalText } from "@/source/view-model/plan";
 import {
   Card,
   CardContent,
@@ -49,25 +50,25 @@ export function DetalhesEstudanteCard({ obj }: DetalhesEstudanteCardProps) {
           <Label className="text-sm font-medium text-muted-foreground">
             Escola
           </Label>
-          <p>{student?.schoolName}</p>
+          <p>{formatOptionalText(student?.schoolName)}</p>
         </div>
         <div>
           <Label className="text-sm font-medium text-muted-foreground">
             Série
           </Label>
-          <p>{student?.serie}</p>
+          <p>{formatOptionalText(student?.serie)}</p>
         </div>
         <div>
           <Label className="text-sm font-medium text-muted-foreground">
             Município
           </Label>
-          <p>{student?.city}</p>
+          <p>{formatOptionalText(student?.city)}</p>
         </div>
         <div>
           <Label className="text-sm font-medium text-muted-foreground">
             Endereço
           </Label>
-          <p>{student?.address}</p>
+          <p>{formatOptionalText(student?.address)}</p>
         </div>
       </CardContent>
     </Card>

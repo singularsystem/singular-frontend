@@ -452,7 +452,7 @@ export default function LandingPage() {
             ESCOLHA A SUA MODALIDADE DE ACESSO
           </Badge>
           <h2 className="text-3xl sm:text-4xl font-bold text-brand-navy">
-            Planos sob medida para Professores, Colégios e Prefeituras
+            Planos sob medida para Professores, Colégios e Redes Públicas
           </h2>
           <p className="text-slate-600 text-base sm:text-lg">
             Selecione o plano ideal para a sua realidade. Nos planos
@@ -481,7 +481,7 @@ export default function LandingPage() {
               },
               {
                 id: "institucional",
-                label: "Escolas & Prefeituras",
+                label: "Escolas & Redes Públicas",
                 mobileLabel: "Escolas/Público",
               },
             ].map((tab) => {
@@ -948,7 +948,7 @@ export default function LandingPage() {
             </RevealOnScroll>
           )}
 
-          {/* PLANO 4: MÓDULO PÚBLICO (PREFEITURAS E ESTADOS) */}
+          {/* PLANO 4: MÓDULO PÚBLICO (REDES PÚBLICAS E ESTADOS) */}
           {(audienceFilter === "todos" ||
             audienceFilter === "institucional") && (
             <RevealOnScroll delayMs={350} className="h-full">
@@ -965,7 +965,7 @@ export default function LandingPage() {
                   </div>
 
                   <h3 className="text-xl font-bold text-white">
-                    Prefeituras & Estado
+                    Redes Públicas & Estado
                   </h3>
                   <p className="text-xs text-slate-300 mt-1 min-h-[34px]">
                     Espelho integral da arquitetura municipal para Secretarias
@@ -1036,7 +1036,7 @@ export default function LandingPage() {
                   <Button
                     onClick={() =>
                       handleOpenPlanModal(
-                        "Módulo Gestão Pública (Prefeituras & Estado)",
+                        "Módulo Gestão Pública (Redes Públicas & Estado)",
                         "Rede Completa • Secretário + Escolas + Equipe Tríplice (Psicólogo, Psicopedagogo e Assistente Social)",
                         "institucional",
                         "Licenciamento Público B2G"
@@ -1090,7 +1090,7 @@ export default function LandingPage() {
                     Módulo Empresa (Colégio)
                   </th>
                   <th className="py-4 px-4 font-bold text-center">
-                    Módulo Público (Prefeitura)
+                    Módulo Público (Rede Pública)
                   </th>
                 </tr>
               </thead>
@@ -1543,7 +1543,7 @@ export default function LandingPage() {
                 Social). Por isso, ele fica habilitado exclusivamente no{" "}
                 <strong>Módulo Empresa (Colégios/Clínicas)</strong> — onde pode
                 ser gerado com Psicólogo e/ou Psicopedagogo — e no{" "}
-                <strong>Módulo Público (Prefeituras/Estado)</strong>, onde
+                <strong>Módulo Público (Redes Públicas/Estado)</strong>, onde
                 obrigatoriamente contempla os 3 profissionais.
               </AccordionContent>
             </AccordionItem>
@@ -1551,7 +1551,7 @@ export default function LandingPage() {
             <AccordionItem value="item-3" className="border-none">
               <AccordionTrigger className="text-left font-semibold text-brand-navy hover:text-brand-orange hover:no-underline py-5 transition-colors">
                 3. Como funciona a liberação de senhas quando um Colégio ou
-                Prefeitura contrata o sistema?
+                Rede Pública contrata o sistema?
               </AccordionTrigger>
               <AccordionContent className="text-slate-600 text-sm leading-relaxed pb-5">
                 Após a contratação do módulo Empresarial ou Público, a
@@ -1763,7 +1763,7 @@ export default function LandingPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   <div className="space-y-1.5">
                     <Label htmlFor="lead-org">
-                      Nome da Escola ou Prefeitura
+                      Nome da Escola ou Secretaria / Órgão Público
                     </Label>
                     <Input
                       id="lead-org"

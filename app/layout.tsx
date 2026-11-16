@@ -6,6 +6,7 @@ import { TermsGuard } from "@/components/terms-guard";
 import { Toaster } from "@/components/ui/toaster";
 import { AccessibilityProvider } from "@/contexts/accessibility-context";
 import { AuthProvider } from "@/contexts/auth-context";
+import { PlanBlockProvider } from "@/source/view/components/plan/PlanBlockProvider";
 import { NavigationProvider } from "@/contexts/navigation-context";
 import { NotificationProvider } from "@/contexts/notification-context";
 import type { Metadata } from "next";
@@ -62,15 +63,17 @@ export default function RootLayout({
 function Providers({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>
-      <AccessibilityProvider>
-        <NotificationProvider>
-          <NavigationProvider>
-            <PasswordChangeGuard>
-              <TermsGuard>{children}</TermsGuard>
-            </PasswordChangeGuard>
-          </NavigationProvider>
-        </NotificationProvider>
-      </AccessibilityProvider>
+      <PlanBlockProvider>
+        <AccessibilityProvider>
+          <NotificationProvider>
+            <NavigationProvider>
+              <PasswordChangeGuard>
+                <TermsGuard>{children}</TermsGuard>
+              </PasswordChangeGuard>
+            </NavigationProvider>
+          </NotificationProvider>
+        </AccessibilityProvider>
+      </PlanBlockProvider>
     </AuthProvider>
   );
 }

@@ -5,15 +5,22 @@ import { DashboardNav } from "@/components/dashboard-nav";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { AuthGuard } from "./protected-route";
+import { usePlanStatus } from "@/source/view-model/plan";
+import { PlanStatusBanner } from "@/source/view/components/plan/PlanStatusBanner";
+import { PlanBlockedScreen } from "@/source/view/components/plan/PlanBlockedScreen";
 
 export function LayoutWithSidebar({ children }: { children: React.ReactNode }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const pathname = usePathname() ?? "";
   const isPublic = ["/login", "/cadastro", "/"].includes(pathname);
   const isFirstAccess = pathname === "/primeiro-acesso";
+  const { isBlocked, isReadOnly, status } = usePlanStatus();
 
   if (isPublic) return children;
   if (isFirstAccess) return <AuthGuard>{children}</AuthGuard>;
+
+  const isPerfil = pathname === "/perfil";
+  const showBlockedScreen = isBlocked && !isPerfil;
 
   return (
     <AuthGuard>
@@ -27,8 +34,9 @@ export function LayoutWithSidebar({ children }: { children: React.ReactNode }) {
           <DashboardHeader
             onMenuToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
           />
-          <main id="main-content" className="p-4">
-            {children}
+          {isReadOnly && <PlanStatusBanner />}
+          <main id="main-content" className="p-4 flex-1">
+            {showBlockedScreen ? <PlanBlockedScreen status={status} /> : children}
           </main>
         </div>
       </div>

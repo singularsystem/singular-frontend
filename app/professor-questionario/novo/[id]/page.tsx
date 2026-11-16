@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/contexts/auth-context";
+import { useSecureFetch } from "@/hooks/useSecureFetch";
 import { useToast } from "@/hooks/use-toast";
 import { useFetchStudent } from "@/hooks/useFetchStudents";
 import {
@@ -37,6 +38,7 @@ export default function NovoQuestionarioNeuropsychopedagogical({
   const [isLoading, setIsLoading] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const { user, token } = useAuth();
+  const { secureFetch } = useSecureFetch();
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
   const unwrappedParams = use(params);
   const id = unwrappedParams.id;
@@ -126,13 +128,12 @@ export default function NovoQuestionarioNeuropsychopedagogical({
         user.id,
       );
 
-      const response = await fetch(
+      const response = await secureFetch(
         `${apiUrl}/api/v1/regular-teacher-questionnaires`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(payload),
         },

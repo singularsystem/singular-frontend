@@ -15,6 +15,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useAuth } from "@/contexts/auth-context";
+import { useSecureFetch } from "@/hooks/useSecureFetch";
 import { useBack } from "@/hooks/use-back";
 import { useToast } from "@/hooks/use-toast";
 import { useFetchPsychopedagogueReport } from "@/hooks/useFetchReports";
@@ -35,6 +36,7 @@ export default function EditarQuestionarioMCHATR({
   const [isLoading, setIsLoading] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const { user, token } = useAuth();
+  const { secureFetch } = useSecureFetch();
   const [respostas, setRespostas] = useState<RespostasType>({});
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
   const unwrappedParams = use(params);
@@ -165,11 +167,10 @@ export default function EditarQuestionarioMCHATR({
       novoFormData.userID = user.id;
       novoFormData.psychopedagogueReportID = relatorio.id;
 
-      const response = await fetch(`${apiUrl}/api/v1/mchat-questionnaires`, {
+      const response = await secureFetch(`${apiUrl}/api/v1/mchat-questionnaires`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(novoFormData),
       });

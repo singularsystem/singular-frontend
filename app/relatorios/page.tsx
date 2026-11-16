@@ -40,6 +40,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
 import { useFetchReports } from "@/hooks/useFetchReports";
 import { useSecureFetch } from "@/hooks/useSecureFetch";
+import { usePlanStatus } from "@/source/view-model/plan";
 import { getPageNumbers } from "@/lib/utils";
 import { Student, StudentSummary } from "@/types/aluno";
 import { Filters } from "@/types/filters";
@@ -65,6 +66,7 @@ export default function RelatoriosPage() {
   const [openSelecaoStudents, setOpenSelecaoStudents] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const { user, token, isLoading: authLoading } = useAuth();
+  const { isReadOnly } = usePlanStatus();
   const { secureFetch } = useSecureFetch();
   const [mySummary, setMySummary] = useState({
     total: 0,
@@ -202,11 +204,10 @@ export default function RelatoriosPage() {
       };
 
       try {
-        const response = await fetch(`${apiUrl}/api/v1/reports`, {
+        const response = await secureFetch(`${apiUrl}/api/v1/reports`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(formData),
         });
@@ -498,11 +499,10 @@ export default function RelatoriosPage() {
           confirmDeletion: true,
         };
 
-        const response = await fetch(`${apiUrl}/api/v1/reports/${selectedId}`, {
+        const response = await secureFetch(`${apiUrl}/api/v1/reports/${selectedId}`, {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
         });
 
@@ -574,7 +574,12 @@ export default function RelatoriosPage() {
             <Button
               onClick={() => setOpenSelecaoStudents(true)}
               className="bg-brand-navy hover:bg-blue-800"
-              disabled={fetchLoading}
+              disabled={fetchLoading || isReadOnly}
+              title={
+                isReadOnly
+                  ? "Ação não permitida com assinatura em atraso ou vencida."
+                  : undefined
+              }
             >
               <Plus className="mr-2 h-4 w-4" />
               Novo Relatório
@@ -981,11 +986,19 @@ export default function RelatoriosPage() {
                                 user.id === relatorio.psychopedagogueReport?.professional?.id)) && (
                               <DropdownMenuItem
                                 onClick={() =>
+                                  !isReadOnly &&
                                   handleEdit(
                                     relatorio,
                                     user.roles?.[0]?.toLowerCase() || "",
                                   )
                                 }
+                                disabled={isReadOnly}
+                                title={
+                                  isReadOnly
+                                    ? "Ação não permitida com assinatura em atraso ou vencida."
+                                    : undefined
+                                }
+                                className={isReadOnly ? "opacity-50 cursor-not-allowed" : ""}
                               >
                                 <Pencil className="mr-2 h-4 w-4" />
                                 Editar
@@ -1005,7 +1018,14 @@ export default function RelatoriosPage() {
                                 user.id === relatorio.psychopedagogueReport?.professional?.id) ||
                               user.roles[0].toLowerCase() === "admin") && (
                               <DropdownMenuItem
-                                onClick={() => handleRemove(relatorio.id)}
+                                onClick={() => !isReadOnly && handleRemove(relatorio.id)}
+                                disabled={isReadOnly}
+                                title={
+                                  isReadOnly
+                                    ? "Ação não permitida com assinatura em atraso ou vencida."
+                                    : undefined
+                                }
+                                className={isReadOnly ? "opacity-50 cursor-not-allowed" : ""}
                               >
                                 <Trash className="mr-2 h-4 w-4" />
                                 Excluir

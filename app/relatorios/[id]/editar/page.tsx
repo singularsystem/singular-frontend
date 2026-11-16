@@ -18,6 +18,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/contexts/auth-context";
+import { useSecureFetch } from "@/hooks/useSecureFetch";
+import { usePlanStatus } from "@/source/view-model/plan";
 import { useToast } from "@/hooks/use-toast";
 import { useFetchReport } from "@/hooks/useFetchReports";
 import { useUpdateSocialWorkerReport } from "@/hooks/useFetchSocialWorkerReports";
@@ -67,6 +69,8 @@ export default function EditarRelatorioBiopsicossocial({
   const router = useRouter();
   const { toast } = useToast();
   const { user, token } = useAuth();
+  const { isReadOnly } = usePlanStatus();
+  const { secureFetch } = useSecureFetch();
   const [activeTab, setActiveTab] = useState("servico-social");
   const [userAssignedTab, setUserAssignedTab] = useState<string | null>(null);
   const unwrappedParams = use(params);
@@ -361,13 +365,12 @@ export default function EditarRelatorioBiopsicossocial({
 
         await updateSocialWorkerReport(payload);
       } else {
-        const response = await fetch(
+        const response = await secureFetch(
           `${process.env.NEXT_PUBLIC_API_URL}/api/v1/Reports/${relatorio.id}/conclusions`,
           {
             method: "PATCH",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify({
               psychologistConclusion:
@@ -1237,7 +1240,12 @@ export default function EditarRelatorioBiopsicossocial({
         <div className="mt-6 flex justify-end">
           <Button
             type="submit"
-            disabled={isLoading}
+            disabled={isLoading || isReadOnly}
+            title={
+              isReadOnly
+                ? "Ação não permitida com assinatura em atraso ou vencida."
+                : undefined
+            }
             className=" bg-brand-navy hover:bg-blue-800"
           >
             {isLoading ? "Salvando..." : "Salvar Relatório"}

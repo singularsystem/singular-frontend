@@ -17,6 +17,7 @@ import { useBack } from "@/hooks/use-back";
 import { useToast } from "@/hooks/use-toast";
 import { usePdfDownload, usePdfPrint } from "@/hooks/useFetchPDFs";
 import { useFetchTeacherEvaluationById } from "@/hooks/useFetchTeacherEvaluations";
+import { usePlanStatus } from "@/source/view-model/plan";
 import { screeningSections } from "@/lib/constants";
 import { EvaluationScreening } from "@/types/triagem";
 import { ArrowLeft } from "lucide-react";
@@ -35,6 +36,7 @@ export default function RegularTeacherEvaluation({
   const { downloadDocumentPdf, isGeneratingPDF } = usePdfDownload();
   const unwrappedParams = use(params);
   const { user, isLoading: authLoading } = useAuth();
+  const { isReadOnly } = usePlanStatus();
   const id = unwrappedParams.id;
   const back = useBack("/professor-avaliacao");
   const {
@@ -106,6 +108,12 @@ export default function RegularTeacherEvaluation({
         <div className="flex gap-2">
           <Button
             variant="outline"
+            disabled={isReadOnly}
+            title={
+              isReadOnly
+                ? "Ação não permitida com assinatura em atraso ou vencida."
+                : undefined
+            }
             onClick={() =>
               router.push(
                 `/professor-questionario/${evaluation.questionnaire.id}/editar`,
@@ -124,7 +132,7 @@ export default function RegularTeacherEvaluation({
             isPrinting={isPrinting}
             isGeneratingPDF={isGeneratingPDF}
             isSigning={isLoading}
-            canSign={canAssinar}
+            canSign={canAssinar && !isReadOnly}
             isSigned={!!evaluation?.teacherSign}
             onSign={handleAssinar}
           />
