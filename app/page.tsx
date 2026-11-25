@@ -291,7 +291,7 @@ export default function LandingPage() {
                 <span className="text-brand-orange underline decoration-brand-orange/40">
                   3 minutos
                 </span>{" "}
-                na elaboração de Estudo de Caso, PEI, PAEE e PDI.
+                na elaboração de Estudo de Caso, PEI e PAEE.
               </h1>
 
               <p className="text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
@@ -397,7 +397,7 @@ export default function LandingPage() {
                     },
                     {
                       step: "3",
-                      title: "PEI, PAEE, PDI e Relatório Biopsicossocial",
+                      title: "PEI, PAEE e Relatório Biopsicossocial",
                       text: "Exportação imediata em PDF oficial de alta qualidade, com assinatura eletrônica e QR Code de validação.",
                     },
                   ].map((item) => (
@@ -640,7 +640,7 @@ export default function LandingPage() {
                         <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5 transition-transform duration-200 group-hover:scale-110" />
                         <span>
                           <strong>Estudo de Caso</strong> completo + geração de{" "}
-                          <strong>PEI, PAEE e PDI</strong> com IA
+                          <strong>PEI e PAEE</strong> com IA
                         </span>
                       </li>
                       <li className="flex items-start gap-2.5 transition-transform duration-200 hover:translate-x-1">
@@ -770,7 +770,7 @@ export default function LandingPage() {
                         <CheckCircle2 className="h-4 w-4 text-brand-orange shrink-0 mt-0.5 transition-transform duration-200 group-hover:scale-110" />
                         <span>
                           <strong>Geração de Atividades Adaptadas por IA</strong>{" "}
-                          e acompanhamento de evolução no PDI
+                          e acompanhamento contínuo da evolução do aluno
                         </span>
                       </li>
                       <li className="flex items-start gap-2.5 transition-transform duration-200 hover:translate-x-1">
@@ -889,7 +889,7 @@ export default function LandingPage() {
                         <CheckCircle2 className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
                         <span>
                           <strong>Perfil Professor:</strong> acessa Estudo de
-                          Caso, PEI, PAEE e PDI dos alunos vinculados
+                          Caso, PEI e PAEE dos alunos vinculados
                         </span>
                       </li>
                       <li className="flex items-start gap-2.5">
@@ -1111,7 +1111,7 @@ export default function LandingPage() {
                     publico: "Secretaria / Administrativo Escolar",
                   },
                   {
-                    feature: "Estudo de Caso, PEI, PAEE e PDI",
+                    feature: "Estudo de Caso, PEI e PAEE",
                     standard: "Cota Padrão (até 12 alunos)",
                     golden: "Ilimitado (até 30 alunos ativos)",
                     goldenHighlight: true,
@@ -1343,7 +1343,7 @@ export default function LandingPage() {
               badge: "Todos os Planos",
               badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
               iconClass: "bg-brand-navy text-white",
-              title: "3. PAEE & PDI",
+              title: "3. PAEE (Plano de AEE)",
               desc: "Planejamento do Atendimento Educacional Especializado com cronograma de recursos pedagógicos, metas de desenvolvimento e acompanhamento contínuo de evolução.",
             },
             {
@@ -1527,7 +1527,7 @@ export default function LandingPage() {
                 Sim! Tanto no plano <strong>Standard (Pró)</strong> quanto no{" "}
                 <strong>Golden (Especialista)</strong>, você recebe um login e
                 senha individual onde você mesmo cadastra seus alunos, insere
-                todos os dados e elabora o Estudo de Caso, o PEI, o PAEE e o PDI
+                todos os dados e elabora o Estudo de Caso, o PEI e o PAEE
                 com total autonomia, sem depender de um gestor ou secretaria.
               </AccordionContent>
             </AccordionItem>
