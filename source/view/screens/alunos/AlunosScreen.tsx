@@ -63,7 +63,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function AlunosScreen() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, token, fetchUser } = useAuth();
   const { toast } = useToast();
   
   const { 
@@ -130,6 +130,9 @@ export function AlunosScreen() {
       setShowConfirm(false);
       toast({ title: "Sucesso", description: "Aluno excluído com sucesso." });
       refreshList();
+      if (token) {
+        void fetchUser(token);
+      }
     }
   };
 

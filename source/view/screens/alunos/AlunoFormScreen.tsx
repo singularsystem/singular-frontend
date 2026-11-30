@@ -34,7 +34,7 @@ import { User, GraduationCap, FileText, ArrowLeft } from "lucide-react";
 export function AlunoFormScreen() {
   const router = useRouter();
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user, token, fetchUser } = useAuth();
   const { isPrivatePlan, isReadOnly } = usePlanStatus();
   const { state, updateField, submit } = useAlunoForm();
   const [showConfirm, setShowConfirm] = useState(false);
@@ -51,6 +51,9 @@ export function AlunoFormScreen() {
 
   useEffect(() => {
     if (state.isSuccess) {
+      if (token) {
+        void fetchUser(token);
+      }
       toast({
         title: "Sucesso!",
         description: "Aluno cadastrado com sucesso.",
@@ -58,7 +61,7 @@ export function AlunoFormScreen() {
       });
       router.push("/alunos");
     }
-  }, [state.isSuccess, router, toast]);
+  }, [state.isSuccess, router, toast, token, fetchUser]);
 
   useEffect(() => {
     if (state.error) {

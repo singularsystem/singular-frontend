@@ -27,7 +27,7 @@ export interface StoredPaginationState {
 }
 
 export function useUsuariosEscolaViewModel(options?: UseUsuariosEscolaOptions) {
-  const secureFetch = useSecureFetch();
+  const { secureFetch } = useSecureFetch();
   const { toast } = useToast();
   const { isReadOnly } = usePlanStatus();
 

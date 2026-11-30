@@ -37,8 +37,7 @@ export function usePlanStatus(): PlanStatusResult {
 
   const used = user?.quotaUsed ?? 0;
   const max = user?.quotaDocuments ?? 0;
-  const percent = max > 0 ? Math.min(100, Math.round((used / max) * 100)) : 0;
-  const state = getQuotaState(planType, used, max);
+  const { state, percent } = getQuotaState(planType, used, max);
 
   return {
     planType,

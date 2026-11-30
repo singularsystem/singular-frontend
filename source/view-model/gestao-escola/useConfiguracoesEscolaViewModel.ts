@@ -17,7 +17,7 @@ export interface UseConfiguracoesEscolaOptions {
 }
 
 export function useConfiguracoesEscolaViewModel(options?: UseConfiguracoesEscolaOptions) {
-  const secureFetch = useSecureFetch();
+  const { secureFetch } = useSecureFetch();
   const { toast } = useToast();
   const { isReadOnly } = usePlanStatus();
 
