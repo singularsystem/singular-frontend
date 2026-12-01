@@ -78,16 +78,16 @@ export function DetalhesEstudanteCard({
                   {ageStr}
                 </div>
               )}
-              {aluno.serie && (
+              {(aluno.serie || aluno.serie === '') && (
                 <div className="flex items-center text-xs md:text-sm text-slate-500 font-semibold tracking-wide">
                   <GraduationCap className="h-4.5 w-4.5 mr-2 text-indigo-500/80" />
-                  {aluno.serie}
+                  {aluno.serie || '—'}
                 </div>
               )}
-              {(aluno.city || aluno.cidade) && (
+              {(aluno.city || aluno.cidade || (!aluno.city && !aluno.cidade)) && (
                 <div className="flex items-center text-xs md:text-sm text-slate-500 font-semibold tracking-wide">
                   <MapPin className="h-4.5 w-4.5 mr-2 text-indigo-500/80" />
-                  {aluno.city || aluno.cidade}
+                  {aluno.city || aluno.cidade || '—'}
                 </div>
               )}
             </div>

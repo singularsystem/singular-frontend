@@ -168,7 +168,7 @@ export function AlunoDetailsScreen({ id }: AlunoDetailsScreenProps) {
                   Endereço
                 </span>
                 <p className="text-slate-800 font-semibold text-sm md:text-base uppercase leading-relaxed">
-                  {aluno.address}
+                  {aluno.address ? aluno.address : '—'}
                 </p>
               </div>
             </div>
