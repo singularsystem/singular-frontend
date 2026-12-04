@@ -138,8 +138,83 @@ h4 {
   }
 }
 
+@keyframes floatAlt {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(4deg);
+  }
+}
+
+@keyframes heroEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes stepCascade {
+  0% {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pricePop {
+  0% {
+    opacity: 0.4;
+    transform: translateY(6px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pulseSoft {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.06);
+  }
+}
+
 .animate-float-slow {
   animation: floatSlow 4.5s ease-in-out infinite;
+}
+
+.animate-float-alt {
+  animation: floatAlt 6s ease-in-out infinite;
+}
+
+.animate-hero-enter {
+  animation: heroEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-step-cascade {
+  animation: stepCascade 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-price-pop {
+  animation: pricePop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pulse-soft {
+  animation: pulseSoft 5.5s ease-in-out infinite;
 }
 
 /* Efeito de brilho (shimmer) que atravessa botões e cards no hover */
@@ -168,5 +243,16 @@ h4 {
 
 .hover-shine:hover::after {
   left: 140%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float-alt,
+  .animate-hero-enter,
+  .animate-step-cascade,
+  .animate-price-pop,
+  .animate-pulse-soft {
+    animation: none !important;
+  }
 }
 
