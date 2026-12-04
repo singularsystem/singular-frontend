@@ -42,10 +42,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { CadastroUsuarioModal } from "@/components/usuario/cadastro-modal";
+import { ConfigurarPerfilPdfModal } from "@/components/usuario/configurar-perfil-pdf-modal";
 import { EditarUsuarioModal } from "@/components/usuario/edicao-modal";
 import { ImportacaoResultadoModal } from "@/components/usuario/importacao-resultado-modal";
 import { ResetarSenhaModal } from "@/components/usuario/resetar-senha-modal";
 import { useAuth } from "@/contexts/auth-context";
+import { isAdmin, isSecretary } from "@/source/infrastructure/common/config/roles";
 import { useToast } from "@/hooks/use-toast";
 import { useFetchUsers } from "@/hooks/useFetchUsers";
 import { useFetchCitiesByUf } from "@/hooks/useFetchCitiesByUf";
@@ -64,6 +66,7 @@ import {
 } from "@/types/usuario";
 import {
   Download,
+  FileText,
   Lock,
   MoreHorizontal,
   Pencil,
@@ -92,6 +95,10 @@ export default function Usuarios() {
     useState(false);
   const [editarUsuarioModalOpen, setEditarUsuarioModalOpen] = useState(false);
   const [resetarSenhaModalOpen, setResetarSenhaModalOpen] = useState(false);
+  const [configurarPerfilPdfModalOpen, setConfigurarPerfilPdfModalOpen] =
+    useState(false);
+  const [selectedUserForPdfProfile, setSelectedUserForPdfProfile] =
+    useState<Usuario | null>(null);
   const { user, token, isLoading: authLoading } = useAuth();
   const [showConfirm, setShowConfirm] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -941,47 +948,63 @@ export default function Usuarios() {
                   </TableCell>
                   <TableCell>{usuario.localLastLogin || "-"}</TableCell>
                   <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
-                          <span className="sr-only">Abrir menu</span>
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem asChild>
-                          <Link
-                            href="#"
-                            onClick={() => handleEditarUsuario(usuario)}
-                            className="flex items-center"
-                          >
-                            <Pencil className="mr-2 h-4 w-4" />
-                            Editar
-                          </Link>
-                        </DropdownMenuItem>
-                        {usuario.id !== user?.id && (
+                    <div className="flex items-center gap-1">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" className="h-8 w-8 p-0">
+                            <span className="sr-only">Abrir menu</span>
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
                           <DropdownMenuItem asChild>
                             <Link
                               href="#"
-                              onClick={() => handleResetarSenha(usuario)}
+                              onClick={() => handleEditarUsuario(usuario)}
                               className="flex items-center"
                             >
-                              <Lock className="mr-2 h-4 w-4" />
-                              Resetar Senha
+                              <Pencil className="mr-2 h-4 w-4" />
+                              Editar
                             </Link>
                           </DropdownMenuItem>
-                        )}
-                        {usuario.id !== user?.id && userRole === "admin" && (
-                          <DropdownMenuItem
-                            onClick={() => handleRemove(usuario)}
-                            className="flex items-center"
-                          >
-                            <Trash className="mr-2 h-4 w-4" />
-                            Excluir
-                          </DropdownMenuItem>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                          {usuario.id !== user?.id && (
+                            <DropdownMenuItem asChild>
+                              <Link
+                                href="#"
+                                onClick={() => handleResetarSenha(usuario)}
+                                className="flex items-center"
+                              >
+                                <Lock className="mr-2 h-4 w-4" />
+                                Resetar Senha
+                              </Link>
+                            </DropdownMenuItem>
+                          )}
+                          {usuario.id !== user?.id && userRole === "admin" && (
+                            <DropdownMenuItem
+                              onClick={() => handleRemove(usuario)}
+                              className="flex items-center"
+                            >
+                              <Trash className="mr-2 h-4 w-4" />
+                              Excluir
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                      {!isAdmin(usuario.roles) && !isSecretary(usuario.roles) && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="rounded-full h-8 w-8 text-blue-600 hover:text-blue-800 hover:bg-blue-50"
+                          title="Configurar Perfil PDF"
+                          onClick={() => {
+                            setSelectedUserForPdfProfile(usuario);
+                            setConfigurarPerfilPdfModalOpen(true);
+                          }}
+                        >
+                          <FileText className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               ))
@@ -1068,6 +1091,13 @@ export default function Usuarios() {
             onOpenChange={setImportResultModalOpen}
             result={lastImportResult}
             onDownloadFailedRows={handleDownloadFailedRows}
+          />
+          <ConfigurarPerfilPdfModal
+            userId={selectedUserForPdfProfile?.id ?? null}
+            userName={selectedUserForPdfProfile?.fullName ?? ""}
+            open={configurarPerfilPdfModalOpen}
+            onClose={() => setConfigurarPerfilPdfModalOpen(false)}
+            token={token}
           />
         </div>
       )}
