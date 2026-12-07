@@ -1,4 +1,5 @@
 export interface IssuerProfile {
+  id?: string;
   displayName: string;
   professionalRegistration?: string | null;
   phone?: string | null;
