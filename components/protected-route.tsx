@@ -1,12 +1,14 @@
 "use client";
 
 import { useAuth } from "@/contexts/auth-context";
-import { useRouter } from "next/navigation";
+import { Skeleton } from "@/components/ui/skeleton";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading, token, logout } = useAuth();
   const router = useRouter();
+  const pathname = usePathname() ?? "";
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -15,9 +17,13 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (mounted && !isLoading && !isAuthenticated) {
-      router.push("/login");
+      if (pathname === "/checkout/retorno") {
+        router.push("/login?next=%2Fcheckout%2Fretorno");
+      } else {
+        router.push("/login");
+      }
     }
-  }, [mounted, isAuthenticated, isLoading, router]);
+  }, [mounted, isAuthenticated, isLoading, pathname, router]);
 
   useEffect(() => {
     if (!token || isLoading) return;
@@ -43,10 +49,11 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   if (!mounted || isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4 text-lg">Carregando...</p>
+      <div className="flex h-screen items-center justify-center p-6">
+        <div className="w-full max-w-md space-y-4">
+          <Skeleton className="h-8 w-48 mx-auto" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-3/4 mx-auto" />
         </div>
       </div>
     );

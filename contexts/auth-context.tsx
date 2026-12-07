@@ -61,6 +61,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         pathname === "/" ||
         pathname.startsWith("/login") ||
         pathname.startsWith("/cadastro") ||
+        pathname.startsWith("/primeiro-acesso") ||
         pathname.startsWith("/recuperar-senha") ||
         pathname.startsWith("/validar");
       if (isMounted && !isPublicRoute) {
@@ -224,4 +225,8 @@ export const useAuth = () => {
     throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
+};
+
+export const useOptionalAuth = () => {
+  return useContext(AuthContext) ?? null;
 };

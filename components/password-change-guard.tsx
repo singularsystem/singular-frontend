@@ -41,12 +41,6 @@ export function PasswordChangeGuard({
       return;
     }
 
-    if (!user.mustChangePassword && pathname.startsWith("/primeiro-acesso")) {
-      setBlocked(true);
-      router.replace("/dashboard");
-      return;
-    }
-
     setBlocked(false);
   }, [isLoading, pathname, router, token, user]);
 
