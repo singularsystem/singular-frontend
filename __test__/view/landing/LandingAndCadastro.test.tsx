@@ -76,6 +76,9 @@ describe("Landing page e redirecionamento de /cadastro (Task 13.3)", () => {
     });
     expect(planButtons).toHaveLength(2);
 
+    // As variáveis STANDARD/GOLDEN são do ciclo mensal; a aba padrão é Anual.
+    fireEvent.click(screen.getByRole("button", { name: /^Mensal$/ }));
+
     // Ordem no DOM: Standard, depois Golden
     fireEvent.click(planButtons[0]);
     expect(openSpy).toHaveBeenCalledWith(
@@ -114,6 +117,70 @@ describe("Landing page e redirecionamento de /cadastro (Task 13.3)", () => {
       screen.getByRole("button", { name: /Configurar Acessos da Escola/i })
     );
     expect(screen.getByText(/Cotação de Múltiplas Senhas/i)).toBeTruthy();
+  });
+
+  describe("checkout por ciclo de cobrança (Mensal/Trimestral/Anual)", () => {
+    const setAllCycleUrls = () => {
+      env.checkoutUrlStandard = "https://pay.kiwify.com.br/std-mensal";
+      env.checkoutUrlGolden = "https://pay.kiwify.com.br/gld-mensal";
+      env.checkoutUrlStandardTrimestral = "https://pay.kiwify.com.br/std-tri";
+      env.checkoutUrlStandardAnual = "https://pay.kiwify.com.br/std-anual";
+      env.checkoutUrlGoldenTrimestral = "https://pay.kiwify.com.br/gld-tri";
+      env.checkoutUrlGoldenAnual = "https://pay.kiwify.com.br/gld-anual";
+      env.checkoutUrl = "https://pay.kiwify.com.br/fallback";
+    };
+    const planButtons = () =>
+      screen.getAllByRole("button", { name: /Assinar com garantia de 7 dias/i });
+    const cycleTab = (name: RegExp) => screen.getByRole("button", { name });
+
+    it("aba Trimestral + Standard abre o link trimestral", () => {
+      setAllCycleUrls();
+      render(<LandingPage />);
+      fireEvent.click(cycleTab(/^Trimestral/));
+      fireEvent.click(planButtons()[0]);
+      expect(openSpy).toHaveBeenCalledTimes(1);
+      expect(openSpy).toHaveBeenCalledWith(
+        "https://pay.kiwify.com.br/std-tri",
+        "_blank",
+        "noopener,noreferrer"
+      );
+    });
+
+    it("aba Anual + Golden abre o link anual", () => {
+      setAllCycleUrls();
+      render(<LandingPage />);
+      fireEvent.click(cycleTab(/^Anual/));
+      fireEvent.click(planButtons()[1]);
+      expect(openSpy).toHaveBeenCalledTimes(1);
+      expect(openSpy).toHaveBeenCalledWith(
+        "https://pay.kiwify.com.br/gld-anual",
+        "_blank",
+        "noopener,noreferrer"
+      );
+    });
+
+    it("aba Mensal + Standard abre o link mensal", () => {
+      setAllCycleUrls();
+      render(<LandingPage />);
+      fireEvent.click(cycleTab(/^Mensal$/));
+      fireEvent.click(planButtons()[0]);
+      expect(openSpy).toHaveBeenCalledTimes(1);
+      expect(openSpy).toHaveBeenCalledWith(
+        "https://pay.kiwify.com.br/std-mensal",
+        "_blank",
+        "noopener,noreferrer"
+      );
+    });
+
+    it("aba Anual sem a variável anual mostra compra indisponível e não abre checkout", () => {
+      setAllCycleUrls();
+      env.checkoutUrlStandardAnual = "";
+      render(<LandingPage />);
+      fireEvent.click(cycleTab(/^Anual/));
+      fireEvent.click(planButtons()[0]);
+      expect(openSpy).not.toHaveBeenCalled();
+      expect(screen.getByText(/Compra indisponível no momento/i)).toBeTruthy();
+    });
   });
 
   it("/cadastro redirects anonymous visitor immediately to /#planos without showing registration form", () => {

@@ -1,9 +1,19 @@
 export interface CheckoutEnvVars {
+  /** Standard ciclo mensal (NEXT_PUBLIC_CHECKOUT_URL_STANDARD). */
   standard: string;
+  /** Golden ciclo mensal (NEXT_PUBLIC_CHECKOUT_URL_GOLDEN). */
   golden: string;
   empresa: string;
   billing: string;
   fallback: string;
+  /** Standard ciclo trimestral (NEXT_PUBLIC_CHECKOUT_URL_STANDARD_TRIMESTRAL). */
+  standardTrimestral: string;
+  /** Standard ciclo anual (NEXT_PUBLIC_CHECKOUT_URL_STANDARD_ANUAL). */
+  standardAnual: string;
+  /** Golden ciclo trimestral (NEXT_PUBLIC_CHECKOUT_URL_GOLDEN_TRIMESTRAL). */
+  goldenTrimestral: string;
+  /** Golden ciclo anual (NEXT_PUBLIC_CHECKOUT_URL_GOLDEN_ANUAL). */
+  goldenAnual: string;
 }
 
 let overrides: Partial<{
@@ -12,6 +22,10 @@ let overrides: Partial<{
   checkoutUrlStandard: string;
   checkoutUrlGolden: string;
   checkoutUrlEmpresa: string;
+  checkoutUrlStandardTrimestral: string;
+  checkoutUrlStandardAnual: string;
+  checkoutUrlGoldenTrimestral: string;
+  checkoutUrlGoldenAnual: string;
   billingUrl: string;
 }> = {};
 
@@ -56,6 +70,38 @@ export const env = {
   set checkoutUrlEmpresa(value: string) {
     overrides.checkoutUrlEmpresa = value;
   },
+  get checkoutUrlStandardTrimestral(): string {
+    return overrides.checkoutUrlStandardTrimestral !== undefined
+      ? overrides.checkoutUrlStandardTrimestral
+      : process.env.NEXT_PUBLIC_CHECKOUT_URL_STANDARD_TRIMESTRAL || "";
+  },
+  set checkoutUrlStandardTrimestral(value: string) {
+    overrides.checkoutUrlStandardTrimestral = value;
+  },
+  get checkoutUrlStandardAnual(): string {
+    return overrides.checkoutUrlStandardAnual !== undefined
+      ? overrides.checkoutUrlStandardAnual
+      : process.env.NEXT_PUBLIC_CHECKOUT_URL_STANDARD_ANUAL || "";
+  },
+  set checkoutUrlStandardAnual(value: string) {
+    overrides.checkoutUrlStandardAnual = value;
+  },
+  get checkoutUrlGoldenTrimestral(): string {
+    return overrides.checkoutUrlGoldenTrimestral !== undefined
+      ? overrides.checkoutUrlGoldenTrimestral
+      : process.env.NEXT_PUBLIC_CHECKOUT_URL_GOLDEN_TRIMESTRAL || "";
+  },
+  set checkoutUrlGoldenTrimestral(value: string) {
+    overrides.checkoutUrlGoldenTrimestral = value;
+  },
+  get checkoutUrlGoldenAnual(): string {
+    return overrides.checkoutUrlGoldenAnual !== undefined
+      ? overrides.checkoutUrlGoldenAnual
+      : process.env.NEXT_PUBLIC_CHECKOUT_URL_GOLDEN_ANUAL || "";
+  },
+  set checkoutUrlGoldenAnual(value: string) {
+    overrides.checkoutUrlGoldenAnual = value;
+  },
   get billingUrl(): string {
     return overrides.billingUrl !== undefined
       ? overrides.billingUrl
@@ -74,6 +120,10 @@ export const env = {
       empresa: this.checkoutUrlEmpresa,
       billing: this.billingUrl,
       fallback: this.checkoutUrl,
+      standardTrimestral: this.checkoutUrlStandardTrimestral,
+      standardAnual: this.checkoutUrlStandardAnual,
+      goldenTrimestral: this.checkoutUrlGoldenTrimestral,
+      goldenAnual: this.checkoutUrlGoldenAnual,
     };
   },
 };
