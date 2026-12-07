@@ -40,8 +40,12 @@ export function TermsGuard({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    // sem token -> login
+    // sem token -> login (em /checkout/retorno o AuthGuard redireciona com ?next=%2Fcheckout%2Fretorno)
     if (!token) {
+      if (pathname === "/checkout/retorno") {
+        setBlocked(false);
+        return;
+      }
       router.replace("/login");
       return;
     }

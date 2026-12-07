@@ -26,6 +26,8 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
 import { QuotaIndicator } from "@/source/view/components/plan/QuotaIndicator";
+import { ProfileReminderBanner } from "@/source/view/components/dashboard/ProfileReminderBanner";
+import { useProfileReminderViewModel } from "@/source/view-model/dashboard/useProfileReminderViewModel";
 import { estados, tiposDeficiencia } from "@/lib/constants";
 import {
   BookOpen,
@@ -60,6 +62,7 @@ export function DashboardScreen() {
     clearCitiesError,
     clearSchoolsError,
   } = useDashboard();
+  const { showReminder, dismissReminder } = useProfileReminderViewModel();
 
   // Expor erros no Toast
   useEffect(() => {
@@ -773,6 +776,8 @@ export function DashboardScreen() {
           {state.isGeneratingPDF ? "Gerando PDF..." : "Exportar PDF"}
         </Button>
       </div>
+
+      {showReminder && <ProfileReminderBanner onDismiss={dismissReminder} />}
 
       <div className={
         showComparativoMunicipio

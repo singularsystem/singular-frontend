@@ -3,6 +3,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand/brand-logo";
+import { env } from "@/source/infrastructure/common/config/env";
+import { buildCheckoutUrl } from "@/source/view-model/plan/buildCheckoutUrl";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -189,6 +191,9 @@ export default function LandingPage() {
     professionalsCount: "",
   });
   const [submittedLead, setSubmittedLead] = useState(false);
+  const [checkoutUnavailableMessage, setCheckoutUnavailableMessage] = useState<
+    string | null
+  >(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -223,7 +228,7 @@ export default function LandingPage() {
       return {
         value: baseMonthly.toFixed(2).replace(".", ","),
         period: "/mês",
-        note: "Cobrado mensalmente • 7 dias grátis",
+        note: "Cobrado mensalmente",
       };
     }
     if (billingCycle === "trimestral") {
@@ -231,7 +236,7 @@ export default function LandingPage() {
       return {
         value: discounted.toFixed(2).replace(".", ","),
         period: "/mês",
-        note: "Plano trimestral (8% OFF) • 7 dias grátis",
+        note: "Plano trimestral (8% OFF)",
       };
     }
     const discounted = baseMonthly * 0.85;
@@ -245,6 +250,43 @@ export default function LandingPage() {
   const standardPrice = getPrice(47.9);
   const goldenPrice = getPrice(59.9);
   const currentAi = AI_EXAMPLES[activeAiExample];
+
+  const handlePlanCheckout = (
+    plan: "Standard" | "Golden" | "Empresa",
+    fallbackModal?: {
+      planName: string;
+      planSubtitle: string;
+      category: "professor" | "institucional";
+      priceText: string;
+    }
+  ) => {
+    const decision = buildCheckoutUrl({
+      planoAtual: plan,
+      motivoBloqueio: "direct",
+      variaveis: env.getCheckoutVars(),
+    });
+
+    if (decision.url) {
+      setCheckoutUnavailableMessage(null);
+      window.open(decision.url, "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    if (plan === "Empresa" && fallbackModal) {
+      setCheckoutUnavailableMessage(null);
+      handleOpenPlanModal(
+        fallbackModal.planName,
+        fallbackModal.planSubtitle,
+        fallbackModal.category,
+        fallbackModal.priceText
+      );
+      return;
+    }
+
+    setCheckoutUnavailableMessage(
+      "Compra indisponível no momento. Tente novamente em instantes ou entre em contato com o suporte."
+    );
+  };
 
   const handleOpenPlanModal = (
     planName: string,
@@ -601,7 +643,7 @@ export default function LandingPage() {
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-4 w-4 text-brand-navy/60" />
-              7 Dias Grátis para Professores
+              Acesso imediato para Professores
             </span>
           </div>
         </div>
@@ -736,6 +778,15 @@ export default function LandingPage() {
           </RevealOnScroll>
 
           {/* GRADE DOS PLANOS */}
+          {checkoutUnavailableMessage && (
+            <div
+              role="alert"
+              className="mt-6 max-w-4xl mx-auto rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3.5 text-center text-sm font-medium text-amber-900"
+            >
+              {checkoutUnavailableMessage}
+            </div>
+          )}
+
           <div
             key={audienceFilter}
             className={`animate-hero-enter mt-10 grid grid-cols-1 gap-6 ${
@@ -833,17 +884,10 @@ export default function LandingPage() {
 
                   <div className="mt-7">
                     <Button
-                      onClick={() =>
-                        handleOpenPlanModal(
-                          "Padrão Standard (Plano Pró)",
-                          "Modalidade Professor Individual • Até 12 alunos",
-                          "professor",
-                          `R$ ${standardPrice.value}${standardPrice.period}`
-                        )
-                      }
+                      onClick={() => handlePlanCheckout("Standard")}
                       className="hover-shine w-full h-12 rounded-full bg-brand-navy hover:bg-brand-orange hover:text-brand-navy text-white text-sm font-semibold hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300"
                     >
-                      Testar 7 Dias Grátis
+                      Assinar Standard
                     </Button>
                   </div>
                 </div>
@@ -950,17 +994,10 @@ export default function LandingPage() {
 
                   <div className="mt-7">
                     <Button
-                      onClick={() =>
-                        handleOpenPlanModal(
-                          "Padrão Golden (Especialista Ouro)",
-                          "Modalidade Professor Ilimitado • PEI, PAEE e Estudo de Caso",
-                          "professor",
-                          `R$ ${goldenPrice.value}${goldenPrice.period}`
-                        )
-                      }
+                      onClick={() => handlePlanCheckout("Golden")}
                       className="hover-shine w-full h-12 rounded-full bg-brand-orange hover:bg-brand-orange-dark text-brand-navy text-sm font-bold shadow-md shadow-brand-orange/25 hover:shadow-xl hover:shadow-brand-orange/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 group/btn flex items-center justify-center gap-1.5"
                     >
-                      <span>Assinar Golden (7 Dias Grátis)</span>
+                      <span>Assinar Golden</span>
                       <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1.5" />
                     </Button>
                   </div>
@@ -1046,12 +1083,13 @@ export default function LandingPage() {
                     <Button
                       variant="outline"
                       onClick={() =>
-                        handleOpenPlanModal(
-                          "Módulo Empresa (Colégios & Clínicas)",
-                          "Múltiplas Senhas • Administrativo + Professores + Psicólogo/Psicopedagogo",
-                          "institucional",
-                          "Plano Institucional Sob Medida"
-                        )
+                        handlePlanCheckout("Empresa", {
+                          planName: "Módulo Empresa (Colégios & Clínicas)",
+                          planSubtitle:
+                            "Múltiplas Senhas • Administrativo + Professores + Psicólogo/Psicopedagogo",
+                          category: "institucional",
+                          priceText: "Plano Institucional Sob Medida",
+                        })
                       }
                       className="w-full h-12 rounded-full border-2 border-brand-navy text-brand-navy hover:bg-brand-navy hover:text-white text-sm font-semibold transition-all"
                     >
@@ -1788,7 +1826,7 @@ export default function LandingPage() {
                   </p>
                 </div>
                 <p className="mt-6 pt-4 border-t border-slate-200/70 text-xs font-semibold text-brand-navy">
-                  100% gratuito pós-assinatura
+                  100% Gratuito pós-assinatura
                 </p>
               </div>
             </RevealOnScroll>
@@ -2032,7 +2070,7 @@ export default function LandingPage() {
           <DialogHeader>
             <Badge className="w-fit mb-2 bg-brand-orange/15 text-brand-link border-brand-orange/30">
               {modalState.category === "professor"
-                ? "Assinatura Individual • 7 Dias Grátis"
+                ? "Assinatura Individual"
                 : "Cotação de Múltiplas Senhas"}
             </Badge>
             <DialogTitle className="text-xl text-brand-navy">
@@ -2155,23 +2193,12 @@ export default function LandingPage() {
 
               <DialogFooter className="pt-2 flex flex-col sm:flex-row gap-2">
                 {modalState.category === "professor" ? (
-                  <>
-                    <Link href="/cadastro" className="w-full sm:w-auto">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="w-full border-brand-navy text-brand-navy"
-                      >
-                        Ir para Cadastro Direto
-                      </Button>
-                    </Link>
-                    <Button
-                      type="submit"
-                      className="w-full sm:w-auto bg-brand-orange hover:bg-brand-orange-dark text-brand-navy font-bold"
-                    >
-                      Prosseguir para Pagamento / Teste
-                    </Button>
-                  </>
+                  <Button
+                    type="submit"
+                    className="w-full bg-brand-orange hover:bg-brand-orange-dark text-brand-navy font-bold"
+                  >
+                    Prosseguir para Assinatura
+                  </Button>
                 ) : (
                   <Button
                     type="submit"
@@ -2194,16 +2221,11 @@ export default function LandingPage() {
                 </h4>
                 <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
                   {modalState.category === "professor"
-                    ? "Você já pode concluir seu cadastro inicial para acessar a plataforma ou finalizar sua assinatura com os bônus da Plataforma Astra."
+                    ? "Nossa equipe recebeu seus dados para auxiliar na contratação do seu plano."
                     : "Nossa equipe comercial recebeu os dados da sua instituição para dimensionar a quantidade exata de senhas."}
                 </p>
               </div>
               <div className="flex justify-center gap-3 pt-2">
-                <Link href="/cadastro">
-                  <Button className="bg-brand-orange hover:bg-brand-orange-dark text-brand-navy font-bold">
-                    Concluir Cadastro Agora
-                  </Button>
-                </Link>
                 <Button
                   variant="outline"
                   onClick={() =>

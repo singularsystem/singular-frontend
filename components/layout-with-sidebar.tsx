@@ -9,18 +9,26 @@ import { usePlanStatus } from "@/source/view-model/plan";
 import { PlanStatusBanner } from "@/source/view/components/plan/PlanStatusBanner";
 import { PlanBlockedScreen } from "@/source/view/components/plan/PlanBlockedScreen";
 
+const PUBLIC_ROUTES = [
+  "/login",
+  "/cadastro",
+  "/",
+  "/primeiro-acesso",
+  "/recuperar-senha",
+  "/recuperar-senha/redefinir",
+];
+
 export function LayoutWithSidebar({ children }: { children: React.ReactNode }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const pathname = usePathname() ?? "";
-  const isPublic = ["/login", "/cadastro", "/"].includes(pathname);
-  const isFirstAccess = pathname === "/primeiro-acesso";
+  const isPublic = PUBLIC_ROUTES.includes(pathname);
   const { isBlocked, isReadOnly, status } = usePlanStatus();
 
   if (isPublic) return children;
-  if (isFirstAccess) return <AuthGuard>{children}</AuthGuard>;
 
-  const isPerfil = pathname === "/perfil";
-  const showBlockedScreen = isBlocked && !isPerfil;
+  const isExemptFromBlockScreen =
+    pathname === "/perfil" || pathname === "/checkout/retorno";
+  const showBlockedScreen = isBlocked && !isExemptFromBlockScreen;
 
   return (
     <AuthGuard>

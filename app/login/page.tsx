@@ -1,7 +1,11 @@
 "use client";
 export const dynamic = "force-dynamic";
-import type React from "react";
 
+import React, { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Eye, EyeOff } from "lucide-react";
+import { BrandLogo } from "@/components/brand/brand-logo";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,47 +15,87 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
-import { BrandLogo } from "@/components/brand/brand-logo";
-import { Eye, EyeOff } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { env } from "@/source/infrastructure/common/config/env";
+import { validateNextSafe } from "@/source/view-model/login/validateNextSafe";
+import { readAndClearInitialLoginEmail } from "@/source/view-model/login/initialLoginEmail";
+import { ResendFirstAccessForm } from "@/source/view/components/first-access/ResendFirstAccessForm";
 
-export default function Login() {
+function LoginSkeleton() {
+  return (
+    <div className="flex h-screen items-center justify-center bg-brand-navy p-4">
+      <Card className="w-full max-w-md">
+        <CardHeader className="space-y-3">
+          <Skeleton className="h-7 w-48 mx-auto" />
+          <Skeleton className="h-4 w-56 mx-auto" />
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function LoginContent() {
   const [email, setEmail] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [resendDialogOpen, setResendDialogOpen] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { toast } = useToast();
   const { isAuthenticated, user, login, isLoading: authLoading } = useAuth();
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+  const apiUrl = env.apiUrl;
 
-  // Redirecionar se já estiver autenticado
+  const safeNext = validateNextSafe(searchParams?.get("next"));
+
+  // Lê e consome Email_Inicial_Login do sessionStorage ao montar (Req 14.6, 14.7)
+  useEffect(() => {
+    const initialEmail = readAndClearInitialLoginEmail();
+    if (initialEmail) {
+      setEmail(initialEmail);
+    }
+  }, []);
+
+  // Redirecionar se já estiver autenticado (Req 14.1, 14.3, 14.4)
   useEffect(() => {
     if (!authLoading && isAuthenticated && user) {
-      router.push(user.mustChangePassword ? "/primeiro-acesso" : "/dashboard");
+      if (user.mustChangePassword) {
+        router.push("/primeiro-acesso");
+      } else {
+        router.push(safeNext ?? "/dashboard");
+      }
     }
-  }, [isAuthenticated, user, router, authLoading]);
+  }, [isAuthenticated, user, router, authLoading, safeNext]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Validação básica do email
     if (!email || !email.includes("@")) {
       toast({
         variant: "destructive",
-        title: "Email inválido",
-        description: "Por favor, insira um email válido.",
+        title: "E-mail inválido",
+        description: "Por favor, insira um e-mail válido.",
       });
       return;
     }
 
-    // Validação básica da senha
     if (!password || password.length < 6) {
       toast({
         variant: "destructive",
@@ -78,7 +122,6 @@ export default function Login() {
         body: JSON.stringify(data),
       });
 
-      // Verificar se a resposta é JSON válido
       const contentType = response.headers.get("content-type");
       if (!contentType || !contentType.includes("application/json")) {
         throw new Error("Resposta do servidor não é JSON válido");
@@ -92,14 +135,13 @@ export default function Login() {
 
       if (result.success) {
         const authToken: string | undefined = result?.data?.token;
-        const tokenExpiration: string | undefined = result?.data?.tokenExpiration;
+        const tokenExpiration: string | undefined =
+          result?.data?.tokenExpiration;
 
         if (!authToken || !tokenExpiration) {
           throw new Error("Resposta de login inválida: token ausente.");
         }
 
-        // O endpoint de login retorna apenas token/expiração. Para evitar "dados zerados",
-        // buscamos os dados completos do usuário em /users/me antes de salvar no contexto.
         const meResponse = await fetch(`${apiUrl}/api/v1/users/me`, {
           method: "GET",
           headers: {
@@ -111,14 +153,14 @@ export default function Login() {
         if (!meResponse.ok) {
           const errorData = await meResponse.json().catch(() => ({}));
           throw new Error(
-            errorData.message || "Falha ao carregar dados do usuário (me).",
+            errorData.message || "Falha ao carregar dados do usuário."
           );
         }
 
         const meResult = await meResponse.json();
         if (!meResult?.success || !meResult?.data?.id) {
           throw new Error(
-            meResult?.message || "Falha ao carregar dados do usuário (me).",
+            meResult?.message || "Falha ao carregar dados do usuário."
           );
         }
 
@@ -141,11 +183,15 @@ export default function Login() {
           status: meResult.data.status,
           mustChangePassword: Boolean(meResult.data.mustChangePassword),
           formattedDateOfBirth: meResult.data.formattedDateOfBirth,
+          planType: meResult.data.planType,
+          planStatus: meResult.data.planStatus,
+          quotaDocuments: meResult.data.quotaDocuments,
+          quotaUsed: meResult.data.quotaUsed,
         };
 
         login(authToken, tokenExpiration, userData);
 
-        if (result.data.mustChangePassword) {
+        if (result.data.mustChangePassword || userData.mustChangePassword) {
           toast({
             title: "Troca de senha obrigatória",
             description:
@@ -157,11 +203,11 @@ export default function Login() {
         } else {
           toast({
             title: "Login realizado com sucesso",
-            description: "Bem-vindo ao Singular System",
+            description: "Bem-vindo(a) ao Singular System",
             variant: "success",
           });
 
-          router.push("/dashboard");
+          router.push(safeNext ?? "/dashboard");
         }
       } else {
         toast({
@@ -171,7 +217,6 @@ export default function Login() {
         });
       }
     } catch (error) {
-      console.error("Login error:", error);
       toast({
         variant: "destructive",
         title: "Erro ao fazer login",
@@ -186,16 +231,7 @@ export default function Login() {
   };
 
   if (authLoading) {
-    return (
-      <div
-        className="flex h-screen items-center justify-center bg-brand-navy"
-      >
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white mx-auto"></div>
-          <p className="mt-4 text-white text-lg">Carregando...</p>
-        </div>
-      </div>
-    );
+    return <LoginSkeleton />;
   }
 
   return (
@@ -226,7 +262,7 @@ export default function Login() {
           <CardContent className="space-y-4">
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">E-mail</Label>
                 <Input
                   id="email"
                   type="email"
@@ -243,6 +279,7 @@ export default function Login() {
                   <Label htmlFor="password">Senha</Label>
                   <button
                     type="button"
+                    aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                     onClick={() => setShowPassword(!showPassword)}
                     className="text-gray-500 hover:text-gray-700 focus:outline-none absolute right-3 bottom-3"
                   >
@@ -264,21 +301,29 @@ export default function Login() {
                   autoComplete="current-password"
                 />
               </div>
-              <div className="flex items-center space-x-2">
-                <input
-                  className="w-4 h-4"
-                  id="rememberMe"
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  disabled={isLoading}
-                />
-                <Label
-                  htmlFor="rememberMe"
-                  className="select-none text-gray-500 font-normal"
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                  <input
+                    className="w-4 h-4"
+                    id="rememberMe"
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    disabled={isLoading}
+                  />
+                  <Label
+                    htmlFor="rememberMe"
+                    className="select-none text-gray-500 font-normal"
+                  >
+                    Lembrar de mim?
+                  </Label>
+                </div>
+                <Link
+                  href="/recuperar-senha"
+                  className="text-xs font-medium text-brand-link hover:underline"
                 >
-                  Lembrar de mim?
-                </Label>
+                  Esqueci minha senha
+                </Link>
               </div>
               <Button
                 type="submit"
@@ -289,15 +334,44 @@ export default function Login() {
               </Button>
             </form>
           </CardContent>
-          <CardFooter className="flex flex-col space-y-4">
-            {/* Espaço para links adicionais como "Esqueci minha senha" */}
+          <CardFooter className="flex flex-col space-y-2 text-center">
+            <button
+              type="button"
+              onClick={() => setResendDialogOpen(true)}
+              className="text-xs font-medium text-brand-link hover:underline"
+            >
+              Não recebi / meu link venceu
+            </button>
           </CardFooter>
         </Card>
       </div>
+
+      <Dialog open={resendDialogOpen} onOpenChange={setResendDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-brand-navy">
+              Reenviar link de primeiro acesso
+            </DialogTitle>
+            <DialogDescription>
+              Informe o e-mail utilizado na sua compra para solicitar um novo
+              link de definição de senha.
+            </DialogDescription>
+          </DialogHeader>
+          <ResendFirstAccessForm initialEmail={email} />
+        </DialogContent>
+      </Dialog>
+
       <div className="text-center text-xs text-white">
-        © {new Date().getFullYear()} Instituto Piauiense de Assistência,
-        Auditoria e Gestão em Saúde
+        © {new Date().getFullYear()} Singular System
       </div>
     </div>
+  );
+}
+
+export default function Login() {
+  return (
+    <Suspense fallback={<LoginSkeleton />}>
+      <LoginContent />
+    </Suspense>
   );
 }
