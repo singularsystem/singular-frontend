@@ -1,3 +1,5 @@
+import { readFileSync } from "fs";
+import { join } from "path";
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 
@@ -39,7 +41,7 @@ describe("Landing page e redirecionamento de /cadastro (Task 13.3)", () => {
     env.resetOverrides();
   });
 
-  it("opens Standard and Golden checkout directly via Seletor_Checkout, has no /cadastro links, and omits 7-day trial text while keeping 100% Gratuito", () => {
+  it("opens Standard and Golden checkout directly via Seletor_Checkout, has no /cadastro links, and shows 7-day trial text while keeping 100% Gratuito", () => {
     env.checkoutUrlStandard = "https://pay.kiwify.com.br/std";
     env.checkoutUrlGolden = "https://pay.kiwify.com.br/gld";
 
@@ -51,15 +53,22 @@ describe("Landing page e redirecionamento de /cadastro (Task 13.3)", () => {
       false
     );
 
-    // Nenhum anúncio de teste grátis (P6)
+    // Anúncios de teste grátis de 7 dias presentes (P6 revertida)
     const fullText = container.textContent ?? "";
-    expect(fullText.toLowerCase()).not.toContain("7 dias grátis");
-    expect(fullText.toLowerCase()).not.toContain("testar 7 dias");
+    expect(fullText).toContain("7 Dias Grátis para Professores");
+    expect(fullText).toContain("Testar 7 Dias Grátis");
+    expect(fullText).toContain("Assinar Golden (7 Dias Grátis)");
+    // O selo fica dentro do Dialog (fechado por padrão): verifica no fonte da landing.
+    const landingSource = readFileSync(join(process.cwd(), "app", "page.tsx"), "utf8");
+    expect(landingSource).toContain("Assinatura Individual • 7 Dias Grátis");
+    // Notas de preço das abas Mensal/Trimestral (a aba Anual é a padrão).
+    expect(landingSource).toContain("Cobrado mensalmente • 7 dias grátis");
+    expect(landingSource).toContain("Plano trimestral (8% OFF) • 7 dias grátis");
 
     // Mantém "100% Gratuito" do bloco de integração Astra
     expect(fullText).toContain("100% Gratuito");
 
-    fireEvent.click(screen.getByRole("button", { name: /Assinar Standard/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Testar 7 Dias Grátis/i }));
     expect(openSpy).toHaveBeenCalledWith(
       "https://pay.kiwify.com.br/std",
       "_blank",
@@ -82,7 +91,7 @@ describe("Landing page e redirecionamento de /cadastro (Task 13.3)", () => {
 
     render(<LandingPage />);
 
-    fireEvent.click(screen.getByRole("button", { name: /Assinar Standard/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Testar 7 Dias Grátis/i }));
     expect(openSpy).not.toHaveBeenCalled();
     expect(
       screen.getByText(/Compra indisponível no momento/i)
