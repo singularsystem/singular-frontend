@@ -41,7 +41,7 @@ describe("Landing page e redirecionamento de /cadastro (Task 13.3)", () => {
     env.resetOverrides();
   });
 
-  it("opens Standard and Golden checkout directly via Seletor_Checkout, has no /cadastro links, and shows 7-day trial text while keeping 100% Gratuito", () => {
+  it("opens Standard and Golden checkout directly via Seletor_Checkout, has no /cadastro links, and shows the 7-day guarantee text while keeping 100% Gratuito", () => {
     env.checkoutUrlStandard = "https://pay.kiwify.com.br/std";
     env.checkoutUrlGolden = "https://pay.kiwify.com.br/gld";
 
@@ -53,29 +53,38 @@ describe("Landing page e redirecionamento de /cadastro (Task 13.3)", () => {
       false
     );
 
-    // Anúncios de teste grátis de 7 dias presentes (P6 revertida)
+    // Garantia de 7 dias anunciada no lugar de "teste grátis" (Kiwify não oferece trial em assinaturas)
     const fullText = container.textContent ?? "";
-    expect(fullText).toContain("7 Dias Grátis para Professores");
-    expect(fullText).toContain("Testar 7 Dias Grátis");
-    expect(fullText).toContain("Assinar Golden (7 Dias Grátis)");
+    expect(fullText).toContain("Garantia de 7 dias para Professores");
+    expect(fullText).toContain(
+      "Teste por 7 dias sem compromisso. Se não gostar, devolvemos 100% do seu dinheiro."
+    );
+    expect(fullText).not.toMatch(/dias grátis/i);
     // O selo fica dentro do Dialog (fechado por padrão): verifica no fonte da landing.
     const landingSource = readFileSync(join(process.cwd(), "app", "page.tsx"), "utf8");
-    expect(landingSource).toContain("Assinatura Individual • 7 Dias Grátis");
+    expect(landingSource).toContain("Assinatura Individual • Garantia de 7 dias");
     // Notas de preço das abas Mensal/Trimestral (a aba Anual é a padrão).
-    expect(landingSource).toContain("Cobrado mensalmente • 7 dias grátis");
-    expect(landingSource).toContain("Plano trimestral (8% OFF) • 7 dias grátis");
+    expect(landingSource).toContain("Cobrado mensalmente • Garantia de 7 dias");
+    expect(landingSource).toContain("Plano trimestral (8% OFF) • Garantia de 7 dias");
+    expect(landingSource).not.toMatch(/dias grátis/i);
 
     // Mantém "100% Gratuito" do bloco de integração Astra
     expect(fullText).toContain("100% Gratuito");
 
-    fireEvent.click(screen.getByRole("button", { name: /Testar 7 Dias Grátis/i }));
+    const planButtons = screen.getAllByRole("button", {
+      name: /Assinar com garantia de 7 dias/i,
+    });
+    expect(planButtons).toHaveLength(2);
+
+    // Ordem no DOM: Standard, depois Golden
+    fireEvent.click(planButtons[0]);
     expect(openSpy).toHaveBeenCalledWith(
       "https://pay.kiwify.com.br/std",
       "_blank",
       "noopener,noreferrer"
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /Assinar Golden/i }));
+    fireEvent.click(planButtons[1]);
     expect(openSpy).toHaveBeenCalledWith(
       "https://pay.kiwify.com.br/gld",
       "_blank",
@@ -91,7 +100,9 @@ describe("Landing page e redirecionamento de /cadastro (Task 13.3)", () => {
 
     render(<LandingPage />);
 
-    fireEvent.click(screen.getByRole("button", { name: /Testar 7 Dias Grátis/i }));
+    fireEvent.click(
+      screen.getAllByRole("button", { name: /Assinar com garantia de 7 dias/i })[0]
+    );
     expect(openSpy).not.toHaveBeenCalled();
     expect(
       screen.getByText(/Compra indisponível no momento/i)
