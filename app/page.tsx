@@ -228,7 +228,7 @@ export default function LandingPage() {
       return {
         value: baseMonthly.toFixed(2).replace(".", ","),
         period: "/mês",
-        note: "Cobrado mensalmente",
+        note: "Cobrado mensalmente • 7 dias grátis",
       };
     }
     if (billingCycle === "trimestral") {
@@ -236,7 +236,7 @@ export default function LandingPage() {
       return {
         value: discounted.toFixed(2).replace(".", ","),
         period: "/mês",
-        note: "Plano trimestral (8% OFF)",
+        note: "Plano trimestral (8% OFF) • 7 dias grátis",
       };
     }
     const discounted = baseMonthly * 0.85;
@@ -643,7 +643,7 @@ export default function LandingPage() {
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-4 w-4 text-brand-navy/60" />
-              Acesso imediato para Professores
+              7 Dias Grátis para Professores
             </span>
           </div>
         </div>
@@ -887,7 +887,7 @@ export default function LandingPage() {
                       onClick={() => handlePlanCheckout("Standard")}
                       className="hover-shine w-full h-12 rounded-full bg-brand-navy hover:bg-brand-orange hover:text-brand-navy text-white text-sm font-semibold hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300"
                     >
-                      Assinar Standard
+                      Testar 7 Dias Grátis
                     </Button>
                   </div>
                 </div>
@@ -997,7 +997,7 @@ export default function LandingPage() {
                       onClick={() => handlePlanCheckout("Golden")}
                       className="hover-shine w-full h-12 rounded-full bg-brand-orange hover:bg-brand-orange-dark text-brand-navy text-sm font-bold shadow-md shadow-brand-orange/25 hover:shadow-xl hover:shadow-brand-orange/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 group/btn flex items-center justify-center gap-1.5"
                     >
-                      <span>Assinar Golden</span>
+                      <span>Assinar Golden (7 Dias Grátis)</span>
                       <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1.5" />
                     </Button>
                   </div>
@@ -2070,7 +2070,7 @@ export default function LandingPage() {
           <DialogHeader>
             <Badge className="w-fit mb-2 bg-brand-orange/15 text-brand-link border-brand-orange/30">
               {modalState.category === "professor"
-                ? "Assinatura Individual"
+                ? "Assinatura Individual • 7 Dias Grátis"
                 : "Cotação de Múltiplas Senhas"}
             </Badge>
             <DialogTitle className="text-xl text-brand-navy">
