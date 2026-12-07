@@ -28,7 +28,16 @@ export interface CheckoutSelectorInput {
     | null;
   variaveis: Partial<CheckoutEnvVars>;
   emailConta?: string | null;
+  /**
+   * Ciclo de cobrança dos planos individuais (Standard/Golden).
+   * Ausente = "mensal" (comportamento original, inclusive fallback para
+   * NEXT_PUBLIC_CHECKOUT_URL). Trimestral/anual usam SOMENTE a variável do
+   * ciclo, sem fallback. Não se aplica ao Empresa.
+   */
+  cicloCobranca?: CheckoutBillingCycle | null;
 }
+
+export type CheckoutBillingCycle = "mensal" | "trimestral" | "anual";
 
 export interface CheckoutSelectorResult {
   url: string | null;
@@ -70,8 +79,33 @@ function isKnownPlan(value: unknown): value is CheckoutPlanName {
 
 function resolveProductUrl(
   product: CheckoutPlanName,
-  variaveis: Partial<CheckoutEnvVars>
+  variaveis: Partial<CheckoutEnvVars>,
+  ciclo?: CheckoutBillingCycle | string | null
 ): string | null {
+  if (
+    (product === "Standard" || product === "Golden") &&
+    ciclo !== undefined &&
+    ciclo !== null &&
+    ciclo !== "mensal"
+  ) {
+    // Ciclo não mensal: somente a variável do ciclo. Sem fallback para o link
+    // mensal nem para NEXT_PUBLIC_CHECKOUT_URL (venderia o produto errado).
+    let cycleRaw: string | undefined;
+    if (ciclo === "trimestral") {
+      cycleRaw =
+        product === "Standard"
+          ? variaveis.standardTrimestral
+          : variaveis.goldenTrimestral;
+    } else if (ciclo === "anual") {
+      cycleRaw =
+        product === "Standard" ? variaveis.standardAnual : variaveis.goldenAnual;
+    } else {
+      // Ciclo desconhecido: não arriscar vender outro produto.
+      return null;
+    }
+    return validateCheckoutUrl(cycleRaw);
+  }
+
   const specificRaw =
     product === "Standard"
       ? variaveis.standard
@@ -243,7 +277,11 @@ export function buildCheckoutUrl(
       };
     }
 
-    const baseUrl = resolveProductUrl(targetProduct, variaveis);
+    const baseUrl = resolveProductUrl(
+      targetProduct,
+      variaveis,
+      input.cicloCobranca
+    );
     if (!baseUrl) {
       return {
         url: null,

@@ -264,6 +264,8 @@ export default function LandingPage() {
       planoAtual: plan,
       motivoBloqueio: "direct",
       variaveis: env.getCheckoutVars(),
+      // Standard/Golden: produto Kiwify do ciclo selecionado na aba.
+      cicloCobranca: plan === "Empresa" ? undefined : billingCycle,
     });
 
     if (decision.url) {
