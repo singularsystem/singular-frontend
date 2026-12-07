@@ -11,6 +11,28 @@ const nextConfig = {
   },
   reactStrictMode: false,
   output: "standalone",
+  async headers() {
+    return [
+      {
+        source: "/primeiro-acesso",
+        headers: [
+          {
+            key: "Referrer-Policy",
+            value: "no-referrer",
+          },
+        ],
+      },
+      {
+        source: "/recuperar-senha/redefinir",
+        headers: [
+          {
+            key: "Referrer-Policy",
+            value: "no-referrer",
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
