@@ -50,8 +50,7 @@ describe('Feature: modulo-3-3-frontend-gating, Property 16 & Exemplos de Upgrade
             expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
           } else {
             expect(link).toBeNull();
-            const disabledBtn = screen.getByRole('button', { name: PLAN_TEXTS.modal.cta.upgrade }) as HTMLButtonElement;
-            expect(disabledBtn.disabled).toBe(true);
+            expect(screen.queryByRole('button', { name: PLAN_TEXTS.modal.cta.upgrade })).toBeNull();
             expect(screen.getByText(PLAN_TEXTS.modal.cta.unavailable)).not.toBeNull();
           }
         }
