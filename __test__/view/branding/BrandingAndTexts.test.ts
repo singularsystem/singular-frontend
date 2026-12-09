@@ -17,6 +17,7 @@ const TARGET_FILES = [
   "source/view/components/dashboard/ProfileReminderBanner.tsx",
   "source/view/components/plan/UpgradeModal.tsx",
   "source/view/components/plan/PlanBlockedScreen.tsx",
+  "components/perfil/subscription-section.tsx",
 ];
 
 describe("Textos, marca e idioma das telas novas e alteradas (Task 15.1)", () => {

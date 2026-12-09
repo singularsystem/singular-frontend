@@ -115,6 +115,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           planStatus: result.data.planStatus,
           quotaDocuments: result.data.quotaDocuments,
           quotaUsed: result.data.quotaUsed,
+          planEndDate: result.data.planEndDate ?? null,
         });
         return true;
       } catch (error) {

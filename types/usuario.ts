@@ -26,6 +26,7 @@ export interface Usuario {
   planStatus?: 'Active' | 'PastDue' | 'Suspended' | 'Cancelled';
   quotaDocuments?: number;
   quotaUsed?: number;
+  planEndDate?: string | null;
 }
 
 export type AuthUser = Pick<
@@ -52,6 +53,7 @@ export type AuthUser = Pick<
   | "planStatus"
   | "quotaDocuments"
   | "quotaUsed"
+  | "planEndDate"
 >;
 
 export interface ProfessionalSummary {

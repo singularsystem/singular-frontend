@@ -19,6 +19,7 @@ import { Eye, EyeOff, Loader2, Lock, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ProfessionalProfileSection } from "@/components/perfil/professional-profile-section";
+import { SubscriptionSection } from "@/components/perfil/subscription-section";
 
 export default function Perfil() {
   const router = useRouter();
@@ -559,6 +560,8 @@ export default function Perfil() {
             )}
           </CardContent>
         </Card>
+
+        <SubscriptionSection />
 
         <ProfessionalProfileSection token={token} />
       </div>
