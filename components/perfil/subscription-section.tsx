@@ -36,7 +36,7 @@ export function SubscriptionSection() {
   if (!user || !info.visible) return null;
 
   return (
-    <Card data-testid="subscription-section">
+    <Card data-testid="subscription-section" className="h-full">
       <CardHeader>
         <CardTitle>Minha assinatura</CardTitle>
         <CardDescription>Plano contratado e como cancelar</CardDescription>

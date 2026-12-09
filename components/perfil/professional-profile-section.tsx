@@ -44,7 +44,7 @@ export function ProfessionalProfileSection({ token }: ProfessionalProfileSection
   };
 
   return (
-    <Card className="mt-6">
+    <Card className="h-full md:col-span-2">
       <CardHeader>
         <CardTitle>Dados Profissionais e Logotipo do Emissor</CardTitle>
         <CardDescription>
