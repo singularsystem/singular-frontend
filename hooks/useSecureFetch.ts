@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useRef } from "react";
 import { classifyBlock, parseBlockBody } from "@/source/infrastructure/plan/classifyBlock";
 import { planEvents } from "@/source/infrastructure/plan/planEvents";
+import { trialQuotaEvents } from "@/source/infrastructure/plan/trialQuotaEvents";
+import { parseTrialQuotaExceededBody } from "@/source/view-model/plan/trialQuotaError";
 
 type SecureFetchOptions = RequestInit & {
   auth?: boolean;
@@ -64,16 +66,29 @@ export function useSecureFetch() {
         if (response.status === 402 || response.status === 403) {
           try {
             const cloned = response.clone();
-            const parsed = await parseBlockBody(cloned);
-            const noticeType = classifyBlock(response.status, parsed);
-            if (noticeType !== "none" && parsed?.errorCode) {
-              planEvents.emit({
-                type: noticeType,
-                status: response.status,
-                errorCode: parsed.errorCode,
-                message: parsed.message,
-                data: parsed.data,
-              });
+            const rawText = await cloned.text();
+            if (rawText && rawText.trim()) {
+              const rawJson = JSON.parse(rawText);
+              const trialQuota = parseTrialQuotaExceededBody(
+                response.status,
+                rawJson
+              );
+              if (trialQuota) {
+                // Req 2.4: TRIAL_QUOTA_EXCEEDED exibe aviso próprio sem abrir o modal de upgrade
+                trialQuotaEvents.emit(trialQuota);
+              } else {
+                const parsed = await parseBlockBody(response.clone());
+                const noticeType = classifyBlock(response.status, parsed);
+                if (noticeType !== "none" && parsed?.errorCode) {
+                  planEvents.emit({
+                    type: noticeType,
+                    status: response.status,
+                    errorCode: parsed.errorCode,
+                    message: parsed.message,
+                    data: parsed.data,
+                  });
+                }
+              }
             }
           } catch {
             // Non-blocking: swallow error to not interfere with response reading
