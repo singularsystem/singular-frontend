@@ -189,4 +189,26 @@ describe("Landing page e redirecionamento de /cadastro (Task 13.3)", () => {
     expect(mockReplace).toHaveBeenCalledWith("/#planos");
     expect(screen.queryByRole("textbox")).toBeNull();
   });
+
+  it("displays Aviso_Garantia_CPF with exact text immediately after Texto_Garantia in the same block (Req 10.1-10.4)", () => {
+    const { container } = render(<LandingPage />);
+    const textoGarantia =
+      "Teste por 7 dias sem compromisso. Se não gostar, devolvemos 100% do seu dinheiro.";
+    const avisoCpf = "A garantia de 7 dias vale uma vez por CPF.";
+
+    const matchingParagraphs = Array.from(container.querySelectorAll("p")).filter(
+      (p) => (p.textContent ?? "").includes(textoGarantia)
+    );
+
+    expect(matchingParagraphs.length).toBeGreaterThanOrEqual(2);
+    for (const p of matchingParagraphs) {
+      const text = (p.textContent ?? "").replace(/\s+/g, " ").trim();
+      expect(text).toContain(textoGarantia);
+      expect(text).toContain(avisoCpf);
+      const idxGarantia = text.indexOf(textoGarantia);
+      const idxAviso = text.indexOf(avisoCpf);
+      expect(idxAviso).toBeGreaterThan(idxGarantia);
+      expect(text.slice(idxGarantia + textoGarantia.length).trim()).toBe(avisoCpf);
+    }
+  });
 });

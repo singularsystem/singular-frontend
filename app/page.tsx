@@ -892,7 +892,7 @@ export default function LandingPage() {
                       Assinar com garantia de 7 dias
                     </Button>
                     <p className="mt-3 text-center text-xs text-slate-500">
-                      Teste por 7 dias sem compromisso. Se não gostar, devolvemos 100% do seu dinheiro.
+                      Teste por 7 dias sem compromisso. Se não gostar, devolvemos 100% do seu dinheiro. A garantia de 7 dias vale uma vez por CPF.
                     </p>
                   </div>
                 </div>
@@ -1006,7 +1006,7 @@ export default function LandingPage() {
                       <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1.5" />
                     </Button>
                     <p className="mt-3 text-center text-xs text-slate-500">
-                      Teste por 7 dias sem compromisso. Se não gostar, devolvemos 100% do seu dinheiro.
+                      Teste por 7 dias sem compromisso. Se não gostar, devolvemos 100% do seu dinheiro. A garantia de 7 dias vale uma vez por CPF.
                     </p>
                   </div>
                 </div>
