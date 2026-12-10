@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/auth-context";
 import { cn } from "@/lib/utils";
 import { isAdmin } from "@/source/infrastructure/common/config/roles";
+import { isNeckbookEnabled } from "@/source/infrastructure/common/config/features";
 import { canAccessFeature } from "@/source/view-model/plan/canAccessFeature";
 import type { FeatureId } from "@/source/model/entities/plan/FeatureMatrix";
 import {
@@ -88,12 +89,16 @@ export const MENU_ITEMS: NavMenuItem[] = [
         icon: ClipboardCheck,
         feature: "estudoDeCaso",
       },
-      {
-        title: "Livro Didático",
-        href: "/livros/gerar",
-        icon: BookOpen,
-        feature: "livroDidatico",
-      },
+      ...(isNeckbookEnabled
+        ? [
+            {
+              title: "Livro Didático",
+              href: "/livros/gerar",
+              icon: BookOpen,
+              feature: "livroDidatico" as FeatureId,
+            },
+          ]
+        : []),
     ],
   },
   {
@@ -224,7 +229,7 @@ export function DashboardNav({ isCollapsed, onToggle }: DashboardNavProps) {
       }
     }
 
-    if (isAdmin(user.roles)) {
+    if (isNeckbookEnabled && isAdmin(user.roles)) {
       const neckbookItem: NavMenuItem = {
         title: "Neckbook",
         href: "/admin/neckbook-cotas",

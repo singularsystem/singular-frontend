@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
 import { isAdmin } from "@/source/infrastructure/common/config/roles";
+import { isNeckbookEnabled } from "@/source/infrastructure/common/config/features";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MunicipiosCotasScreen } from "@/source/view/screens/neckbook/MunicipiosCotasScreen";
 
@@ -19,10 +20,14 @@ export default function NeckbookCotasAdminPage() {
     !rolesIndeterminate && isAuthenticated && Boolean(user && isAdmin(user.roles));
 
   useEffect(() => {
-    if (!rolesIndeterminate && !userIsAdmin) {
+    if (!isNeckbookEnabled || (!rolesIndeterminate && !userIsAdmin)) {
       router.replace(AUTHENTICATED_HOME_ROUTE);
     }
   }, [rolesIndeterminate, userIsAdmin, router]);
+
+  if (!isNeckbookEnabled) {
+    return null;
+  }
 
   if (rolesIndeterminate) {
     return (
