@@ -2,7 +2,12 @@
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { planEvents } from "@/source/infrastructure/plan/planEvents";
+import { trialQuotaEvents } from "@/source/infrastructure/plan/trialQuotaEvents";
 import type { PlanBlockEvent } from "@/source/model/entities/plan/BlockNoticeType";
+import {
+  buildTrialQuotaDisplayMessage,
+  type TrialQuotaExceededPayload,
+} from "@/source/view-model/plan/trialQuotaError";
 import { UpgradeModal } from "./UpgradeModal";
 import { useAuth } from "@/contexts/auth-context";
 import { shouldFetchOnFocus } from "@/source/view-model/plan/shouldFetchOnFocus";
@@ -15,6 +20,8 @@ export function PlanBlockProvider({ children }: { children: React.ReactNode }) {
   const [currentNotice, setCurrentNotice] = useState<PlanBlockEvent | null>(
     null
   );
+  const [trialQuotaNotice, setTrialQuotaNotice] =
+    useState<TrialQuotaExceededPayload | null>(null);
   const { token, user, fetchUser } = useAuth();
   const lastFetchRef = useRef<number>(0);
 
@@ -36,6 +43,14 @@ export function PlanBlockProvider({ children }: { children: React.ReactNode }) {
     });
     return unsubscribe;
   }, [safeFetchUser]);
+
+  // Req 2.3–2.5: TRIAL_QUOTA_EXCEEDED exibe Mensagem_Cota_Inicial sem abrir modal de upgrade e preservando estado da tela
+  useEffect(() => {
+    const unsubscribe = trialQuotaEvents.subscribe((payload) => {
+      setTrialQuotaNotice(payload);
+    });
+    return unsubscribe;
+  }, []);
 
   // Req 7.2: ao voltar ao foco, chama fetchUser apenas se decorreram >= 30s desde a última chamada
   useEffect(() => {
@@ -89,6 +104,27 @@ export function PlanBlockProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      {trialQuotaNotice && (
+        <div
+          role="alert"
+          data-testid="trial-quota-exceeded-banner"
+          className="fixed bottom-4 right-4 z-50 max-w-md rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-brand-navy shadow-lg"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <p className="leading-relaxed">
+              {buildTrialQuotaDisplayMessage(trialQuotaNotice)}
+            </p>
+            <button
+              type="button"
+              aria-label="Fechar aviso de cota inicial"
+              onClick={() => setTrialQuotaNotice(null)}
+              className="shrink-0 rounded px-2 py-0.5 text-xs font-semibold text-brand-navy hover:bg-amber-200/70"
+            >
+              Fechar
+            </button>
+          </div>
+        </div>
+      )}
       {children}
       <UpgradeModal notice={currentNotice} onClose={handleClose} />
     </>
