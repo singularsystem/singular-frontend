@@ -4,16 +4,18 @@ import { DashboardRepositoryImpl } from "../../../infrastructure/dashboard/Dashb
 import { LocationRepositoryImpl } from "../../../infrastructure/common/http/LocationRepositoryImpl";
 import { SchoolRepositoryImpl } from "../../../infrastructure/alunos/SchoolRepositoryImpl";
 import { DashboardViewModel, DashboardState } from "../../../view-model/dashboard/DashboardViewModel";
+import { useDashboardVisibility } from "../../../view-model/dashboard/useDashboardVisibility";
 import { DashBoardFilters } from "@/lib/constants";
 
 export function useDashboard() {
   const { secureFetch } = useSecureFetch();
+  const { visibility, isResolved } = useDashboardVisibility();
 
   const repository = useMemo(
     () => new DashboardRepositoryImpl(secureFetch),
     [secureFetch]
   );
-  
+
   const locationRepository = useMemo(
     () => new LocationRepositoryImpl(secureFetch),
     [secureFetch]
@@ -32,20 +34,22 @@ export function useDashboard() {
   const [state, setState] = useState<DashboardState>(viewModel.getState());
 
   useEffect(() => {
-    // Inicializa carregando o sessionStorage e estatísticas correspondentes
-    viewModel.initialize().then(() => {
-      setState(viewModel.getState());
-    });
-
     const unsubscribe = viewModel.subscribe((newState) => {
       setState(newState);
     });
 
+    if (isResolved) {
+      viewModel.initialize(visibility).then(() => {
+        setState(viewModel.getState());
+      });
+    }
+
     return () => unsubscribe();
-  }, [viewModel]);
+  }, [viewModel, isResolved, visibility]);
 
   return {
     state,
+    isResolved,
     updateFilter: (key: keyof DashBoardFilters, value: any) =>
       viewModel.updateFilter(key, value),
     resetFilters: () => viewModel.resetFilters(),

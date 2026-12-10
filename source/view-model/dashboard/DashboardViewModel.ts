@@ -1,10 +1,13 @@
 import { DashboardEntity } from "../../model/entities/dashboard/DashboardEntity";
+import type { DashboardVisibility } from "../../model/entities/dashboard/DashboardVisibility";
 import { IDashboardRepository } from "../../model/repositories/dashboard/IDashboardRepository";
 import { ILocationRepository } from "../../model/repositories/ILocationRepository";
 import { ISchoolRepository } from "../../model/repositories/ISchoolRepository";
 import { DashBoardFilters } from "@/lib/constants";
 import { CityEntity, SchoolSummaryEntity } from "../../model/entities/LocationEntity";
-import { getSiglaEstadoPorNome } from "@/lib/utils";
+import { getDashboardTabs, resolveActiveTab } from "./getDashboardTabs";
+import { getDashboardVisibility } from "./getDashboardVisibility";
+import { sanitizeDashboardFilters } from "./sanitizeDashboardFilters";
 
 export interface DashboardState {
   activeTab: string;
@@ -28,6 +31,8 @@ export interface DashboardState {
 type Listener = (state: DashboardState) => void;
 
 export class DashboardViewModel {
+  private visibility: DashboardVisibility = getDashboardVisibility(undefined, undefined);
+
   private state: DashboardState = {
     activeTab: "overview",
     isLoading: true,
@@ -90,8 +95,26 @@ export class DashboardViewModel {
     this.notify();
   }
 
-  restoreStateFromSession() {
-    // Não persistir filtros do dashboard entre recarregamentos/navegações de acordo com a solicitação do usuário
+  setVisibility(visibility: DashboardVisibility) {
+    this.visibility = visibility;
+    const sanitized = sanitizeDashboardFilters(this.state.filters, this.visibility);
+    const tabs = getDashboardTabs(this.visibility);
+    const resolvedTab = resolveActiveTab(this.state.activeTab, tabs);
+    this.updateState({
+      filters: sanitized,
+      activeTab: resolvedTab,
+      ...(this.visibility.fetchGeografia ? {} : { cities: [], schools: [] }),
+    });
+  }
+
+  restoreStateFromSession(rawFilters?: DashBoardFilters) {
+    // Caso filtros venham a ser restaurados de sessionStorage, descarta geografia em plano privado
+    if (rawFilters) {
+      this.state = {
+        ...this.state,
+        filters: sanitizeDashboardFilters(rawFilters, this.visibility),
+      };
+    }
   }
 
   private saveStateToSession() {
@@ -104,6 +127,11 @@ export class DashboardViewModel {
     }
     this.statsAbortController = new AbortController();
 
+    const sanitizedFilters = sanitizeDashboardFilters(this.state.filters, this.visibility);
+    if (sanitizedFilters !== this.state.filters) {
+      this.state = { ...this.state, filters: sanitizedFilters };
+    }
+
     this.updateState({ isLoading: true, error: null });
 
     // Se temos estado e cidade selecionados, sincroniza a meta do município
@@ -111,7 +139,7 @@ export class DashboardViewModel {
 
     try {
       const data = await this.repository.getDashboardStatistics(
-        this.state.filters,
+        sanitizedFilters,
         this.statsAbortController.signal
       );
 
@@ -145,6 +173,11 @@ export class DashboardViewModel {
   }
 
   async loadCities(stateName: string) {
+    if (!this.visibility.fetchGeografia) {
+      this.updateState({ cities: [], errorCities: null });
+      return;
+    }
+
     if (!stateName) {
       this.updateState({ cities: [], errorCities: null });
       return;
@@ -177,6 +210,11 @@ export class DashboardViewModel {
   }
 
   async loadSchools(cityName: string, stateName: string) {
+    if (!this.visibility.fetchGeografia) {
+      this.updateState({ schools: [], errorSchools: null });
+      return;
+    }
+
     if (!cityName || !stateName) {
       this.updateState({ schools: [], errorSchools: null });
       return;
@@ -212,7 +250,17 @@ export class DashboardViewModel {
   }
 
   updateFilter(key: keyof DashBoardFilters, value: any) {
-    const updatedFilters = { ...this.state.filters, [key]: value };
+    if (
+      !this.visibility.sendGeographicFilters &&
+      (key === "state" || key === "city" || key === "schoolID")
+    ) {
+      return;
+    }
+
+    const updatedFilters = sanitizeDashboardFilters(
+      { ...this.state.filters, [key]: value },
+      this.visibility
+    );
 
     // Regras de negócio ao alterar filtros
     if (key === "state") {
@@ -223,7 +271,7 @@ export class DashboardViewModel {
         schools: [],
       });
       // Carrega as cidades para o novo estado
-      if (value && value !== "todos") {
+      if (this.visibility.fetchGeografia && value && value !== "todos") {
         this.loadCities(value);
       } else {
         this.updateState({ cities: [] });
@@ -234,7 +282,12 @@ export class DashboardViewModel {
         filters: updatedFilters,
       });
       // Carrega as escolas para a nova cidade
-      if (value && value !== "todos" && this.state.filters.state) {
+      if (
+        this.visibility.fetchGeografia &&
+        value &&
+        value !== "todos" &&
+        this.state.filters.state
+      ) {
         this.loadSchools(value, this.state.filters.state);
       } else {
         this.updateState({ schools: [] });
@@ -253,8 +306,8 @@ export class DashboardViewModel {
   }
 
   resetFilters() {
-    this.updateState({
-      filters: {
+    const emptyFilters = sanitizeDashboardFilters(
+      {
         sex: undefined,
         state: undefined,
         city: undefined,
@@ -266,6 +319,11 @@ export class DashboardViewModel {
         month: undefined,
         year: undefined,
       },
+      this.visibility
+    );
+
+    this.updateState({
+      filters: emptyFilters,
       cities: [],
       schools: [],
     });
@@ -310,7 +368,8 @@ export class DashboardViewModel {
   }
 
   setActiveTab(tab: string) {
-    this.updateState({ activeTab: tab });
+    const resolved = resolveActiveTab(tab, getDashboardTabs(this.visibility));
+    this.updateState({ activeTab: resolved });
   }
 
   setIsGeneratingPDF(val: boolean) {
@@ -330,6 +389,13 @@ export class DashboardViewModel {
   }
 
   private syncMunicipalityTotalInput(stats = this.state.estatisticas) {
+    if (!this.visibility.formTotalMunicipio) {
+      if (this.state.municipalityTotalInput !== "") {
+        this.updateState({ municipalityTotalInput: "" });
+      }
+      return;
+    }
+
     const { state, city } = this.state.filters;
     if (!state || !city) {
       this.updateState({ municipalityTotalInput: "" });
@@ -345,19 +411,33 @@ export class DashboardViewModel {
   }
 
   // Método auxiliar para inicializar dados dependentes salvos no sessionStorage
-  async initialize() {
+  async initialize(visibility?: DashboardVisibility) {
+    if (visibility) {
+      this.visibility = visibility;
+    }
+
     this.restoreStateFromSession();
-    
-    // Se o estado foi restaurado do sessionStorage e possui filtros de estado/cidade, carrega as listas correspondentes
+    const sanitized = sanitizeDashboardFilters(this.state.filters, this.visibility);
+    const resolvedTab = resolveActiveTab(
+      this.state.activeTab,
+      getDashboardTabs(this.visibility)
+    );
+    this.state = {
+      ...this.state,
+      filters: sanitized,
+      activeTab: resolvedTab,
+    };
+
+    // Se o estado foi restaurado do sessionStorage e possui filtros de estado/cidade, carrega as listas correspondentes apenas se geografia for visível
     const { state, city } = this.state.filters;
-    
-    if (state) {
+
+    if (this.visibility.fetchGeografia && state) {
       await this.loadCities(state);
       if (city) {
         await this.loadSchools(city, state);
       }
     }
-    
+
     await this.loadDashboardStatistics();
   }
 }

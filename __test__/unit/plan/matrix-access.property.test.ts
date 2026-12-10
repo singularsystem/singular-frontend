@@ -1,26 +1,10 @@
 import fc from 'fast-check';
 import type { FeatureId } from '@/source/model/entities/plan/FeatureMatrix';
 import { FEATURE_MATRIX } from '@/source/model/entities/plan/FeatureMatrix';
-import type { PlanType } from '@/source/model/entities/plan/PlanType';
-import type { SubscriptionStatus } from '@/source/model/entities/plan/SubscriptionStatus';
 import { canAccessFeature, getAccessMode } from '@/source/view-model/plan';
+import { allPlans, allStatuses, sampleRoles } from '../helpers/planGenerators';
 
 const allFeatures = Object.keys(FEATURE_MATRIX) as FeatureId[];
-const allPlans: (PlanType | undefined)[] = ['Standard', 'Golden', 'Empresa', 'Publico', undefined];
-const allStatuses: (SubscriptionStatus | undefined)[] = ['Active', 'PastDue', 'Suspended', 'Cancelled', undefined];
-const sampleRoles = [
-  'admin',
-  'teacher',
-  'secretary',
-  'socialwork',
-  'psychologist',
-  'psychopedagogue',
-  'schooladmin',
-  'autonomousprofessional',
-  'coordinator',
-  'principal',
-  'municipalmanager',
-];
 
 describe('Feature: modulo-3-3-frontend-gating, Property 8 & 9: Matriz de features e modo de acesso', () => {
   test('Property 8: canAccessFeature coincide com a matriz e nunca restringe Público legado nem Admin', () => {

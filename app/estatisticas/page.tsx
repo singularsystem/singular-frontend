@@ -374,7 +374,7 @@ export default function Estatisticas() {
         .trim();
 
     const distributionEntries = Object.entries(
-      estatisticas.distributionPerTypeOfDisability || {},
+      estatisticas.distributionPerTypeOfDisability ?? {},
     )
       .map(([key, value]) => [key, Number(value)] as const)
       .filter(([, value]) => Number.isFinite(value));
@@ -512,8 +512,8 @@ export default function Estatisticas() {
 
     const citiesList = Array.from(
       new Set([
-        ...Object.keys(estatisticas.numberOfTotalRegistrationsPerCities || {}),
-        ...Object.keys(estatisticas.numberOfAEERegistrationsPerCities || {}),
+        ...Object.keys(estatisticas.numberOfTotalRegistrationsPerCities ?? {}),
+        ...Object.keys(estatisticas.numberOfAEERegistrationsPerCities ?? {}),
       ]),
     );
 
@@ -703,10 +703,10 @@ export default function Estatisticas() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                {estatisticas?.totalStudents || 0}
+                {estatisticas?.totalStudents ?? 0}
               </div>
               <p className="text-xs text-muted-foreground">
-                +{estatisticas?.totalStudentsComparedToLastMonth || 0}% em
+                +{estatisticas?.totalStudentsComparedToLastMonth ?? 0}% em
                 relação ao mês anterior
               </p>
             </CardContent>
@@ -720,10 +720,10 @@ export default function Estatisticas() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                {estatisticas?.totalReports || 0}
+                {estatisticas?.totalReports ?? 0}
               </div>
               <p className="text-xs text-muted-foreground">
-                +{estatisticas?.totalReportsComparedToLastMonth || 0}% em relação
+                +{estatisticas?.totalReportsComparedToLastMonth ?? 0}% em relação
                 ao mês anterior
               </p>
             </CardContent>
@@ -737,10 +737,10 @@ export default function Estatisticas() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                {estatisticas?.totalCities || 0}
+                {estatisticas?.totalCities ?? 0}
               </div>
               <p className="text-xs text-muted-foreground">
-                +{estatisticas?.totalCitiesThisMonth || 0} novos municípios este
+                +{estatisticas?.totalCitiesThisMonth ?? 0} novos municípios este
                 mês
               </p>
             </CardContent>
@@ -754,10 +754,10 @@ export default function Estatisticas() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                {(estatisticas?.reportCompletionPercentage || 0).toFixed(1)}%
+                {(estatisticas?.reportCompletionPercentage ?? 0).toFixed(1)}%
               </div>
               <p className="text-xs text-muted-foreground">
-                +{estatisticas?.reportCompletionPercentageComparedToLastMonth ||
+                +{estatisticas?.reportCompletionPercentageComparedToLastMonth ??
                   0}
                 % em relação ao mês anterior
               </p>
@@ -855,10 +855,10 @@ export default function Estatisticas() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {estatisticas?.totalStudents || 0}
+              {estatisticas?.totalStudents ?? 0}
             </div>
             <p className="text-xs text-muted-foreground">
-              +{estatisticas?.totalStudentsComparedToLastMonth || 0}% em relação
+              +{estatisticas?.totalStudentsComparedToLastMonth ?? 0}% em relação
               ao mês anterior
             </p>
           </CardContent>
@@ -888,10 +888,10 @@ export default function Estatisticas() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {estatisticas?.totalReports || 0}
+              {estatisticas?.totalReports ?? 0}
             </div>
             <p className="text-xs text-muted-foreground">
-              +{estatisticas?.totalReportsComparedToLastMonth || 0}% em relação
+              +{estatisticas?.totalReportsComparedToLastMonth ?? 0}% em relação
               ao mês anterior
             </p>
           </CardContent>
@@ -917,10 +917,10 @@ export default function Estatisticas() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {estatisticas?.totalCities || 0}
+              {estatisticas?.totalCities ?? 0}
             </div>
             <p className="text-xs text-muted-foreground">
-              +{estatisticas?.totalCitiesThisMonth || 0} novos municípios este
+              +{estatisticas?.totalCitiesThisMonth ?? 0} novos municípios este
               mês
             </p>
           </CardContent>
@@ -946,11 +946,11 @@ export default function Estatisticas() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {estatisticas?.reportCompletionPercentage || 0}%
+              {estatisticas?.reportCompletionPercentage ?? 0}%
             </div>
             <p className="text-xs text-muted-foreground">
               +
-              {estatisticas?.reportCompletionPercentageComparedToLastMonth || 0}
+              {estatisticas?.reportCompletionPercentageComparedToLastMonth ?? 0}
               % em relação ao mês anterior
             </p>
           </CardContent>

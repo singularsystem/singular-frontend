@@ -1,0 +1,61 @@
+import type { SubscriptionStatus } from '../plan/SubscriptionStatus';
+
+export const DASHBOARD_TEXTS = {
+  title: 'Dashboard',
+  emptyPrivate: 'Ainda não há dados para exibir. Cadastre alunos para começar.',
+  tabs: {
+    overview: 'Visão Geral',
+    analytics: 'Análise',
+    reports: 'Relatórios',
+  },
+  usage: {
+    heading: 'Uso do plano',
+    statusLabel: 'Assinatura',
+    status: {
+      Active: 'Ativa',
+      PastDue: 'Pagamento pendente',
+      Suspended: 'Suspensa',
+      Cancelled: 'Cancelada',
+    } as Record<SubscriptionStatus, string>,
+    loadingUsers: 'Carregando contador de usuários...',
+  },
+  pdf: {
+    reportTitle: 'Relatório do Dashboard',
+    ownerLabel: 'Titular',
+    schoolLabel: 'Escola',
+    summaryTitles: {
+      resumo_total_alunos: 'Total de alunos',
+      resumo_aee: 'Alunos com Deficiências/AEE',
+      resumo_transtornos: 'Alunos com Transtornos',
+      resumo_relatorios_bio: 'Relatórios biopsicossociais',
+      resumo_estudos_caso: 'Estudos de caso',
+      resumo_escolas: 'Escolas (AEE)',
+      resumo_total_municipios: 'Total alunos (municípios configurados)',
+      resumo_comparativo: 'Comparativo',
+      resumo_cobertura_municipio: 'Cobertura do município',
+    },
+    sectionTitles: {
+      genero: 'Distribuição por gênero',
+      matricula: 'Tipo de matrícula',
+      deficiencia: 'Distribuição por deficiência',
+      idade: 'Alunos por idade',
+      porEscola: 'Alunos por escola',
+      porMunicipio: 'Alunos por município',
+      totalConfiguradoPorMunicipio: 'Total configurado por município',
+      cadastrosTotaisPorMes: 'Cadastros totais por mês',
+      cadastrosAeePorMes: 'Cadastros AEE por mês',
+      relatoriosPorMes: 'Relatórios por mês',
+      profissionais: 'Profissionais por área',
+      relatoriosRecentes: 'Relatórios Recentes',
+    },
+  },
+  toasts: {
+    statsError: 'Erro ao buscar estatisticas',
+    citiesError: 'Erro ao buscar cidades',
+    schoolsError: 'Erro ao buscar escolas',
+    citiesEmpty: 'Lista de cidades não foi encontrada',
+    schoolsEmpty: 'Lista de escolas não foi encontrada',
+    statsEmptyTitle: 'Estatisticas não foram encontradas',
+    statsEmptyDescription: 'Por favor, cadastre alguma escola!',
+  },
+} as const;
