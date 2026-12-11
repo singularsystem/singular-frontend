@@ -14,6 +14,7 @@ const ALLOW_ROUTES_PREFIX = [
   "/termo",
   "/primeiro-acesso",
   "/public",
+  "/admin",
 ];
 
 export function TermsGuard({ children }: { children: React.ReactNode }) {

@@ -22,6 +22,7 @@ import {
   ListChecks,
   LogOut,
   School,
+  ShieldCheck,
   User,
   Users,
 } from "lucide-react";
@@ -225,18 +226,25 @@ export function DashboardNav({ isCollapsed, onToggle }: DashboardNavProps) {
     }
 
     if (isAdmin(user.roles)) {
-      const neckbookItem: NavMenuItem = {
-        title: "Neckbook",
-        href: "/admin/neckbook-cotas",
-        icon: Building2,
-      };
+      const adminItems: NavMenuItem[] = [
+        {
+          title: "Administração",
+          href: "/admin/tenants",
+          icon: ShieldCheck,
+        },
+        {
+          title: "Neckbook",
+          href: "/admin/neckbook-cotas",
+          icon: Building2,
+        },
+      ];
       const helpIndex = filteredItems.findIndex(
         (item) => item.href === "/ajuda" || item.title === "Central de Ajuda"
       );
       if (helpIndex !== -1) {
-        filteredItems.splice(helpIndex, 0, neckbookItem);
+        filteredItems.splice(helpIndex, 0, ...adminItems);
       } else {
-        filteredItems.push(neckbookItem);
+        filteredItems.push(...adminItems);
       }
     }
 
