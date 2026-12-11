@@ -6,6 +6,10 @@ import { AdminRouteGuard } from "@/source/view/components/admin/AdminRouteGuard"
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
 
+jest.mock("@/source/infrastructure/common/config/features", () => ({
+  isNeckbookEnabled: true,
+}));
+
 jest.mock("next/navigation", () => ({
   usePathname: () => "/dashboard",
   useRouter: () => ({

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/auth-context";
 import { cn } from "@/lib/utils";
 import { isAdmin } from "@/source/infrastructure/common/config/roles";
+import { isNeckbookEnabled } from "@/source/infrastructure/common/config/features";
 import { canAccessFeature } from "@/source/view-model/plan/canAccessFeature";
 import type { FeatureId } from "@/source/model/entities/plan/FeatureMatrix";
 import {
@@ -89,12 +90,16 @@ export const MENU_ITEMS: NavMenuItem[] = [
         icon: ClipboardCheck,
         feature: "estudoDeCaso",
       },
-      {
-        title: "Livro Didático",
-        href: "/livros/gerar",
-        icon: BookOpen,
-        feature: "livroDidatico",
-      },
+      ...(isNeckbookEnabled
+        ? [
+            {
+              title: "Livro Didático",
+              href: "/livros/gerar",
+              icon: BookOpen,
+              feature: "livroDidatico" as FeatureId,
+            },
+          ]
+        : []),
     ],
   },
   {
@@ -232,12 +237,14 @@ export function DashboardNav({ isCollapsed, onToggle }: DashboardNavProps) {
           href: "/admin/tenants",
           icon: ShieldCheck,
         },
-        {
+      ];
+      if (isNeckbookEnabled) {
+        adminItems.push({
           title: "Neckbook",
           href: "/admin/neckbook-cotas",
           icon: Building2,
-        },
-      ];
+        });
+      }
       const helpIndex = filteredItems.findIndex(
         (item) => item.href === "/ajuda" || item.title === "Central de Ajuda"
       );
