@@ -1,5 +1,6 @@
 import { useAuth } from '@/contexts/auth-context';
-import type { PlanType, SubscriptionStatus } from '@/types/usuario';
+import type { PlanType } from '@/source/model/entities/plan/PlanType';
+import type { SubscriptionStatus } from '@/source/model/entities/plan/SubscriptionStatus';
 import { getAccessMode, type AccessMode } from './getAccessMode';
 import { getQuotaState, type QuotaState } from './getQuotaState';
 

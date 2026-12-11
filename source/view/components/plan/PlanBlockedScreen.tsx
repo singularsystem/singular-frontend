@@ -8,7 +8,7 @@ import { PLAN_TEXTS } from "@/source/model/entities/plan/PlanTexts";
 import { env } from "@/source/infrastructure/common/config/env";
 import { buildCheckoutUrl } from "@/source/view-model/plan/buildCheckoutUrl";
 import { saveCheckoutPending } from "@/source/view-model/plan/checkoutPendingStorage";
-import type { SubscriptionStatus } from "@/types/usuario";
+import type { SubscriptionStatus } from "@/source/model/entities/plan/SubscriptionStatus";
 
 export interface PlanBlockedScreenProps {
   status?: SubscriptionStatus;

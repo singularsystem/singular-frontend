@@ -1115,7 +1115,7 @@ export default function RelatoriosPage() {
         open={openFilterModal}
         onOpenChange={setOpenFilterModal}
         onConfirm={confirmFiltering}
-        initialFilters={filters}
+        initialFilters={{ ...filters, state: filters.state ?? "", city: filters.city ?? "", schoolID: filters.schoolID ?? "" }}
         enableReportStatusFilter={true}
         enablePeriodFilter={true}
       />

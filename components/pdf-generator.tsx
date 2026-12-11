@@ -71,7 +71,7 @@ export function PDFGenerator({ contentId, filename }: PDFGeneratorProps) {
         heightLeft -= pageHeight;
       }
 
-      const pageCount = pdf.internal.getNumberOfPages();
+      const pageCount = (pdf as unknown as { getNumberOfPages(): number }).getNumberOfPages();
       for (let i = 1; i <= pageCount; i++) {
         pdf.setPage(i);
         pdf.setFontSize(10);

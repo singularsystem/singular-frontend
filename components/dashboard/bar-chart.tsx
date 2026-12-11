@@ -72,7 +72,7 @@ export function BarChart({
   };
 
   const options = {
-    indexAxis: horizontal ? "y" : "x",
+    indexAxis: (horizontal ? "y" : "x") as "x" | "y",
     responsive: true,
     plugins: {
       legend: {

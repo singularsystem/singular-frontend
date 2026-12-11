@@ -10,6 +10,6 @@ export interface NavItem {
   title: string;
   href: string;
   icon: LucideIcon;
-  roles: string[];
+  roles?: string[];
   children?: NavChild[];
 }
