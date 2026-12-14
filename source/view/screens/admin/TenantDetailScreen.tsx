@@ -173,7 +173,9 @@ export function TenantDetailScreen({ tenantId, repository }: TenantDetailScreenP
                     <TableRow key={hist.id}>
                       <TableCell>{hist.planType}</TableCell>
                       <TableCell>
-                        <Badge variant="outline">{hist.status}</Badge>
+                        <Badge variant="outline">
+                          {ADMIN_TEXTS.subscriptionStatus[hist.status] ?? hist.status}
+                        </Badge>
                       </TableCell>
                       <TableCell>{new Date(hist.startDate).toLocaleDateString("pt-BR")}</TableCell>
                       <TableCell>

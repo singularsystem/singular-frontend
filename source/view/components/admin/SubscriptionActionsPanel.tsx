@@ -141,17 +141,17 @@ export function SubscriptionActionsPanel({
       case "suspend":
         return {
           title: ADMIN_TEXTS.tenantDetail.actions.suspend,
-          effect: "Alterar status da assinatura para Suspended, bloqueando acessos do tenant.",
+          effect: `Alterar status da assinatura para ${ADMIN_TEXTS.subscriptionStatus.Suspended}, bloqueando acessos do tenant.`,
         };
       case "reactivate":
         return {
           title: ADMIN_TEXTS.tenantDetail.actions.reactivate,
-          effect: "Alterar status da assinatura para Active e liberar acessos do tenant.",
+          effect: `Alterar status da assinatura para ${ADMIN_TEXTS.subscriptionStatus.Active} e liberar acessos do tenant.`,
         };
       case "cancel":
         return {
           title: ADMIN_TEXTS.tenantDetail.actions.cancel,
-          effect: "Alterar status da assinatura para Cancelled (estado final irreversível neste painel).",
+          effect: `Alterar status da assinatura para ${ADMIN_TEXTS.subscriptionStatus.Cancelled} (estado final irreversível neste painel).`,
         };
     }
   };

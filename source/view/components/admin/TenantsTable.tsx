@@ -106,7 +106,9 @@ export function TenantsTable({ items, isLoading }: TenantsTableProps) {
                 <Badge variant="outline">{item.planType}</Badge>
               </TableCell>
               <TableCell>
-                <Badge variant={statusBadgeVariant(item.status)}>{item.status}</Badge>
+                <Badge variant={statusBadgeVariant(item.status)}>
+                  {ADMIN_TEXTS.subscriptionStatus[item.status] ?? item.status}
+                </Badge>
               </TableCell>
               <TableCell>
                 {item.usedStudents} /{" "}

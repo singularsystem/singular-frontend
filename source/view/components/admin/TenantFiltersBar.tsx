@@ -68,10 +68,10 @@ export function TenantFiltersBar({ filters, onChange }: TenantFiltersBarProps) {
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">{ADMIN_TEXTS.tenantsList.allStatuses}</SelectItem>
-          <SelectItem value="Active">Active</SelectItem>
-          <SelectItem value="PastDue">PastDue</SelectItem>
-          <SelectItem value="Suspended">Suspended</SelectItem>
-          <SelectItem value="Cancelled">Cancelled</SelectItem>
+          <SelectItem value="Active">{ADMIN_TEXTS.subscriptionStatus.Active}</SelectItem>
+          <SelectItem value="PastDue">{ADMIN_TEXTS.subscriptionStatus.PastDue}</SelectItem>
+          <SelectItem value="Suspended">{ADMIN_TEXTS.subscriptionStatus.Suspended}</SelectItem>
+          <SelectItem value="Cancelled">{ADMIN_TEXTS.subscriptionStatus.Cancelled}</SelectItem>
         </SelectContent>
       </Select>
     </div>

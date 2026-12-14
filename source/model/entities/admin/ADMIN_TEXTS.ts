@@ -1,3 +1,5 @@
+import type { SubscriptionStatus } from "@/source/model/entities/plan/SubscriptionStatus";
+
 export const ADMIN_TEXTS = {
   navigation: {
     tenantsTab: "Tenants e Assinaturas",
@@ -29,6 +31,12 @@ export const ADMIN_TEXTS = {
     unlimitedLabel: "Ilimitado",
     viewDetail: "Detalhes",
   },
+  subscriptionStatus: {
+    Active: "Ativa",
+    PastDue: "Pagamento pendente",
+    Suspended: "Suspensa",
+    Cancelled: "Cancelada",
+  } as Record<SubscriptionStatus, string>,
   tenantDetail: {
     title: "Detalhe do Tenant",
     notFoundTitle: "Tenant não encontrado",

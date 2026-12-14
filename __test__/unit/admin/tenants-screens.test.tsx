@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import {
   AdminApiError,
   type AdminOperationResult,
@@ -161,7 +161,7 @@ describe("Telas Admin — loading skeletons, quotaExceeded, 409/400 e checkout e
         "Ação já em andamento ou concluída com dados diferentes.",
       );
     });
-    expect(screen.getByText("Active")).toBeTruthy();
+    expect(screen.getByText("Ativa")).toBeTruthy();
     unmount();
 
     const repo400 = makeTenantsRepoMock({
@@ -189,7 +189,7 @@ describe("Telas Admin — loading skeletons, quotaExceeded, 409/400 e checkout e
         "Motivo inválido no servidor.",
       );
     });
-    expect(screen.getByText("Active")).toBeTruthy();
+    expect(screen.getByText("Ativa")).toBeTruthy();
   }, 15000);
 
   test("CheckoutEventsScreen só revela payload por ação explícita e reprocessa apenas com motivo", async () => {
@@ -262,4 +262,36 @@ describe("Telas Admin — loading skeletons, quotaExceeded, 409/400 e checkout e
       );
     });
   }, 15000);
+
+  test("exibe os status da assinatura em pt-BR na tabela de tenants", async () => {
+    const items: AdminTenantEntity[] = [
+      { ...sampleTenant, tenantId: "t-active", status: "Active" },
+      { ...sampleTenant, tenantId: "t-pastdue", status: "PastDue" },
+      { ...sampleTenant, tenantId: "t-suspended", status: "Suspended" },
+      { ...sampleTenant, tenantId: "t-cancelled", status: "Cancelled" },
+    ];
+    const repo = makeTenantsRepoMock({
+      list: jest.fn().mockResolvedValue({
+        items,
+        total: items.length,
+        page: 1,
+        pageSize: 50,
+      }),
+    });
+
+    render(<TenantsListScreen repository={repo} />);
+
+    const table = await screen.findByTestId("tenants-table");
+    const tableQueries = within(table);
+
+    expect(tableQueries.getByText("Ativa")).toBeTruthy();
+    expect(tableQueries.getByText("Pagamento pendente")).toBeTruthy();
+    expect(tableQueries.getByText("Suspensa")).toBeTruthy();
+    expect(tableQueries.getByText("Cancelada")).toBeTruthy();
+
+    expect(tableQueries.queryByText("Active")).toBeNull();
+    expect(tableQueries.queryByText("PastDue")).toBeNull();
+    expect(tableQueries.queryByText("Suspended")).toBeNull();
+    expect(tableQueries.queryByText("Cancelled")).toBeNull();
+  });
 });

@@ -38,7 +38,7 @@ export function TenantDetailCard({ tenant }: TenantDetailCardProps) {
                   : "destructive"
             }
           >
-            {tenant.status}
+            {ADMIN_TEXTS.subscriptionStatus[tenant.status] ?? tenant.status}
           </Badge>
           {tenant.externalPaymentId && (
             <Button asChild size="sm" variant="outline">
