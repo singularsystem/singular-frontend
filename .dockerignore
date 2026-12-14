@@ -1,2 +1,4 @@
-app/cadastro
-app/recuperar-senha
+node_modules
+.next
+.git
+npm-debug.log*
