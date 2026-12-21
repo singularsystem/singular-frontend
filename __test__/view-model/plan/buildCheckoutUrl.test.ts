@@ -1,11 +1,11 @@
 import { buildCheckoutUrl } from "@/source/view-model/plan/buildCheckoutUrl";
 
 const ALL_VARS = {
-  standard: "https://pay.kiwify.com.br/std?src=landing",
-  golden: "https://pay.kiwify.com.br/gld?src=upgrade",
-  empresa: "https://pay.kiwify.com.br/emp?src=upgrade",
+  standard: "https://payfast.greenn.com.br/std?src=landing",
+  golden: "https://payfast.greenn.com.br/gld?src=upgrade",
+  empresa: "https://payfast.greenn.com.br/emp?src=upgrade",
   billing: "https://billing.singularsystem.com.br/portal?ref=app",
-  fallback: "https://pay.kiwify.com.br/fallback",
+  fallback: "https://payfast.greenn.com.br/fallback",
 };
 
 describe("buildCheckoutUrl unit tests (Task 12.3)", () => {
@@ -18,7 +18,7 @@ describe("buildCheckoutUrl unit tests (Task 12.3)", () => {
     });
     expect(res.targetProduct).toBe("Golden");
     expect(res.url).toBe(
-      "https://pay.kiwify.com.br/gld?src=upgrade&email=prof%40escola.com"
+      "https://payfast.greenn.com.br/gld?src=upgrade&email=prof%40escola.com"
     );
   });
 
@@ -29,7 +29,7 @@ describe("buildCheckoutUrl unit tests (Task 12.3)", () => {
       variaveis: ALL_VARS,
     });
     expect(res.targetProduct).toBe("Empresa");
-    expect(res.url).toBe("https://pay.kiwify.com.br/emp?src=upgrade");
+    expect(res.url).toBe("https://payfast.greenn.com.br/emp?src=upgrade");
   });
 
   it("Golden + featureUnavailable -> Empresa", () => {
@@ -39,7 +39,7 @@ describe("buildCheckoutUrl unit tests (Task 12.3)", () => {
       variaveis: ALL_VARS,
     });
     expect(res.targetProduct).toBe("Empresa");
-    expect(res.url).toBe("https://pay.kiwify.com.br/emp?src=upgrade");
+    expect(res.url).toBe("https://payfast.greenn.com.br/emp?src=upgrade");
   });
 
   it("Golden + quota -> none", () => {
@@ -86,12 +86,12 @@ describe("buildCheckoutUrl unit tests (Task 12.3)", () => {
       planoAtual: "Standard",
       motivoBloqueio: "quota",
       variaveis: {
-        golden: "http://insecure.kiwify.com.br/gld",
-        fallback: "https://pay.kiwify.com.br/fallback",
+        golden: "http://insecure.greenn.com.br/gld",
+        fallback: "https://payfast.greenn.com.br/fallback",
       },
     });
     expect(res.targetProduct).toBe("Golden");
-    expect(res.url).toBe("https://pay.kiwify.com.br/fallback");
+    expect(res.url).toBe("https://payfast.greenn.com.br/fallback");
   });
 
   it("discards non-https URLs and returns null when fallback is also invalid", () => {
@@ -99,8 +99,8 @@ describe("buildCheckoutUrl unit tests (Task 12.3)", () => {
       planoAtual: "Standard",
       motivoBloqueio: "quota",
       variaveis: {
-        golden: "http://pay.kiwify.com.br/gld",
-        fallback: "ftp://pay.kiwify.com.br/fb",
+        golden: "http://payfast.greenn.com.br/gld",
+        fallback: "ftp://payfast.greenn.com.br/fb",
       },
     });
     expect(res.url).toBeNull();
@@ -113,7 +113,7 @@ describe("buildCheckoutUrl unit tests (Task 12.3)", () => {
       motivoBloqueio: "quota",
       variaveis: {
         golden:
-          "https://pay.kiwify.com.br/gld?utm_source=app&cpf=12345678900&email=antigo@x.com&phone=11999999999&utm_campaign=m4",
+          "https://payfast.greenn.com.br/gld?utm_source=app&cpf=12345678900&email=antigo@x.com&phone=11999999999&utm_campaign=m4",
       },
       emailConta: email,
     });
@@ -133,11 +133,11 @@ describe("buildCheckoutUrl unit tests (Task 12.3)", () => {
       planoAtual: "Standard",
       motivoBloqueio: "quota",
       variaveis: {
-        golden: "https://pay.kiwify.com.br/gld?email=old@x.com&src=test",
+        golden: "https://payfast.greenn.com.br/gld?email=old@x.com&src=test",
       },
       emailConta: null,
     });
-    expect(res.url).toBe("https://pay.kiwify.com.br/gld?src=test");
+    expect(res.url).toBe("https://payfast.greenn.com.br/gld?src=test");
   });
 
   it("uses billingUrl for PastDue/Suspended and sets RA3 warning only on PastDue without billingUrl", () => {
@@ -159,7 +159,7 @@ describe("buildCheckoutUrl unit tests (Task 12.3)", () => {
     });
     expect(pastDueNoBilling.usedBillingUrl).toBe(false);
     expect(pastDueNoBilling.needsNewSubscriptionWarning).toBe(true);
-    expect(pastDueNoBilling.url).toContain("pay.kiwify.com.br/std");
+    expect(pastDueNoBilling.url).toContain("payfast.greenn.com.br/std");
 
     const suspendedNoBilling = buildCheckoutUrl({
       planoAtual: "Standard",
@@ -168,6 +168,6 @@ describe("buildCheckoutUrl unit tests (Task 12.3)", () => {
       variaveis: { ...ALL_VARS, billing: "" },
     });
     expect(suspendedNoBilling.needsNewSubscriptionWarning).toBe(false);
-    expect(suspendedNoBilling.url).toContain("pay.kiwify.com.br/std");
+    expect(suspendedNoBilling.url).toContain("payfast.greenn.com.br/std");
   });
 });

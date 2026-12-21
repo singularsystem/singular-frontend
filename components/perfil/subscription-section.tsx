@@ -35,6 +35,8 @@ export function SubscriptionSection() {
 
   if (!user || !info.visible) return null;
 
+  const isExternalRefundUrl = REFUND_URL.startsWith("https://");
+
   return (
     <Card data-testid="subscription-section" className="h-full">
       <CardHeader>
@@ -77,10 +79,17 @@ export function SubscriptionSection() {
             asChild
             className="w-full bg-brand-orange text-brand-navy hover:bg-brand-orange-dark"
           >
-            <a href={REFUND_URL} target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="h-4 w-4" />
-              Cancelar ou pedir reembolso (até 7 dias)
-            </a>
+            {isExternalRefundUrl ? (
+              <a href={REFUND_URL} target="_blank" rel="noopener noreferrer">
+                <ExternalLink className="h-4 w-4" />
+                Cancelar ou pedir reembolso (até 7 dias)
+              </a>
+            ) : (
+              <a href={REFUND_URL}>
+                <Mail className="h-4 w-4" />
+                Solicitar cancelamento ou reembolso (até 7 dias)
+              </a>
+            )}
           </Button>
           <Button asChild variant="outline" className="w-full">
             <a href={buildSupportMailto()}>

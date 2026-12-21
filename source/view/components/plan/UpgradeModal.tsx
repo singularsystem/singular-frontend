@@ -215,12 +215,12 @@ export function UpgradeModal({ open, notice, onClose }: UpgradeModalProps) {
                 <strong className="break-all" data-testid="upgrade-modal-email">
                   {userEmail}
                 </strong>
-                . Utilize exatamente este mesmo e-mail no checkout do Kiwify
+                . Utilize exatamente este mesmo e-mail no checkout da Greenn
                 para que o plano seja aplicado à sua conta.
               </p>
             ) : (
               <p>
-                Utilize o mesmo e-mail da sua conta no checkout do Kiwify para
+                Utilize o mesmo e-mail da sua conta no checkout da Greenn para
                 que o plano seja aplicado corretamente à sua assinatura.
               </p>
             )}

@@ -34,13 +34,13 @@ describe("buildCheckoutUrl (Property 13)", () => {
     const urlCandidateArb = fc.oneof(
       fc.constant(""),
       fc.constant("   "),
-      fc.constant("http://pay.kiwify.com.br/inseguro"),
+      fc.constant("http://payfast.greenn.com.br/inseguro"),
       fc.constant("javascript:alert(1)"),
       fc.constant("not-a-url"),
-      fc.constant("https://pay.kiwify.com.br/" + "x".repeat(2050)),
-      fc.constant("https://pay.kiwify.com.br/abc?src=app&cpf=123&utm_source=web&phone=999&email=old@x.com"),
-      fc.constant("https://pay.kiwify.com.br/prod?a=1&b=2"),
-      fc.constant("  HTTPS://pay.kiwify.com.br/upper?utm_medium=cta  ")
+      fc.constant("https://payfast.greenn.com.br/" + "x".repeat(2050)),
+      fc.constant("https://payfast.greenn.com.br/abc?src=app&cpf=123&utm_source=web&phone=999&email=old@x.com"),
+      fc.constant("https://payfast.greenn.com.br/prod?a=1&b=2"),
+      fc.constant("  HTTPS://payfast.greenn.com.br/upper?utm_medium=cta  ")
     );
     const emailArb = fc.oneof(
       fc.constant(undefined),

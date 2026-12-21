@@ -247,8 +247,8 @@ export default function LandingPage() {
     };
   };
 
-  const standardPrice = getPrice(47.9);
-  const goldenPrice = getPrice(59.9);
+  const standardPrice = getPrice(59.9);
+  const goldenPrice = getPrice(69.9);
   const currentAi = AI_EXAMPLES[activeAiExample];
 
   const handlePlanCheckout = (
@@ -264,7 +264,7 @@ export default function LandingPage() {
       planoAtual: plan,
       motivoBloqueio: "direct",
       variaveis: env.getCheckoutVars(),
-      // Standard/Golden: produto Kiwify do ciclo selecionado na aba.
+      // Standard/Golden: produto Greenn do ciclo selecionado na aba (depende de NEXT_PUBLIC_CHECKOUT_URL_*).
       cicloCobranca: plan === "Empresa" ? undefined : billingCycle,
     });
 
@@ -892,7 +892,7 @@ export default function LandingPage() {
                       Assinar com garantia de 7 dias
                     </Button>
                     <p className="mt-3 text-center text-xs text-slate-500">
-                      Teste por 7 dias sem compromisso. Se não gostar, devolvemos 100% do seu dinheiro. A garantia de 7 dias vale uma vez por CPF.
+                      Teste por 7 dias sem compromisso. Se não gostar, devolvemos 100% do seu dinheiro.
                     </p>
                   </div>
                 </div>
@@ -1006,7 +1006,7 @@ export default function LandingPage() {
                       <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1.5" />
                     </Button>
                     <p className="mt-3 text-center text-xs text-slate-500">
-                      Teste por 7 dias sem compromisso. Se não gostar, devolvemos 100% do seu dinheiro. A garantia de 7 dias vale uma vez por CPF.
+                      Teste por 7 dias sem compromisso. Se não gostar, devolvemos 100% do seu dinheiro.
                     </p>
                   </div>
                 </div>

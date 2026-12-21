@@ -42,8 +42,8 @@ describe("Landing page e redirecionamento de /cadastro (Task 13.3)", () => {
   });
 
   it("opens Standard and Golden checkout directly via Seletor_Checkout, has no /cadastro links, and shows the 7-day guarantee text while keeping 100% Gratuito", () => {
-    env.checkoutUrlStandard = "https://pay.kiwify.com.br/std";
-    env.checkoutUrlGolden = "https://pay.kiwify.com.br/gld";
+    env.checkoutUrlStandard = "https://payfast.greenn.com.br/std";
+    env.checkoutUrlGolden = "https://payfast.greenn.com.br/gld";
 
     const { container } = render(<LandingPage />);
 
@@ -53,7 +53,7 @@ describe("Landing page e redirecionamento de /cadastro (Task 13.3)", () => {
       false
     );
 
-    // Garantia de 7 dias anunciada no lugar de "teste grátis" (Kiwify não oferece trial em assinaturas)
+    // Garantia de 7 dias anunciada no lugar de "teste grátis"
     const fullText = container.textContent ?? "";
     expect(fullText).toContain("Garantia de 7 dias para Professores");
     expect(fullText).toContain(
@@ -82,14 +82,14 @@ describe("Landing page e redirecionamento de /cadastro (Task 13.3)", () => {
     // Ordem no DOM: Standard, depois Golden
     fireEvent.click(planButtons[0]);
     expect(openSpy).toHaveBeenCalledWith(
-      "https://pay.kiwify.com.br/std",
+      "https://payfast.greenn.com.br/std",
       "_blank",
       "noopener,noreferrer"
     );
 
     fireEvent.click(planButtons[1]);
     expect(openSpy).toHaveBeenCalledWith(
-      "https://pay.kiwify.com.br/gld",
+      "https://payfast.greenn.com.br/gld",
       "_blank",
       "noopener,noreferrer"
     );
@@ -121,13 +121,13 @@ describe("Landing page e redirecionamento de /cadastro (Task 13.3)", () => {
 
   describe("checkout por ciclo de cobrança (Mensal/Trimestral/Anual)", () => {
     const setAllCycleUrls = () => {
-      env.checkoutUrlStandard = "https://pay.kiwify.com.br/std-mensal";
-      env.checkoutUrlGolden = "https://pay.kiwify.com.br/gld-mensal";
-      env.checkoutUrlStandardTrimestral = "https://pay.kiwify.com.br/std-tri";
-      env.checkoutUrlStandardAnual = "https://pay.kiwify.com.br/std-anual";
-      env.checkoutUrlGoldenTrimestral = "https://pay.kiwify.com.br/gld-tri";
-      env.checkoutUrlGoldenAnual = "https://pay.kiwify.com.br/gld-anual";
-      env.checkoutUrl = "https://pay.kiwify.com.br/fallback";
+      env.checkoutUrlStandard = "https://payfast.greenn.com.br/std-mensal";
+      env.checkoutUrlGolden = "https://payfast.greenn.com.br/gld-mensal";
+      env.checkoutUrlStandardTrimestral = "https://payfast.greenn.com.br/std-tri";
+      env.checkoutUrlStandardAnual = "https://payfast.greenn.com.br/std-anual";
+      env.checkoutUrlGoldenTrimestral = "https://payfast.greenn.com.br/gld-tri";
+      env.checkoutUrlGoldenAnual = "https://payfast.greenn.com.br/gld-anual";
+      env.checkoutUrl = "https://payfast.greenn.com.br/fallback";
     };
     const planButtons = () =>
       screen.getAllByRole("button", { name: /Assinar com garantia de 7 dias/i });
@@ -140,7 +140,7 @@ describe("Landing page e redirecionamento de /cadastro (Task 13.3)", () => {
       fireEvent.click(planButtons()[0]);
       expect(openSpy).toHaveBeenCalledTimes(1);
       expect(openSpy).toHaveBeenCalledWith(
-        "https://pay.kiwify.com.br/std-tri",
+        "https://payfast.greenn.com.br/std-tri",
         "_blank",
         "noopener,noreferrer"
       );
@@ -153,7 +153,7 @@ describe("Landing page e redirecionamento de /cadastro (Task 13.3)", () => {
       fireEvent.click(planButtons()[1]);
       expect(openSpy).toHaveBeenCalledTimes(1);
       expect(openSpy).toHaveBeenCalledWith(
-        "https://pay.kiwify.com.br/gld-anual",
+        "https://payfast.greenn.com.br/gld-anual",
         "_blank",
         "noopener,noreferrer"
       );
@@ -166,7 +166,7 @@ describe("Landing page e redirecionamento de /cadastro (Task 13.3)", () => {
       fireEvent.click(planButtons()[0]);
       expect(openSpy).toHaveBeenCalledTimes(1);
       expect(openSpy).toHaveBeenCalledWith(
-        "https://pay.kiwify.com.br/std-mensal",
+        "https://payfast.greenn.com.br/std-mensal",
         "_blank",
         "noopener,noreferrer"
       );
@@ -190,11 +190,14 @@ describe("Landing page e redirecionamento de /cadastro (Task 13.3)", () => {
     expect(screen.queryByRole("textbox")).toBeNull();
   });
 
-  it("displays Aviso_Garantia_CPF with exact text immediately after Texto_Garantia in the same block (Req 10.1-10.4)", () => {
+  it("does NOT display Aviso_Garantia_CPF on the landing while preserving Texto_Garantia (Req 7.5, 7.6)", () => {
     const { container } = render(<LandingPage />);
     const textoGarantia =
       "Teste por 7 dias sem compromisso. Se não gostar, devolvemos 100% do seu dinheiro.";
     const avisoCpf = "A garantia de 7 dias vale uma vez por CPF.";
+
+    const fullText = (container.textContent ?? "").replace(/\s+/g, " ");
+    expect(fullText).not.toContain(avisoCpf);
 
     const matchingParagraphs = Array.from(container.querySelectorAll("p")).filter(
       (p) => (p.textContent ?? "").includes(textoGarantia)
@@ -203,12 +206,8 @@ describe("Landing page e redirecionamento de /cadastro (Task 13.3)", () => {
     expect(matchingParagraphs.length).toBeGreaterThanOrEqual(2);
     for (const p of matchingParagraphs) {
       const text = (p.textContent ?? "").replace(/\s+/g, " ").trim();
-      expect(text).toContain(textoGarantia);
-      expect(text).toContain(avisoCpf);
-      const idxGarantia = text.indexOf(textoGarantia);
-      const idxAviso = text.indexOf(avisoCpf);
-      expect(idxAviso).toBeGreaterThan(idxGarantia);
-      expect(text.slice(idxGarantia + textoGarantia.length).trim()).toBe(avisoCpf);
+      expect(text).toBe(textoGarantia);
+      expect(text).not.toContain(avisoCpf);
     }
   });
 });
