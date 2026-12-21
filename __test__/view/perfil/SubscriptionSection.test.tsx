@@ -35,14 +35,13 @@ describe("SubscriptionSection (Minha assinatura)", () => {
     expect(screen.getByText("Acesso até")).toBeTruthy();
   });
 
-  it("o botão de reembolso abre a página da Kiwify em nova aba com noopener noreferrer", () => {
+  it("o botão de reembolso usa o destino da migração Greenn (mailto de suporte) sem mencionar Kiwify", () => {
     asUser({ planType: "Standard", planStatus: "Active", planEndDate: "2027-02-10T12:00:00Z" });
-    render(<SubscriptionSection />);
+    const { container } = render(<SubscriptionSection />);
 
-    const link = screen.getByRole("link", { name: /Cancelar ou pedir reembolso \(até 7 dias\)/i });
-    expect(link.getAttribute("href")).toBe("https://reembolso.kiwify.com.br");
-    expect(link.getAttribute("target")).toBe("_blank");
-    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    const link = screen.getByRole("link", { name: /Solicitar cancelamento ou reembolso \(até 7 dias\)/i });
+    expect(link.getAttribute("href")).toMatch(/^mailto:singularsystemm@gmail\.com\?subject=/);
+    expect((container.textContent ?? "").toLowerCase()).not.toContain("kiwify");
   });
 
   it("o botão de suporte abre um e-mail para o suporte", () => {

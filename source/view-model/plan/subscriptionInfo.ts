@@ -1,7 +1,16 @@
 import { formatPlanLabel } from "@/source/view-model/checkout-retorno/useCheckoutReturnViewModel";
 
-export const REFUND_URL = "https://reembolso.kiwify.com.br";
 export const SUPPORT_EMAIL = "singularsystemm@gmail.com";
+
+/**
+ * Destino do botão de cancelamento/reembolso na seção Minha Assinatura.
+ * Ponto em aberto 5 (migracao-gateway-greenn): sem página pública confirmada de reembolso
+ * do comprador na Greenn em https, o botão abre e-mail para o suporte (`mailto:`).
+ * As URLs de compra (`NEXT_PUBLIC_CHECKOUT_URL_*`) dependem do produto/oferta definitivo na Greenn.
+ */
+export const REFUND_URL = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
+  "Cancelamento ou reembolso — Singular System"
+)}`;
 
 export type SubscriptionTone = "success" | "warning" | "danger" | "neutral";
 
@@ -38,9 +47,11 @@ export function formatSubscriptionDate(value?: string | null): string | null {
   if (Number.isNaN(time)) return null;
 
   const d = new Date(time);
+  const year = d.getUTCFullYear();
+  if (year < 0 || year > 9999) return null;
   const dd = String(d.getUTCDate()).padStart(2, "0");
   const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
-  const yyyy = d.getUTCFullYear();
+  const yyyy = String(year).padStart(4, "0");
   return `${dd}/${mm}/${yyyy}`;
 }
 

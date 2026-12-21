@@ -45,6 +45,7 @@ export function CheckoutEventsFiltersBar({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="ALL">Todos</SelectItem>
+            <SelectItem value="greenn">greenn</SelectItem>
             <SelectItem value="kiwify">kiwify</SelectItem>
             <SelectItem value="hotmart">hotmart</SelectItem>
             <SelectItem value="stripe">stripe</SelectItem>

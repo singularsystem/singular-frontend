@@ -6,15 +6,15 @@ import {
 import type { CheckoutEnvVars } from "@/source/infrastructure/common/config/env";
 
 const ALL_VARS: CheckoutEnvVars = {
-  standard: "https://pay.kiwify.com.br/std-mensal",
-  golden: "https://pay.kiwify.com.br/gld-mensal",
-  standardTrimestral: "https://pay.kiwify.com.br/std-tri",
-  standardAnual: "https://pay.kiwify.com.br/std-anual",
-  goldenTrimestral: "https://pay.kiwify.com.br/gld-tri",
-  goldenAnual: "https://pay.kiwify.com.br/gld-anual",
-  empresa: "https://pay.kiwify.com.br/empresa",
+  standard: "https://payfast.greenn.com.br/std-mensal",
+  golden: "https://payfast.greenn.com.br/gld-mensal",
+  standardTrimestral: "https://payfast.greenn.com.br/std-tri",
+  standardAnual: "https://payfast.greenn.com.br/std-anual",
+  goldenTrimestral: "https://payfast.greenn.com.br/gld-tri",
+  goldenAnual: "https://payfast.greenn.com.br/gld-anual",
+  empresa: "https://payfast.greenn.com.br/empresa",
   billing: "https://billing.singularsystem.com.br/pay",
-  fallback: "https://pay.kiwify.com.br/fallback",
+  fallback: "https://payfast.greenn.com.br/fallback",
 };
 
 function direct(
@@ -54,7 +54,7 @@ describe("buildCheckoutUrl com ciclo de cobrança", () => {
   ] as const)(
     "%s + %s sem variável do ciclo devolve url nula (sem fallback para mensal nem NEXT_PUBLIC_CHECKOUT_URL)",
     (plan, ciclo, key) => {
-      for (const missing of ["", "   ", "http://pay.kiwify.com.br/x", "nao-e-url", undefined]) {
+      for (const missing of ["", "   ", "http://payfast.greenn.com.br/x", "nao-e-url", undefined]) {
         const vars: Partial<CheckoutEnvVars> = { ...ALL_VARS, [key]: missing };
         const res = direct(plan, vars, ciclo);
         expect(res.url).toBeNull();
@@ -88,18 +88,18 @@ describe("buildCheckoutUrl com ciclo de cobrança", () => {
   it("aplica email e remove cpf/phone também no ciclo anual", () => {
     const vars = {
       ...ALL_VARS,
-      goldenAnual: "https://pay.kiwify.com.br/gld-anual?cpf=1&phone=2&utm=x",
+      goldenAnual: "https://payfast.greenn.com.br/gld-anual?cpf=1&phone=2&utm=x",
     };
     const res = direct("Golden", vars, "anual", "Ana@Escola.com");
     expect(res.url).toBe(
-      "https://pay.kiwify.com.br/gld-anual?utm=x&email=Ana%40Escola.com"
+      "https://payfast.greenn.com.br/gld-anual?utm=x&email=Ana%40Escola.com"
     );
   });
 
   it("rejeita URL anual acima de 2048 caracteres", () => {
     const vars = {
       ...ALL_VARS,
-      standardAnual: `https://pay.kiwify.com.br/${"a".repeat(2050)}`,
+      standardAnual: `https://payfast.greenn.com.br/${"a".repeat(2050)}`,
     };
     expect(direct("Standard", vars, "anual").url).toBeNull();
   });

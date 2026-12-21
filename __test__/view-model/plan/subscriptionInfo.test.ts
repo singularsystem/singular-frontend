@@ -85,8 +85,10 @@ describe("subscriptionInfo", () => {
   });
 
   describe("links de ação", () => {
-    it("o reembolso aponta para a página oficial da Kiwify, em https", () => {
-      expect(REFUND_URL).toBe("https://reembolso.kiwify.com.br");
+    it("o reembolso aponta para o destino definido para a Greenn (mailto de suporte enquanto não há página do comprador) e não referencia a Kiwify", () => {
+      expect(REFUND_URL).not.toContain("kiwify");
+      expect(REFUND_URL.startsWith(`mailto:${SUPPORT_EMAIL}?subject=`) || REFUND_URL.startsWith("https://")).toBe(true);
+      expect(REFUND_URL).toContain(SUPPORT_EMAIL);
     });
 
     it("o mailto usa o e-mail de suporte, tem assunto e não leva dados do usuário", () => {

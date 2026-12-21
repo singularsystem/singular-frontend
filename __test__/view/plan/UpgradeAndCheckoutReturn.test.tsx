@@ -60,7 +60,7 @@ describe("UpgradeModal e Pagina_Retorno_Checkout (Task 12.11)", () => {
 
   describe("UpgradeModal", () => {
     it("shows full case-preserved email, opens checkout in new tab with noopener noreferrer, and saves pending record", () => {
-      env.checkoutUrlGolden = "https://pay.kiwify.com.br/golden-prod";
+      env.checkoutUrlGolden = "https://payfast.greenn.com.br/golden-prod";
       const onClose = jest.fn();
 
       render(
@@ -79,13 +79,14 @@ describe("UpgradeModal e Pagina_Retorno_Checkout (Task 12.11)", () => {
       expect(screen.getByTestId("upgrade-modal-email").textContent).toBe(
         "Prof.Maria@Singular.com.br"
       );
+      expect((document.body.textContent ?? "").toLowerCase()).not.toContain("kiwify");
 
       const link = document.body.querySelector("a")!;
       expect(link).toBeTruthy();
       expect(link.getAttribute("target")).toBe("_blank");
       expect(link.getAttribute("rel")).toBe("noopener noreferrer");
       expect(link.getAttribute("href")).toBe(
-        "https://pay.kiwify.com.br/golden-prod?email=Prof.Maria%40Singular.com.br"
+        "https://payfast.greenn.com.br/golden-prod?email=Prof.Maria%40Singular.com.br"
       );
 
       fireEvent.click(link);
@@ -96,7 +97,7 @@ describe("UpgradeModal e Pagina_Retorno_Checkout (Task 12.11)", () => {
     });
 
     it("handles Regularize with and without NEXT_PUBLIC_BILLING_URL (RA3 warning only on PastDue)", () => {
-      env.checkoutUrlStandard = "https://pay.kiwify.com.br/standard-prod";
+      env.checkoutUrlStandard = "https://payfast.greenn.com.br/standard-prod";
       env.billingUrl = "https://billing.singularsystem.com.br/pay";
 
       const { unmount } = render(
@@ -135,7 +136,7 @@ describe("UpgradeModal e Pagina_Retorno_Checkout (Task 12.11)", () => {
 
       expect(
         document.body.querySelector("a")?.getAttribute("href")
-      ).toContain("pay.kiwify.com.br/standard-prod");
+      ).toContain("payfast.greenn.com.br/standard-prod");
       expect(
         screen.getByTestId("pastdue-new-subscription-warning")
       ).toBeTruthy();
@@ -143,7 +144,7 @@ describe("UpgradeModal e Pagina_Retorno_Checkout (Task 12.11)", () => {
 
     it("omits checkout button and shows contact message when target product is none (Empresa)", () => {
       mockAuth.user.planType = "Empresa";
-      env.checkoutUrlEmpresa = "https://pay.kiwify.com.br/empresa";
+      env.checkoutUrlEmpresa = "https://payfast.greenn.com.br/empresa";
 
       render(
         <UpgradeModal

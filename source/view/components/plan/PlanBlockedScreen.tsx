@@ -60,11 +60,11 @@ export function PlanBlockedScreen({ status }: PlanBlockedScreenProps) {
           {userEmail ? (
             <p>
               Conta logada: <strong className="break-all">{userEmail}</strong>.
-              Use o mesmo e-mail no checkout do Kiwify para reativar esta conta.
+              Use o mesmo e-mail no checkout da Greenn para reativar esta conta.
             </p>
           ) : (
             <p>
-              Use o mesmo e-mail da sua conta no checkout do Kiwify para
+              Use o mesmo e-mail da sua conta no checkout da Greenn para
               reativar sua assinatura.
             </p>
           )}
