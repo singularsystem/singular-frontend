@@ -1,6 +1,7 @@
 import fc from "fast-check";
 import {
   buildSupportMailto,
+  CANCEL_SUBSCRIPTION_URL,
   formatSubscriptionDate,
   getSubscriptionInfo,
   REFUND_URL,
@@ -85,10 +86,11 @@ describe("subscriptionInfo", () => {
   });
 
   describe("links de ação", () => {
-    it("o reembolso aponta para o destino definido para a Greenn (mailto de suporte enquanto não há página do comprador) e não referencia a Kiwify", () => {
-      expect(REFUND_URL).not.toContain("kiwify");
-      expect(REFUND_URL.startsWith(`mailto:${SUPPORT_EMAIL}?subject=`) || REFUND_URL.startsWith("https://")).toBe(true);
-      expect(REFUND_URL).toContain(SUPPORT_EMAIL);
+    it("o reembolso aponta para o portal público da Greenn e o cancelamento para a conta da Greenn, ambos em https e sem Kiwify", () => {
+      expect(REFUND_URL).toBe("https://reclamacao.greenn.com.br/");
+      expect(CANCEL_SUBSCRIPTION_URL).toBe("https://adm.greenn.com.br/");
+      expect(REFUND_URL.toLowerCase()).not.toContain("kiwify");
+      expect(CANCEL_SUBSCRIPTION_URL.toLowerCase()).not.toContain("kiwify");
     });
 
     it("o mailto usa o e-mail de suporte, tem assunto e não leva dados do usuário", () => {

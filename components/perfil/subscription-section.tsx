@@ -12,6 +12,7 @@ import {
 import { useAuth } from "@/contexts/auth-context";
 import {
   buildSupportMailto,
+  CANCEL_SUBSCRIPTION_URL,
   getSubscriptionInfo,
   REFUND_URL,
   type SubscriptionTone,
@@ -34,8 +35,6 @@ export function SubscriptionSection() {
   });
 
   if (!user || !info.visible) return null;
-
-  const isExternalRefundUrl = REFUND_URL.startsWith("https://");
 
   return (
     <Card data-testid="subscription-section" className="h-full">
@@ -68,10 +67,17 @@ export function SubscriptionSection() {
           </div>
         )}
 
-        <div className="rounded-md bg-slate-50 p-3 text-sm text-muted-foreground">
-          Você tem até 7 dias após a compra para cancelar e receber o valor de
-          volta. Depois desse prazo, o cancelamento evita novas cobranças, e o
-          acesso segue até o fim do período já pago.
+        <div className="rounded-md bg-slate-50 p-3 text-sm text-muted-foreground space-y-2">
+          <p>
+            <strong>Reembolso:</strong> você tem até 7 dias após a compra para
+            pedir o valor de volta. Tenha em mãos o número da fatura, que está no
+            e-mail de confirmação da compra enviado pela Greenn.
+          </p>
+          <p>
+            <strong>Cancelamento:</strong> evita novas cobranças, e o acesso segue
+            até o fim do período já pago. Entre na Greenn com o e-mail da compra e
+            abra Minhas Compras.
+          </p>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -79,17 +85,20 @@ export function SubscriptionSection() {
             asChild
             className="w-full bg-brand-orange text-brand-navy hover:bg-brand-orange-dark"
           >
-            {isExternalRefundUrl ? (
-              <a href={REFUND_URL} target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="h-4 w-4" />
-                Cancelar ou pedir reembolso (até 7 dias)
-              </a>
-            ) : (
-              <a href={REFUND_URL}>
-                <Mail className="h-4 w-4" />
-                Solicitar cancelamento ou reembolso (até 7 dias)
-              </a>
-            )}
+            <a href={REFUND_URL} target="_blank" rel="noopener noreferrer">
+              <ExternalLink className="h-4 w-4" />
+              Pedir reembolso (até 7 dias)
+            </a>
+          </Button>
+          <Button asChild variant="outline" className="w-full">
+            <a
+              href={CANCEL_SUBSCRIPTION_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ExternalLink className="h-4 w-4" />
+              Cancelar assinatura
+            </a>
           </Button>
           <Button asChild variant="outline" className="w-full">
             <a href={buildSupportMailto()}>

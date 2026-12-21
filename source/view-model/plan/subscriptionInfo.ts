@@ -3,14 +3,16 @@ import { formatPlanLabel } from "@/source/view-model/checkout-retorno/useCheckou
 export const SUPPORT_EMAIL = "singularsystemm@gmail.com";
 
 /**
- * Destino do botão de cancelamento/reembolso na seção Minha Assinatura.
- * Ponto em aberto 5 (migracao-gateway-greenn): sem página pública confirmada de reembolso
- * do comprador na Greenn em https, o botão abre e-mail para o suporte (`mailto:`).
- * As URLs de compra (`NEXT_PUBLIC_CHECKOUT_URL_*`) dependem do produto/oferta definitivo na Greenn.
+ * Reembolso (até 7 dias): portal público da Greenn. Não exige login; o comprador informa o
+ * número da fatura (que vem no e-mail de confirmação da compra) e, opcionalmente, o CPF/CNPJ.
  */
-export const REFUND_URL = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
-  "Cancelamento ou reembolso — Singular System"
-)}`;
+export const REFUND_URL = "https://reclamacao.greenn.com.br/";
+
+/**
+ * Cancelamento da assinatura pelo comprador: conta da Greenn (login com o e-mail da compra),
+ * menu Minhas Compras. O acesso segue até o fim do período já pago.
+ */
+export const CANCEL_SUBSCRIPTION_URL = "https://adm.greenn.com.br/";
 
 export type SubscriptionTone = "success" | "warning" | "danger" | "neutral";
 
