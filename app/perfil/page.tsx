@@ -29,7 +29,7 @@ export default function Perfil() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
-  const { user, token, isLoading: authLoading, fetchUser } = useAuth();
+  const { user, token, isLoading: authLoading, fetchUser, login } = useAuth();
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
   const [formData, setFormData] = useState({
@@ -164,7 +164,13 @@ export default function Perfil() {
           confirmPassword: "",
         }));
         setIsChangingPassword(false);
-        await fetchUser(token);
+        const refreshedToken = result?.data?.token;
+        const refreshedExpiration = result?.data?.tokenExpiration;
+        if (refreshedToken && refreshedExpiration && user) {
+          login(refreshedToken, refreshedExpiration, user);
+        } else {
+          await fetchUser(token);
+        }
         router.refresh();
         return;
       }

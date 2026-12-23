@@ -48,7 +48,7 @@ export function useFirstAccessViewModel(
 
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { token: authToken, user, isAuthenticated, isLoading, logout, fetchUser } =
+  const { token: authToken, user, isAuthenticated, isLoading, logout, fetchUser, login } =
     useAuth();
 
   // Lê os parâmetros da URL uma única vez na montagem (Link_Em_Memoria)
@@ -274,7 +274,11 @@ export function useFirstAccessViewModel(
           setSubmission("success");
           setStatusMessage(res.message);
           const roles = user.roles ?? [];
-          await fetchUser(authToken);
+          if (res.token && res.tokenExpiration) {
+            login(res.token, res.tokenExpiration, user);
+          } else {
+            await fetchUser(authToken);
+          }
           if (isAdmin(roles) || isSecretary(roles)) {
             router.replace("/dashboard");
           } else {
@@ -298,11 +302,13 @@ export function useFirstAccessViewModel(
     authToken,
     confirmPassword,
     fetchUser,
+    login,
     mode,
     newPassword,
     redirectDelayMs,
     repository,
     router,
+    user,
     user?.id,
     user?.roles,
   ]);

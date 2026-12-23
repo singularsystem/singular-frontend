@@ -23,6 +23,8 @@ export interface AuthenticatedPasswordResetResponse {
   status?: number;
   ok: boolean;
   message: string;
+  token?: string;
+  tokenExpiration?: string;
   networkError?: boolean;
   timeout?: boolean;
 }
@@ -269,9 +271,9 @@ export class FirstAccessRepositoryImpl implements IFirstAccessRepository {
       };
     }
 
-    let body: ApiResponseEnvelope | null = null;
+    let body: ApiResponseEnvelope<{ token?: string; tokenExpiration?: string }> | null = null;
     try {
-      body = (await response.json()) as ApiResponseEnvelope;
+      body = (await response.json()) as ApiResponseEnvelope<{ token?: string; tokenExpiration?: string }>;
     } catch {
       body = null;
     }
@@ -281,6 +283,8 @@ export class FirstAccessRepositoryImpl implements IFirstAccessRepository {
         ok: true,
         status: response.status,
         message: body?.message || "Sua senha foi atualizada com sucesso.",
+        token: body?.data?.token,
+        tokenExpiration: body?.data?.tokenExpiration,
       };
     }
 

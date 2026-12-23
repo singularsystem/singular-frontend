@@ -54,7 +54,7 @@ export function CadastroUsuarioModal({
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [filteredRoles, setFilteredRoles] = useState<string[]>([]);
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const { toast } = useToast();
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
   const [emailTouched, setEmailTouched] = useState(false);
@@ -270,7 +270,7 @@ export function CadastroUsuarioModal({
 
     const email = formData.email.trim();
 
-    if (!email || !isValidEmail(email) || !apiUrl) {
+    if (!email || !isValidEmail(email) || !apiUrl || !token) {
       setIsCheckingEmail(false);
       setIsEmailAvailable(null);
       setEmailCheckError(null);
@@ -284,7 +284,12 @@ export function CadastroUsuarioModal({
       try {
         const response = await fetch(
           `${apiUrl}/api/v1/users/email-availability?email=${encodeURIComponent(email)}`,
-          { signal: controller.signal },
+          {
+            signal: controller.signal,
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
         );
 
         if (!response.ok) {
@@ -308,7 +313,7 @@ export function CadastroUsuarioModal({
       controller.abort();
       clearTimeout(timeoutId);
     };
-  }, [apiUrl, emailTouched, formData.email, open]);
+  }, [apiUrl, emailTouched, formData.email, open, token]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
