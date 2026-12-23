@@ -12,12 +12,20 @@ import {
 import { toast } from "@/hooks/use-toast";
 import { renderTermTemplate } from "@/lib/term-template";
 import type { TermResponse } from "@/types/term";
+import DOMPurify from "dompurify";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 const TERM_KEY = "AEE_TERMO_RESPONSABILIDADE";
+
+function sanitizeTermHtml(html: string): string {
+  if (typeof window === "undefined") {
+    return "";
+  }
+  return DOMPurify.sanitize(html);
+}
 
 export default function TermoPage() {
   const router = useRouter();
@@ -80,7 +88,9 @@ export default function TermoPage() {
       return (
         <div
           className="prose max-w-none"
-          dangerouslySetInnerHTML={{ __html: renderedContent }}
+          dangerouslySetInnerHTML={{
+            __html: sanitizeTermHtml(renderedContent),
+          }}
         />
       );
     }

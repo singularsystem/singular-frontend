@@ -121,11 +121,11 @@ export default function Perfil() {
           return;
         }
 
-        if (formData.newPassword.length < 6) {
+        if (formData.newPassword.length < 8) {
           toast({
             variant: "destructive",
             title: "Senha muito curta",
-            description: "A nova senha deve ter pelo menos 6 caracteres",
+            description: "A nova senha deve ter pelo menos 8 caracteres",
           });
           setIsLoading(false);
           return;
