@@ -15,6 +15,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/contexts/auth-context";
+import { isTeacher as hasTeacherRole } from "@/source/infrastructure/common/config/roles";
 import { useBack } from "@/hooks/use-back";
 import { toast } from "@/hooks/use-toast";
 import { usePdfDownload, usePdfPrint } from "@/hooks/useFetchPDFs";
@@ -66,7 +67,7 @@ export default function PlanoPEI({
 
   const canAssinar =
     !authLoading &&
-    user?.roles[0].toLowerCase() === "teacher" &&
+    hasTeacherRole(user?.roles) &&
     user?.id === plano?.professional.id;
 
   const handleAssinar = () => {

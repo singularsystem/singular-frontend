@@ -180,7 +180,6 @@ const [mySummary, setMySummary] = useState({
     );
   }
 
-  const userRole = !authLoading ? user?.roles?.[0]?.toLowerCase() : "";
   const isTeacherOrAdmin =
     !authLoading &&
     user?.roles?.some((r) => ["admin", "teacher"].includes(r.toLowerCase()));
@@ -399,8 +398,17 @@ const [mySummary, setMySummary] = useState({
                 </TableCell>
               </TableRow>
             ) : filteredEvaluations.length > 0 ? (
-              filteredEvaluations.map((evaluation) => (
-                <TableRow key={evaluation.id || evaluation.student?.id}>
+              filteredEvaluations.map((evaluation, index) => {
+                const hasValidId =
+                  Boolean(evaluation.id) &&
+                  evaluation.id !== "00000000-0000-0000-0000-000000000000";
+                const rowKey = hasValidId
+                  ? evaluation.id
+                  : evaluation.student?.id
+                    ? `student-${evaluation.student.id}-${index}`
+                    : `eval-${index}`;
+                return (
+                <TableRow key={rowKey}>
                   <TableCell className="font-medium">
                     {evaluation.student?.fullName ?? "Aluno não encontrado"}
                   </TableCell>
@@ -427,7 +435,7 @@ const [mySummary, setMySummary] = useState({
                   </TableCell>
 
                   <TableCell>
-                    {evaluation.id !== "00000000-0000-0000-0000-000000000000" ? (
+                    {hasValidId ? (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button variant="ghost" className="h-8 w-8 p-0">
@@ -449,7 +457,8 @@ const [mySummary, setMySummary] = useState({
                     )}
                   </TableCell>
                 </TableRow>
-              ))
+                );
+              })
             ) : (
               <TableRow>
                 <TableCell colSpan={6} className="h-24 text-center">

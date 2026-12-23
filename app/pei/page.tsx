@@ -36,6 +36,11 @@ import {
 } from "@/components/ui/table";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/auth-context";
+import {
+  isAdmin as hasAdminRole,
+  isAutonomousProfessional,
+  isTeacher as hasTeacherRole,
+} from "@/source/infrastructure/common/config/roles";
 import { useDeletePEI, useFetchPEIs } from "@/hooks/useFetchPEI";
 import { useSecureFetch } from "@/hooks/useSecureFetch";
 import { usePlanStatus } from "@/source/view-model/plan";
@@ -163,9 +168,9 @@ const [mySummary, setMySummary] = useState({
   const handleStart = (aluno: Student) => {
     if (!user) return;
 
-    const role = user.roles?.[0]?.toLowerCase();
+    const requiresBiopsychosocial = !isAutonomousProfessional(user.roles);
 
-    if (aluno.reportStatus === "Não Iniciado") {
+    if (requiresBiopsychosocial && aluno.reportStatus === "Não Iniciado") {
       toast({
         title: "Essa operação não é permitida!",
         description:
@@ -177,7 +182,7 @@ const [mySummary, setMySummary] = useState({
         setOpenSelecaoStudents(false);
       }, 300);
     } else {
-      if (role === "teacher") {
+      if (hasTeacherRole(user.roles)) {
         router.push(`/pei/novo/${aluno.id}`);
         toast({
           title: "Iniciando plano",
@@ -196,8 +201,7 @@ const [mySummary, setMySummary] = useState({
   };
 
   const handleRemove = (plano: PEI) => {
-    const userRole = user?.roles?.[0]?.toLowerCase();
-    if (userRole === "admin" || userRole === "teacher") {
+    if (hasAdminRole(user?.roles) || hasTeacherRole(user?.roles)) {
       setSelectedId(plano.id);
       setShowConfirm(true);
     } else {
@@ -243,11 +247,9 @@ const [mySummary, setMySummary] = useState({
     }));
   };
 
-  const isTeacher = !authLoading && user?.roles?.[0] === "Teacher";
+  const isTeacher = !authLoading && hasTeacherRole(user?.roles);
   const isTeacherOrAdmin =
-    !authLoading &&
-    user?.roles?.some((r) => ["admin", "teacher"].includes(r.toLowerCase()));
-  const userRole = !authLoading ? user?.roles?.[0]?.toLowerCase() : "";
+    !authLoading && (hasAdminRole(user?.roles) || hasTeacherRole(user?.roles));
 
   if (authLoading) {
     return (
@@ -521,7 +523,7 @@ const [mySummary, setMySummary] = useState({
                             </Link>
                           </DropdownMenuItem>
                         )}
-                        {(userRole === "teacher" || userRole === "admin") &&
+                        {isTeacherOrAdmin &&
                           plano.teacherSign !== true && (
                             <DropdownMenuItem
                               onClick={() => !isReadOnly && handleRemove(plano)}

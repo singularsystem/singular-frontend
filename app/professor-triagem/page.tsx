@@ -36,6 +36,10 @@ import {
 } from "@/components/ui/table";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/auth-context";
+import {
+  isAdmin as hasAdminRole,
+  isTeacher as hasTeacherRole,
+} from "@/source/infrastructure/common/config/roles";
 import { useSecureFetch } from "@/hooks/useSecureFetch";
 import { useFetchTeacherScreenings } from "@/hooks/useFetchTeacherScreenings";
 import { getPageNumbers } from "@/lib/utils";
@@ -122,9 +126,7 @@ export default function TeachersScreenings() {
   const handleStart = (aluno: Student) => {
     if (!user) return;
 
-    const role = user.roles?.[0]?.toLowerCase();
-
-    if (role === "teacher") {
+    if (hasTeacherRole(user.roles)) {
       router.push(`/professor-triagem/novo/${aluno.id}`);
       toast({
         title: "Iniciando triagem",
@@ -142,8 +144,7 @@ export default function TeachersScreenings() {
   };
 
   const handleRemove = (triagem: EvaluationScreening) => {
-    const userRole = user?.roles?.[0]?.toLowerCase();
-    if (userRole === "admin" || userRole === "teacher") {
+    if (hasAdminRole(user?.roles) || hasTeacherRole(user?.roles)) {
       setSelectedId(triagem.id);
       setShowConfirm(true);
     } else {
@@ -209,8 +210,9 @@ export default function TeachersScreenings() {
     }));
   };
 
-  const isTeacher = !authLoading && user?.roles?.[0] === "Teacher";
-  const userRole = !authLoading ? user?.roles?.[0]?.toLowerCase() : "";
+  const isTeacher = !authLoading && hasTeacherRole(user?.roles);
+  const isTeacherOrAdmin =
+    !authLoading && (hasAdminRole(user?.roles) || hasTeacherRole(user?.roles));
 
   if (authLoading) {
     return (
@@ -318,7 +320,7 @@ export default function TeachersScreenings() {
                             Visualizar Triagem
                           </Link>
                         </DropdownMenuItem>
-                        {userRole === "teacher" && (
+                        {isTeacher && (
                           <DropdownMenuItem asChild>
                             <Link
                               href={`/professor-triagem/${triagem.id}/editar`}
@@ -328,7 +330,7 @@ export default function TeachersScreenings() {
                             </Link>
                           </DropdownMenuItem>
                         )}
-                        {(userRole === "teacher" || userRole === "admin") && (
+                        {isTeacherOrAdmin && (
                           <DropdownMenuItem
                             onClick={() => handleRemove(triagem)}
                           >

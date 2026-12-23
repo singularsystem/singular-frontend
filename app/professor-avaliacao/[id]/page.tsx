@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useAuth } from "@/contexts/auth-context";
+import { isTeacher as hasTeacherRole } from "@/source/infrastructure/common/config/roles";
 import { useBack } from "@/hooks/use-back";
 import { useToast } from "@/hooks/use-toast";
 import { usePdfDownload, usePdfPrint } from "@/hooks/useFetchPDFs";
@@ -74,7 +75,7 @@ export default function RegularTeacherEvaluation({
 
   const canAssinar =
     !authLoading &&
-    user?.roles[0].toLowerCase() === "teacher" &&
+    hasTeacherRole(user?.roles) &&
     user?.id === evaluation?.professional.id;
 
   const handleAssinar = () => {

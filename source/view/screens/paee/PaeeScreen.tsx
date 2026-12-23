@@ -37,6 +37,11 @@ import {
 } from "@/components/ui/table";
 import { toast } from "@/components/ui/use-toast";
 import { useAuth } from "@/contexts/auth-context";
+import {
+  isAdmin as hasAdminRole,
+  isAutonomousProfessional,
+  isTeacher as hasTeacherRole,
+} from "@/source/infrastructure/common/config/roles";
 import { getPageNumbers } from "@/lib/utils";
 import { Student } from "@/types/aluno";
 import {
@@ -153,9 +158,9 @@ export function PaeeScreen() {
   const handleStart = (aluno: Student) => {
     if (!user) return;
 
-    const role = user.roles?.[0]?.toLowerCase();
+    const requiresBiopsychosocial = !isAutonomousProfessional(user.roles);
 
-    if (aluno.reportStatus === "Não Iniciado") {
+    if (requiresBiopsychosocial && aluno.reportStatus === "Não Iniciado") {
       toast({
         title: "Essa operação não é permitida!",
         description:
@@ -167,7 +172,7 @@ export function PaeeScreen() {
         setOpenSelecaoStudents(false);
       }, 300);
     } else {
-      if (role === "teacher") {
+      if (hasTeacherRole(user.roles)) {
         router.push(`/paee/novo/${aluno.id}/portage`);
         toast({
           title: "Iniciando plano",
@@ -186,8 +191,7 @@ export function PaeeScreen() {
   };
 
   const handleRemove = (plano: PAEEEntity) => {
-    const userRole = user?.roles?.[0]?.toLowerCase();
-    if (userRole === "admin" || userRole === "teacher") {
+    if (hasAdminRole(user?.roles) || hasTeacherRole(user?.roles)) {
       setSelectedId(plano.id);
       setShowConfirm(true);
     } else {
@@ -219,11 +223,9 @@ export function PaeeScreen() {
     }
   };
 
-  const isTeacher = !authLoading && user?.roles?.[0] === "Teacher";
+  const isTeacher = !authLoading && hasTeacherRole(user?.roles);
   const isTeacherOrAdmin =
-    !authLoading &&
-    user?.roles?.some((r) => ["admin", "teacher"].includes(r.toLowerCase()));
-  const userRole = !authLoading ? user?.roles?.[0]?.toLowerCase() : "";
+    !authLoading && (hasAdminRole(user?.roles) || hasTeacherRole(user?.roles));
 
   if (authLoading) {
     return (
@@ -470,7 +472,7 @@ export function PaeeScreen() {
                           </Button>
                         </Link>
                       )}
-                      {userRole === "teacher" && (
+                      {isTeacher && (
                         isReadOnly ? (
                           <Button
                             variant="ghost"
@@ -489,7 +491,7 @@ export function PaeeScreen() {
                           </Link>
                         )
                       )}
-                      {(userRole === "teacher" || userRole === "admin") && plano.teacherSign !== true && (
+                      {isTeacherOrAdmin && plano.teacherSign !== true && (
                         <Button
                           variant="ghost"
                           size="icon"
