@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSecureFetch } from "@/hooks/useSecureFetch";
 import { AlunoRepositoryImpl } from "../../../infrastructure/alunos/AlunoRepositoryImpl";
 import { AlunoDetailsViewModel, AlunoDetailsState } from "../../../view-model/alunos/AlunoDetailsViewModel";
@@ -23,11 +23,18 @@ export function useAlunoDetails(id: string) {
     return () => unsubscribe();
   }, [viewModel, id]);
 
+  const refreshDocuments = useCallback(() => {
+    if (id) {
+      return viewModel.loadDocuments(id);
+    }
+  }, [id, viewModel]);
+
   return {
     state,
     uploadFiles: (files: FileList) => viewModel.uploadFiles(files),
     deleteAttachment: (attachmentId: string) => viewModel.deleteAttachment(attachmentId),
     refresh: () => id && viewModel.loadDetails(id),
+    refreshDocuments,
     getDocumentUrl: (docId: string, docType: string) => viewModel.getDocumentUrl(docId, docType),
   };
 }

@@ -151,6 +151,8 @@ export class PAEEFormViewModel {
   }
 
   async savePAEE(userId: string, isEdit: boolean) {
+    if (this.state.isSaving) return;
+
     if (!this.state.portage || !userId) {
       this.state.error = "Usuário ou aluno(a) não carregado(s).";
       this.notify();

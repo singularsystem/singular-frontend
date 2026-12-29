@@ -21,5 +21,11 @@ export interface StudentEvaluation {
   signedAt: string;
   status: string;
   isReadyToSign?: boolean;
+  hasQuestionnaire?: boolean;
+  questionnaireId?: string | null;
+  isQuestionnaireComplete?: boolean;
+  hasScreening?: boolean;
+  screeningId?: string | null;
+  isScreeningComplete?: boolean;
 }
 

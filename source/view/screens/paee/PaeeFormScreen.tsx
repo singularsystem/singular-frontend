@@ -30,7 +30,7 @@ import {
 } from "@/lib/constants";
 import { portageData } from "@/lib/portage-data";
 import { PortageResponse } from "@/types/portage";
-import { ArrowLeft, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, Loader2, Save, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { usePaeeForm } from "../../hooks/paee/usePaeeForm";
@@ -264,13 +264,20 @@ export function PaeeFormScreen({ id, isEdit }: PaeeFormScreenProps) {
     { index: number; suggestion: string }[]
   > = {};
 
+  const _portageResponses = (_portage?.responses ?? {}) as Record<
+    string,
+    PortageResponse
+  >;
+
   const ageQuestions =
     selectedAgeRange != null ? (portageData[selectedAgeRange] ?? []) : [];
 
   ageQuestions.forEach((question, idx) => {
-    const resp = respostas[idx];
-    if (!resp) return;
-    const { resposta, categoria } = resp;
+    const rawResp =
+      _portageResponses[String(idx + 1)] ?? _portageResponses[idx + 1];
+    if (!rawResp) return;
+    const resposta = rawResp.response;
+    const categoria = rawResp.category;
     if (!categoria) return;
     if (resposta !== "Ainda Não" && resposta !== "Com Mediação") return;
 
@@ -1016,7 +1023,14 @@ export function PaeeFormScreen({ id, isEdit }: PaeeFormScreenProps) {
                 disabled={isSaving}
                 className=" bg-brand-navy hover:bg-blue-800"
               >
-                {isSaving ? "Salvando..." : "Salvar Plano"}
+                {isSaving ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Salvando PAEE e preparando assinatura...
+                  </>
+                ) : (
+                  "Salvar Plano"
+                )}
               </Button>
             </div>
           </CardContent>

@@ -382,11 +382,22 @@ export function useFetchPEIByID(
 
         const result = await response.json();
 
-        if (result.success) {
+        const hasValidPeiShape =
+          result?.data &&
+          typeof result.data === "object" &&
+          typeof result.data.id === "string" &&
+          (Array.isArray(result.data.subjects) ||
+            (result.data.student && typeof result.data.student === "object"));
+
+        if (result.success && hasValidPeiShape) {
           setPlano(result.data);
         } else {
           setPlano(null);
-          setError(new Error(result.message || "Failed to retrieve PEI data."));
+          setError(
+            new Error(
+              result.message || "Dados do PEI retornados em formato inválido.",
+            ),
+          );
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") {

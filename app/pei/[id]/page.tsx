@@ -2,6 +2,7 @@
 export const dynamic = "force-dynamic";
 import { ActionsBar } from "@/components/actions-bar";
 import { PlanSignatureCard } from "@/components/assinatura-digital/plan-sign-card";
+import { StudentPendingSignaturesNotice } from "@/components/assinatura-digital/student-pending-signatures-notice";
 import { DetalhesEstudanteCard } from "@/components/estudante/detalhes-estudante-card";
 import { AddSubjectsButton } from "@/components/pei/add-subject-button";
 import { SubjectSuggestionsCard } from "@/components/pei/subject-sugestions-card";
@@ -70,7 +71,8 @@ export default function PlanoPEI({
   const canAssinar =
     !authLoading &&
     hasTeacherRole(user?.roles) &&
-    user?.id === plano?.professional.id;
+    Boolean(plano?.professional?.id) &&
+    user?.id === plano?.professional?.id;
 
   const handleAssinar = () => {
     if (plano?.signUrl && plano?.signUrl != "") {
@@ -89,10 +91,10 @@ export default function PlanoPEI({
     if (!plano) return null;
     if (plano.serie !== "Educação Infantil") return null;
 
-    const respostas = plano.subjects
+    const respostas = (plano.subjects ?? [])
       .filter((s) => s.subject === "Educação Infantil")
       .flatMap((s) =>
-        s.responses.map((r) => ({
+        (s.responses ?? []).map((r) => ({
           resposta: r.response,
           categoria:
             r.category?.split("•")[1]?.trim() || (r.category ?? "").trim(),
@@ -159,8 +161,8 @@ export default function PlanoPEI({
     try {
       await updatePEI({
         id: plano.id,
-        studentID: plano.student.id,
-        userID: plano.professional.id,
+        studentID: plano.student?.id ?? "",
+        userID: plano.professional?.id ?? "",
         schoolYear: plano.schoolYear,
         serie: plano.serie,
         academicRecord,
@@ -168,9 +170,9 @@ export default function PlanoPEI({
         medications,
         followUp,
         additionalObservations,
-        subjects: plano.subjects.map((s) => ({
+        subjects: (plano.subjects ?? []).map((s) => ({
           subject: s.subject,
-          responses: s.responses.map((r) => ({
+          responses: (s.responses ?? []).map((r) => ({
             key: r.key,
             category: r.category,
             response: r.response,
@@ -283,12 +285,17 @@ export default function PlanoPEI({
           />
         </div>
       </div>
+      <StudentPendingSignaturesNotice
+        studentId={plano?.student?.id}
+        currentDocumentId={plano?.id}
+      />
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         <div className="md:col-span-2">
           <DetalhesEstudanteCard obj={plano} />
         </div>
         <PlanSignatureCard
-          professionalName={plano?.professional.fullName}
+          professionalName={plano?.professional?.fullName}
           documentToken={plano?.documentToken}
           teacherSign={plano?.teacherSign}
           signedAt={plano?.signedAt}
@@ -447,7 +454,7 @@ export default function PlanoPEI({
                   </Button>
                 </div>
             </div>
-            {plano.subjects.map((s) => (
+            {(plano.subjects ?? []).map((s) => (
               <SubjectSuggestionsCard
                 key={s.id}
                 serie={plano.serie as any}

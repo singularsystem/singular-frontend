@@ -140,6 +140,22 @@ export class AlunoAdapter {
       nameOfPersonResponsible: apiData.nameOfPersonResponsible || "",
       maritalStatusParents: normalizeMaritalStatus(apiData.maritalStatusParents),
       skinColor: normalizeSkinColor(apiData.skinColor),
+      registrationType: apiData.registrationType || "Geral",
+      disabilities: Array.isArray(apiData.disabilities)
+        ? apiData.disabilities
+        : Array.isArray(apiData.typeOfDisability)
+          ? apiData.typeOfDisability
+          : [],
+      disorders: Array.isArray(apiData.disorders)
+        ? apiData.disorders
+        : Array.isArray(apiData.typeOfDisorder)
+          ? apiData.typeOfDisorder
+          : [],
+      typeOfDisability: Array.isArray(apiData.disabilities)
+        ? apiData.disabilities
+        : Array.isArray(apiData.typeOfDisability)
+          ? apiData.typeOfDisability
+          : [],
 
       
       reportID: apiData.reportID,
@@ -162,7 +178,16 @@ export class AlunoAdapter {
       documentType: apiData.documentType || apiData.type,
       date: apiData.localCreatedAt || apiData.createdAt || apiData.date,
       localCreatedAt: apiData.localCreatedAt || apiData.createdAt,
-      status: apiData.status
+      status: apiData.status || apiData.documentStatus,
+      isSignable: Boolean(apiData.isSignable),
+      documentStatus: apiData.documentStatus || apiData.status || "",
+      isSigned: Boolean(apiData.isSigned),
+      isSignedByCurrentUser: Boolean(apiData.isSignedByCurrentUser),
+      canCurrentUserSign: Boolean(apiData.canCurrentUserSign),
+      signUrl: apiData.signUrl || "",
+      documentToken: apiData.documentToken || "",
+      signedAt: apiData.signedAt || "",
+      localSignedAt: apiData.localSignedAt || "",
     };
   }
 

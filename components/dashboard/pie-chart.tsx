@@ -52,10 +52,10 @@ export function PieChart({
     responsive: true,
     plugins: {
       legend: {
-        position: "right" as const,
+        position: "bottom" as const,
         labels: {
-          boxWidth: 15,
-          padding: 15,
+          boxWidth: 12,
+          padding: 12,
           font: {
             size: 11,
           },

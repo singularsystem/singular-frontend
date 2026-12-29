@@ -66,7 +66,9 @@ export class PortageFormViewModel {
     this.notify();
   }
 
-  async savePortage(userId: string) {
+  async savePortage(userId: string, ageRangeOverride?: string) {
+    if (this.state.isSaving) return;
+
     if (!this.state.student || !userId) {
       this.state.error = "Usuário ou aluno(a) não carregado(s).";
       this.notify();
@@ -81,6 +83,9 @@ export class PortageFormViewModel {
 
     try {
       this.state.formData.userID = userId;
+      if (ageRangeOverride !== undefined) {
+        this.state.formData.ageRange = ageRangeOverride;
+      }
       const result = await this.portageRepository.createPortage(this.state.formData);
       this.state.saveSuccess = true;
       this.state.savedId = result.id;

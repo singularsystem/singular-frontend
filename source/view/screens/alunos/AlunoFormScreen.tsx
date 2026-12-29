@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Combobox } from "@/components/ui/combobox";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { estados, maritalStatus, skinColor } from "@/lib/constants";
 import { useRouter } from "next/navigation";
@@ -29,8 +30,12 @@ import { useFetchSchoolsByCity } from "@/hooks/useFetchSchools";
 import { useAuth } from "@/contexts/auth-context";
 import { usePlanStatus } from "@/source/view-model/plan";
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { getTodayLocalDateString } from "@/source/model/entities/alunos/AlunoEntity";
-import { User, GraduationCap, FileText, ArrowLeft } from "lucide-react";
+import {
+  getTodayLocalDateString,
+  STUDENT_DISABILITY_OPTIONS,
+  STUDENT_DISORDER_OPTIONS,
+} from "@/source/model/entities/alunos/AlunoEntity";
+import { User, GraduationCap, FileText, ArrowLeft, HeartHandshake } from "lucide-react";
 
 export function AlunoFormScreen() {
   const router = useRouter();
@@ -389,6 +394,83 @@ export function AlunoFormScreen() {
               {state.fieldErrors?.cpf && (
                 <p className="text-xs text-red-600">{state.fieldErrors.cpf}</p>
               )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Perfil Educacional / Deficiências e Transtornos */}
+        <Card className="border-l-4 border-l-amber-500 shadow-sm">
+          <CardHeader className="pb-4">
+            <div className="flex items-center gap-2 text-amber-600 mb-1">
+              <HeartHandshake className="h-5 w-5" />
+              <span className="text-sm font-bold uppercase tracking-wider">Seção 04</span>
+            </div>
+            <CardTitle className="text-2xl">Deficiências e Transtornos (Opcional)</CardTitle>
+            <CardDescription>
+              Informe caso o estudante possua deficiência ou transtorno diagnosticado/indicado. Isso atualiza automaticamente o perfil AEE e os indicadores do painel.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-3">
+              <Label className="text-sm font-semibold text-slate-700">Deficiências (AEE)</Label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {STUDENT_DISABILITY_OPTIONS.map((option) => {
+                  const selected = state.formData.typeOfDisability ?? [];
+                  const checked = selected.includes(option);
+                  return (
+                    <label
+                      key={option}
+                      className="flex items-start gap-2.5 rounded-lg border border-slate-200 p-3 cursor-pointer hover:bg-slate-50 transition-colors"
+                    >
+                      <Checkbox
+                        checked={checked}
+                        onCheckedChange={(isChecked) => {
+                          const next = isChecked
+                            ? Array.from(new Set([...selected, option]))
+                            : selected.filter((item) => item !== option);
+                          updateField("typeOfDisability", next);
+                        }}
+                      />
+                      <span className="text-sm text-slate-700 leading-tight">{option}</span>
+                    </label>
+                  );
+                })}
+              </div>
+              {(state.formData.typeOfDisability?.length ?? 0) > 1 && (
+                <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-3 py-2">
+                  Mais de uma deficiência selecionada: o aluno será classificado automaticamente como{" "}
+                  <strong>Deficiências Múltiplas</strong> nos indicadores.
+                </p>
+              )}
+            </div>
+
+            <Separator />
+
+            <div className="space-y-3">
+              <Label className="text-sm font-semibold text-slate-700">Transtornos de Aprendizagem / Desenvolvimento</Label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {STUDENT_DISORDER_OPTIONS.map((option) => {
+                  const selected = state.formData.typeOfDisorder ?? [];
+                  const checked = selected.includes(option);
+                  return (
+                    <label
+                      key={option}
+                      className="flex items-start gap-2.5 rounded-lg border border-slate-200 p-3 cursor-pointer hover:bg-slate-50 transition-colors"
+                    >
+                      <Checkbox
+                        checked={checked}
+                        onCheckedChange={(isChecked) => {
+                          const next = isChecked
+                            ? Array.from(new Set([...selected, option]))
+                            : selected.filter((item) => item !== option);
+                          updateField("typeOfDisorder", next);
+                        }}
+                      />
+                      <span className="text-sm text-slate-700 leading-tight">{option}</span>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
           </CardContent>
         </Card>

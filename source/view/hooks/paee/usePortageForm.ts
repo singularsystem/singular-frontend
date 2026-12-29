@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { PortageFormViewModel } from "../../../view-model/paee/PortageFormViewModel";
 import { PortageRepositoryImpl } from "../../../infrastructure/paee/PortageRepositoryImpl";
 import { useSecureFetch } from "@/hooks/useSecureFetch";
@@ -6,11 +6,19 @@ import { useFetchStudent } from "@/hooks/useFetchStudents"; // Still use this in
 
 export function usePortageForm(studentId: string) {
   const { secureFetch } = useSecureFetch();
-
-  const viewModel = useMemo(() => {
-    const repository = new PortageRepositoryImpl(secureFetch);
-    return new PortageFormViewModel(repository);
+  const secureFetchRef = useRef(secureFetch);
+  useEffect(() => {
+    secureFetchRef.current = secureFetch;
   }, [secureFetch]);
+
+  const viewModelRef = useRef<PortageFormViewModel | null>(null);
+  if (!viewModelRef.current) {
+    const repository = new PortageRepositoryImpl((input, init) =>
+      secureFetchRef.current(input, init),
+    );
+    viewModelRef.current = new PortageFormViewModel(repository);
+  }
+  const viewModel = viewModelRef.current;
 
   const [state, setState] = useState(viewModel.getState());
   
@@ -34,10 +42,20 @@ export function usePortageForm(studentId: string) {
     return unsubscribe;
   }, [viewModel]);
 
+  const updateFormData = useCallback(
+    (updates: any) => viewModel.updateFormData(updates),
+    [viewModel],
+  );
+  const savePortage = useCallback(
+    (userId: string, ageRangeOverride?: string) =>
+      viewModel.savePortage(userId, ageRangeOverride),
+    [viewModel],
+  );
+
   return {
     ...state,
     fetchLoading,
-    updateFormData: (updates: any) => viewModel.updateFormData(updates),
-    savePortage: (userId: string) => viewModel.savePortage(userId),
+    updateFormData,
+    savePortage,
   };
 }

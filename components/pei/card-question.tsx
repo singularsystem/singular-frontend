@@ -27,6 +27,7 @@ type Props<TPergunta extends PerguntaBase> = {
 
   autoAvancar: boolean;
   loading?: boolean;
+  disabled?: boolean;
 
   onAnswer: (resposta: Resposta) => void;
   onPrev: () => void;
@@ -47,6 +48,7 @@ export function QuestionCard<TPergunta extends PerguntaBase>({
   respostaAnterior,
   autoAvancar,
   loading,
+  disabled,
   onAnswer,
   onPrev,
   onNext,
@@ -57,7 +59,7 @@ export function QuestionCard<TPergunta extends PerguntaBase>({
   isLast,
 }: Props<TPergunta>) {
   const selected = (value: Resposta) =>
-    (respostaSelecionada ?? respostaAnterior) === value;
+    (respostaAnterior ?? respostaSelecionada) === value;
 
   return (
     <Card className="w-full max-w-[850px]" key={currentIndex}>
@@ -71,14 +73,21 @@ export function QuestionCard<TPergunta extends PerguntaBase>({
       </CardHeader>
 
       <CardContent>
-        <div className="text-lg sm:text-2xl font-medium tracking-tight text-blue-900 break-words">
+        <div className="min-h-[7.5rem] sm:min-h-[8.5rem] flex items-center text-lg sm:text-2xl font-medium tracking-tight text-blue-900 break-words">
           {pergunta.question}
         </div>
 
         <div className="mt-6 space-y-4">
           <div
-            onClick={() => onAnswer("Ainda Não")}
-            className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 hover:cursor-pointer transition-all duration-300 transform hover:-translate-y-1 ${
+            onClick={() => {
+              if (!disabled) onAnswer("Ainda Não");
+            }}
+            aria-disabled={disabled}
+            className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 transition-all duration-300 ${
+              disabled
+                ? "opacity-75 pointer-events-none"
+                : "hover:cursor-pointer transform hover:-translate-y-1"
+            } ${
               selected("Ainda Não")
                 ? "bg-red-50 border-red-400"
                 : "border-gray-200 hover:border-red-400"
@@ -98,8 +107,15 @@ export function QuestionCard<TPergunta extends PerguntaBase>({
           </div>
 
           <div
-            onClick={() => onAnswer("Com Mediação")}
-            className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 hover:cursor-pointer transition-all duration-300 transform hover:-translate-y-1 ${
+            onClick={() => {
+              if (!disabled) onAnswer("Com Mediação");
+            }}
+            aria-disabled={disabled}
+            className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 transition-all duration-300 ${
+              disabled
+                ? "opacity-75 pointer-events-none"
+                : "hover:cursor-pointer transform hover:-translate-y-1"
+            } ${
               selected("Com Mediação")
                 ? "bg-yellow-50 border-yellow-400"
                 : "border-gray-200 hover:border-yellow-400"
@@ -119,8 +135,15 @@ export function QuestionCard<TPergunta extends PerguntaBase>({
           </div>
 
           <div
-            onClick={() => onAnswer("Sozinho")}
-            className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 hover:cursor-pointer transition-all duration-300 transform hover:-translate-y-1 ${
+            onClick={() => {
+              if (!disabled) onAnswer("Sozinho");
+            }}
+            aria-disabled={disabled}
+            className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 transition-all duration-300 ${
+              disabled
+                ? "opacity-75 pointer-events-none"
+                : "hover:cursor-pointer transform hover:-translate-y-1"
+            } ${
               selected("Sozinho")
                 ? "bg-green-50 border-green-400"
                 : "border-gray-200 hover:border-green-400"
@@ -170,11 +193,11 @@ export function QuestionCard<TPergunta extends PerguntaBase>({
         </button>
 
         <button
-          className={`px-4 py-2 text-sm font-medium bg-brand-navy text-white rounded-md hover:bg-brand-navy-light ${
+          className={`px-4 py-2 text-sm font-medium bg-brand-navy text-white rounded-md hover:bg-brand-navy-light disabled:opacity-50 disabled:cursor-not-allowed ${
             canNext ? "visible" : "invisible"
           }`}
           onClick={onNext}
-          disabled={autoAvancar}
+          disabled={autoAvancar && !respostaAnterior && !respostaSelecionada}
         >
           Próxima
         </button>

@@ -47,11 +47,16 @@ export function mapAgeRangeLabelToKey(
   }
 }
 
-export function buildSugestoesPorCategoria(portage: any, respostas: any[]) {
+export function buildSugestoesPorCategoria(portage: any, respostas?: any[]) {
   const selectedAgeRange = mapAgeRangeLabelToKey(portage?.ageRange);
   const ageQuestions = selectedAgeRange
     ? (portageData[selectedAgeRange] ?? [])
     : [];
+  const rawResponses = (portage?.responses ?? {}) as Record<
+    string,
+    PortageResponse
+  >;
+  const hasRawResponses = Object.keys(rawResponses).length > 0;
 
   const respostasPorCategoria: Record<
     string,
@@ -59,11 +64,13 @@ export function buildSugestoesPorCategoria(portage: any, respostas: any[]) {
   > = {};
 
   ageQuestions.forEach((question, idx) => {
-    const resp = respostas[idx];
-    if (!resp) return;
-
-    const { resposta, categoria } = resp;
-    if (!categoria) return;
+    const rawResp = hasRawResponses
+      ? (rawResponses[String(idx + 1)] ?? rawResponses[idx + 1])
+      : undefined;
+    const fallbackResp = !hasRawResponses ? respostas?.[idx] : undefined;
+    const resposta = rawResp?.response ?? fallbackResp?.resposta;
+    const categoria = rawResp?.category ?? fallbackResp?.categoria;
+    if (!resposta || !categoria) return;
     if (resposta !== "Ainda Não" && resposta !== "Com Mediação") return;
 
     const suggestion =

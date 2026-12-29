@@ -7,6 +7,14 @@ import type { AuthUser } from '@/types/usuario';
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();
+
+if (typeof global.ResizeObserver === 'undefined') {
+  global.ResizeObserver = class ResizeObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof global.ResizeObserver;
+}
 jest.mock('next/navigation', () => ({
   useRouter: () => ({
     push: mockPush,

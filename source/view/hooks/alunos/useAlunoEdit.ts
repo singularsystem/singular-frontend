@@ -26,7 +26,7 @@ export function useAlunoEdit(id: string) {
 
   return {
     state,
-    updateField: (field: keyof CreateAlunoDTO, value: string) => 
+    updateField: <K extends keyof CreateAlunoDTO>(field: K, value: CreateAlunoDTO[K]) => 
       viewModel.updateFormField(field, value),
     submit: () => viewModel.submit(),
   };

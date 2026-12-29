@@ -34,6 +34,8 @@ export class AlunoEditViewModel {
       susCard: "",
       rg: "",
       cpf: "",
+      typeOfDisability: [],
+      typeOfDisorder: [],
     },
     id: null,
     fieldErrors: {},
@@ -90,6 +92,8 @@ export class AlunoEditViewModel {
           cpf: maskCPF(aluno.cpf || ""),
           rg: maskRG(aluno.rg || ""),
           susCard: maskSUSCard(aluno.susCard || ""),
+          typeOfDisability: aluno.disabilities || aluno.typeOfDisability || [],
+          typeOfDisorder: aluno.disorders || [],
         },
         isFetching: false,
       });
@@ -101,15 +105,17 @@ export class AlunoEditViewModel {
     }
   }
 
-  updateFormField(field: keyof CreateAlunoDTO, value: string) {
-    let maskedValue = value;
-    if (field === "cpf") maskedValue = maskCPF(value);
-    if (field === "rg") maskedValue = maskRG(value);
-    if (field === "susCard") maskedValue = maskSUSCard(value);
+  updateFormField<K extends keyof CreateAlunoDTO>(field: K, value: CreateAlunoDTO[K]) {
+    let maskedValue: any = value;
+    if (typeof value === "string") {
+      if (field === "cpf") maskedValue = maskCPF(value);
+      if (field === "rg") maskedValue = maskRG(value);
+      if (field === "susCard") maskedValue = maskSUSCard(value);
+    }
 
     const nextErrors = { ...this.state.fieldErrors };
-    if (nextErrors[field]) {
-      delete nextErrors[field];
+    if (nextErrors[field as string]) {
+      delete nextErrors[field as string];
     }
 
     this.updateState({

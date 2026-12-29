@@ -4,6 +4,14 @@ import { FiltersModal, FilterValues } from "@/components/filtros/filters-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -31,9 +39,20 @@ import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/auth-context";
 import { useFetchTeacherEvaluations } from "@/hooks/useFetchTeacherEvaluations";
 import { useSecureFetch } from "@/hooks/useSecureFetch";
+import { usePlanStatus } from "@/source/view-model/plan";
 import { getPageNumbers } from "@/lib/utils";
+import { StudentEvaluation } from "@/types/avaliacao";
 import { Filters } from "@/types/filters";
-import { Eye, Filter, MoreHorizontal, Search } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  ClipboardList,
+  Clock,
+  Eye,
+  Filter,
+  MoreHorizontal,
+  Search,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -45,10 +64,12 @@ export default function TeachersEvaluation() {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
   const [openFilterModal, setOpenFilterModal] = useState(false);
   const { user, token, isLoading: authLoading } = useAuth();
+  const { isReadOnly } = usePlanStatus();
   const { secureFetch } = useSecureFetch();
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [showConfirm, setShowConfirm] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [prereqEval, setPrereqEval] = useState<StudentEvaluation | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 7;
   const [shouldFetchEvaluations, setShouldFetchEvaluations] = useState(false);
@@ -394,10 +415,20 @@ const [mySummary, setMySummary] = useState({
               : evaluation.student?.id
                 ? `student-${evaluation.student.id}-${index}`
                 : `eval-${index}`;
+            const showPrereqChips =
+              !hasValidId ||
+              (!evaluation.isReadyToSign && evaluation.status !== "Completo");
+            const questionnaireOk = Boolean(evaluation.isQuestionnaireComplete);
+            const screeningOk = Boolean(evaluation.isScreeningComplete);
             return (
               <div
                 key={rowKey}
-                className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm space-y-3"
+                className={`rounded-xl border border-gray-200 bg-white p-4 shadow-sm space-y-3 ${
+                  !hasValidId ? "cursor-pointer hover:border-amber-300" : ""
+                }`}
+                onClick={() => {
+                  if (!hasValidId) setPrereqEval(evaluation);
+                }}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 space-y-1">
@@ -408,6 +439,38 @@ const [mySummary, setMySummary] = useState({
                       {evaluation.student?.schoolName ?? "-"} • {evaluation.student?.serie ?? "-"}
                     </p>
                     <p className="text-xs text-muted-foreground">{evaluation.localCreatedAt}</p>
+                    {showPrereqChips && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        <span
+                          className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border ${
+                            questionnaireOk
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : "bg-amber-50 text-amber-800 border-amber-200"
+                          }`}
+                        >
+                          {questionnaireOk ? (
+                            <CheckCircle2 className="w-3 h-3" />
+                          ) : (
+                            <Clock className="w-3 h-3" />
+                          )}
+                          Questionário {questionnaireOk ? "OK" : "Pendente"}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border ${
+                            screeningOk
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : "bg-amber-50 text-amber-800 border-amber-200"
+                          }`}
+                        >
+                          {screeningOk ? (
+                            <CheckCircle2 className="w-3 h-3" />
+                          ) : (
+                            <Clock className="w-3 h-3" />
+                          )}
+                          Triagem {screeningOk ? "OK" : "Pendente"}
+                        </span>
+                      </div>
+                    )}
                   </div>
                   <Badge
                     variant={evaluation.status === "Completo" ? "default" : "outline"}
@@ -422,16 +485,30 @@ const [mySummary, setMySummary] = useState({
                     {evaluation.status}
                   </Badge>
                 </div>
-                {hasValidId && (
-                  <div className="flex flex-wrap gap-2 pt-2 border-t border-gray-100">
+                <div className="flex flex-wrap gap-2 pt-2 border-t border-gray-100">
+                  {hasValidId ? (
                     <Button asChild variant="outline" size="sm" className="gap-1.5 text-blue-700 border-blue-200">
                       <Link href={`/professor-avaliacao/${evaluation.id}`}>
                         <Eye className="h-4 w-4" />
                         Visualizar Avaliação
                       </Link>
                     </Button>
-                  </div>
-                )}
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="gap-1.5 text-amber-800 border-amber-300 bg-amber-50 hover:bg-amber-100"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setPrereqEval(evaluation);
+                      }}
+                    >
+                      <ClipboardList className="h-4 w-4" />
+                      Ver pré-requisitos
+                    </Button>
+                  )}
+                </div>
               </div>
             );
           })
@@ -471,10 +548,53 @@ const [mySummary, setMySummary] = useState({
                   : evaluation.student?.id
                     ? `student-${evaluation.student.id}-${index}`
                     : `eval-${index}`;
+                const showPrereqChips =
+                  !hasValidId ||
+                  (!evaluation.isReadyToSign && evaluation.status !== "Completo");
+                const questionnaireOk = Boolean(evaluation.isQuestionnaireComplete);
+                const screeningOk = Boolean(evaluation.isScreeningComplete);
                 return (
-                <TableRow key={rowKey}>
+                <TableRow
+                  key={rowKey}
+                  className={!hasValidId ? "cursor-pointer hover:bg-amber-50/40" : undefined}
+                  onClick={() => {
+                    if (!hasValidId) setPrereqEval(evaluation);
+                  }}
+                >
                   <TableCell className="font-medium">
-                    {evaluation.student?.fullName ?? "Aluno não encontrado"}
+                    <div>{evaluation.student?.fullName ?? "Aluno não encontrado"}</div>
+                    {showPrereqChips && (
+                      <div className="flex flex-wrap gap-1.5 mt-1">
+                        <span
+                          className={`inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full border ${
+                            questionnaireOk
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : "bg-amber-50 text-amber-800 border-amber-200"
+                          }`}
+                        >
+                          {questionnaireOk ? (
+                            <CheckCircle2 className="w-3 h-3" />
+                          ) : (
+                            <Clock className="w-3 h-3" />
+                          )}
+                          Questionário {questionnaireOk ? "OK" : "Pendente"}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full border ${
+                            screeningOk
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : "bg-amber-50 text-amber-800 border-amber-200"
+                          }`}
+                        >
+                          {screeningOk ? (
+                            <CheckCircle2 className="w-3 h-3" />
+                          ) : (
+                            <Clock className="w-3 h-3" />
+                          )}
+                          Triagem {screeningOk ? "OK" : "Pendente"}
+                        </span>
+                      </div>
+                    )}
                   </TableCell>
                   <TableCell>{evaluation.student?.schoolName ?? "-"}</TableCell>
                   <TableCell>{evaluation.student?.serie ?? "-"}</TableCell>
@@ -498,7 +618,7 @@ const [mySummary, setMySummary] = useState({
                     </Badge>
                   </TableCell>
 
-                  <TableCell>
+                  <TableCell onClick={(e) => e.stopPropagation()}>
                     {hasValidId ? (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -517,7 +637,16 @@ const [mySummary, setMySummary] = useState({
                         </DropdownMenuContent>
                       </DropdownMenu>
                     ) : (
-                      <span className="text-xs text-muted-foreground">—</span>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="text-xs gap-1 text-amber-800 border-amber-300 bg-amber-50 hover:bg-amber-100 whitespace-nowrap"
+                        onClick={() => setPrereqEval(evaluation)}
+                      >
+                        <ClipboardList className="h-3.5 w-3.5" />
+                        Pré-requisitos
+                      </Button>
                     )}
                   </TableCell>
                 </TableRow>
@@ -584,6 +713,149 @@ const [mySummary, setMySummary] = useState({
         enableCaseStudyStatusFilter={true}
         enablePeriodFilter={true}
       />
+
+      <Dialog
+        open={Boolean(prereqEval)}
+        onOpenChange={(open) => {
+          if (!open) setPrereqEval(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-brand-navy">
+              <AlertCircle className="h-5 w-5 text-amber-600 shrink-0" />
+              Pré-requisitos do Estudo de Caso
+            </DialogTitle>
+            <DialogDescription>
+              {prereqEval?.student?.fullName
+                ? `Para gerar o Estudo de Caso de ${prereqEval.student.fullName}, conclua primeiro o Questionário e a Triagem do Professor.`
+                : "O Estudo de Caso é gerado automaticamente assim que o Questionário e a Triagem forem concluídos."}
+            </DialogDescription>
+          </DialogHeader>
+
+          {prereqEval && (
+            <div className="space-y-3 py-2">
+              {(() => {
+                const studentId = prereqEval.student?.id;
+                const qExists = Boolean(
+                  prereqEval.hasQuestionnaire && prereqEval.questionnaireId,
+                );
+                const qDone = Boolean(prereqEval.isQuestionnaireComplete);
+                const sExists = Boolean(
+                  prereqEval.hasScreening && prereqEval.screeningId,
+                );
+                const sDone = Boolean(prereqEval.isScreeningComplete);
+                const canFill = Boolean(isTeacherOrAdmin && !isReadOnly && studentId);
+
+                const qHref = qExists
+                  ? `/professor-questionario/${prereqEval.questionnaireId}/editar`
+                  : `/professor-questionario/novo/${studentId}`;
+                const sHref = sExists
+                  ? `/professor-triagem/${prereqEval.screeningId}/editar`
+                  : `/professor-triagem/novo/${studentId}`;
+
+                return (
+                  <>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border p-3.5 bg-slate-50/70">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
+                          {qDone ? (
+                            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                          ) : (
+                            <Clock className="h-4 w-4 text-amber-600 shrink-0" />
+                          )}
+                          1. Questionário do Professor
+                        </div>
+                        <p className="text-xs text-slate-600">
+                          {qDone
+                            ? "Concluído."
+                            : qExists
+                              ? "Iniciado, mas ainda possui campos obrigatórios pendentes."
+                              : "Ainda não foi iniciado."}
+                        </p>
+                      </div>
+                      {canFill ? (
+                        <Button
+                          asChild
+                          size="sm"
+                          variant={qDone ? "outline" : "default"}
+                          className={
+                            qDone
+                              ? "shrink-0"
+                              : "shrink-0 bg-brand-navy hover:bg-blue-800 text-white"
+                          }
+                        >
+                          <Link href={qHref}>
+                            {qDone
+                              ? "Visualizar/Editar Questionário"
+                              : qExists
+                                ? "Completar Questionário"
+                                : "Preencher Questionário"}
+                          </Link>
+                        </Button>
+                      ) : (
+                        <Button size="sm" variant="outline" disabled className="shrink-0">
+                          {isReadOnly ? "Somente leitura" : "Restrito ao professor"}
+                        </Button>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border p-3.5 bg-slate-50/70">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 font-semibold text-sm text-slate-900">
+                          {sDone ? (
+                            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                          ) : (
+                            <Clock className="h-4 w-4 text-amber-600 shrink-0" />
+                          )}
+                          2. Triagem Pedagógica
+                        </div>
+                        <p className="text-xs text-slate-600">
+                          {sDone
+                            ? "Concluída."
+                            : sExists
+                              ? "Iniciada, mas ainda possui itens obrigatórios pendentes."
+                              : "Ainda não foi iniciada."}
+                        </p>
+                      </div>
+                      {canFill ? (
+                        <Button
+                          asChild
+                          size="sm"
+                          variant={sDone ? "outline" : "default"}
+                          className={
+                            sDone
+                              ? "shrink-0"
+                              : "shrink-0 bg-brand-navy hover:bg-blue-800 text-white"
+                          }
+                        >
+                          <Link href={sHref}>
+                            {sDone
+                              ? "Visualizar/Editar Triagem"
+                              : sExists
+                                ? "Completar Triagem"
+                                : "Preencher Triagem"}
+                          </Link>
+                        </Button>
+                      ) : (
+                        <Button size="sm" variant="outline" disabled className="shrink-0">
+                          {isReadOnly ? "Somente leitura" : "Restrito ao professor"}
+                        </Button>
+                      )}
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPrereqEval(null)}>
+              Fechar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }

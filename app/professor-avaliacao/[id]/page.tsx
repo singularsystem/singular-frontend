@@ -2,6 +2,7 @@
 
 import { ActionsBar } from "@/components/actions-bar";
 import { PlanSignatureCard } from "@/components/assinatura-digital/plan-sign-card";
+import { StudentPendingSignaturesNotice } from "@/components/assinatura-digital/student-pending-signatures-notice";
 import { DetalhesEstudanteCard } from "@/components/estudante/detalhes-estudante-card";
 import { ScreeningQuestionView } from "@/components/screening-question-view";
 import { Button } from "@/components/ui/button";
@@ -241,6 +242,11 @@ export default function RegularTeacherEvaluation({
           </div>
         </div>
       )}
+      <StudentPendingSignaturesNotice
+        studentId={evaluation?.student?.id}
+        currentDocumentId={evaluation?.id}
+      />
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         <div className="md:col-span-2">
           <DetalhesEstudanteCard obj={evaluation} />

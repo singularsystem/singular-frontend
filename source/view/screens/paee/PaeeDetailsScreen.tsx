@@ -1,5 +1,6 @@
 import { ActionsBar } from "@/components/actions-bar";
 import { PlanSignatureCard } from "@/components/assinatura-digital/plan-sign-card";
+import { StudentPendingSignaturesNotice } from "@/components/assinatura-digital/student-pending-signatures-notice";
 import { DetalhesEstudanteCard } from "@/components/estudante/detalhes-estudante-card";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,7 +49,8 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
   const canAssinar =
     !authLoading &&
     hasTeacherRole(user?.roles) &&
-    user?.id === plano?.professional.id;
+    Boolean(plano?.professional?.id) &&
+    user?.id === plano?.professional?.id;
 
   if (authLoading || isLoading) {
     return (
@@ -210,13 +212,20 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
     { index: number; suggestion: string }[]
   > = {};
 
+  const rawPortageResponses = (plano?.portage?.responses ?? {}) as Record<
+    string,
+    PortageResponse
+  >;
+
   const ageQuestions =
     selectedAgeRange != null ? (portageData[selectedAgeRange] ?? []) : [];
 
   ageQuestions.forEach((question, idx) => {
-    const resp = respostas[idx];
-    if (!resp) return;
-    const { resposta, categoria } = resp;
+    const rawResp =
+      rawPortageResponses[String(idx + 1)] ?? rawPortageResponses[idx + 1];
+    if (!rawResp) return;
+    const resposta = rawResp.response;
+    const categoria = rawResp.category;
     if (!categoria) return;
     if (resposta !== "Ainda Não" && resposta !== "Com Mediação") return;
 
@@ -277,6 +286,11 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
           />
         </div>
       </div>
+      <StudentPendingSignaturesNotice
+        studentId={plano?.student?.id}
+        currentDocumentId={plano?.id}
+      />
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         <div className="md:col-span-2">
           <DetalhesEstudanteCard obj={plano} />

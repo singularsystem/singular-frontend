@@ -48,7 +48,7 @@ import {
   Users,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { use, useEffect, useMemo, useState } from "react";
+import { use, useEffect, useMemo, useRef, useState } from "react";
 
 type SerieKey = string;
 
@@ -88,6 +88,24 @@ export default function NovoPEI({
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [autoAvancar, setAutoAvancar] = useState(true);
+  const [isAdvancing, setIsAdvancing] = useState(false);
+  const autoAdvanceTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearAutoAdvance = () => {
+    if (autoAdvanceTimeoutRef.current) {
+      clearTimeout(autoAdvanceTimeoutRef.current);
+      autoAdvanceTimeoutRef.current = null;
+    }
+    setIsAdvancing(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (autoAdvanceTimeoutRef.current) {
+        clearTimeout(autoAdvanceTimeoutRef.current);
+      }
+    };
+  }, []);
   const [openQuestions, setOpenQuestions] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [openEducacaoInfantil, setOpenEducacaoInfantil] = useState(false);
@@ -325,7 +343,7 @@ export default function NovoPEI({
   };
 
   const handleResposta = (valor: PEIAnswerValue) => {
-    if (!perguntaAtual) return;
+    if (!perguntaAtual || isAdvancing) return;
 
     const category = `${perguntaAtual.disciplina} • ${perguntaAtual.tipo}`;
 
@@ -342,30 +360,32 @@ export default function NovoPEI({
     setRespostas(nextRespostas);
     setRespostaSelecionada(valor);
 
-    const nextIndex =
-      autoAvancar && currentIndex < perguntas.length - 1
-        ? currentIndex + 1
-        : currentIndex;
+    const maxIndex = Math.max(0, perguntas.length - 1);
+    const shouldAdvance = autoAvancar && currentIndex < maxIndex;
+    const nextIndex = shouldAdvance ? currentIndex + 1 : currentIndex;
 
     handleSaveDraft(false, nextRespostas, nextIndex);
 
-    if (autoAvancar) {
-      setTimeout(() => {
+    if (shouldAdvance) {
+      setIsAdvancing(true);
+      autoAdvanceTimeoutRef.current = setTimeout(() => {
+        autoAdvanceTimeoutRef.current = null;
         setRespostaSelecionada(null);
-        setCurrentIndex((prev) =>
-          prev < perguntas.length - 1 ? prev + 1 : prev,
-        );
+        setCurrentIndex((prev) => Math.min(prev + 1, maxIndex));
+        setIsAdvancing(false);
       }, 600);
     }
   };
 
   const onPrev = () => {
+    clearAutoAdvance();
     setCurrentIndex((p) => Math.max(0, p - 1));
     setRespostaSelecionada(null);
   };
 
   const onNext = () => {
-    setCurrentIndex((p) => Math.min(perguntas.length - 1, p + 1));
+    clearAutoAdvance();
+    setCurrentIndex((p) => Math.min(Math.max(0, perguntas.length - 1), p + 1));
     setRespostaSelecionada(null);
   };
 
@@ -387,6 +407,7 @@ export default function NovoPEI({
   }, [serieSelecionada, isAddSubjectMode, faixaEducacaoInfantil]);
 
   const resetQuestions = () => {
+    clearAutoAdvance();
     if (answeredCount > 0) {
       handleSaveDraft(false);
       toast({
@@ -778,6 +799,7 @@ export default function NovoPEI({
             total={perguntas.length}
             autoAvancar={autoAvancar}
             loading={loading}
+            disabled={isAdvancing}
             respostaSelecionada={respostaSelecionada}
             respostaAnterior={respostaAnterior}
             onAnswer={handleResposta}

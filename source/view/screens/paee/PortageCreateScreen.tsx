@@ -7,6 +7,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useAuth } from "@/contexts/auth-context";
 import { useBack } from "@/hooks/use-back";
 import { useFormDraft } from "@/hooks/use-form-draft";
@@ -30,7 +38,7 @@ import {
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePortageForm } from "../../hooks/paee/usePortageForm";
 
 interface PortageCreateScreenProps {
@@ -45,8 +53,26 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
   const [openQuestions, setOpenQuestions] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [faixaSelecionada, setFaixaSelecionada] = useState("");
-  const [respostaSelecionada, setRespostaSelecionada] = useState<string | null>(null);
+  const [isAdvancing, setIsAdvancing] = useState(false);
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [skipResetOnFaixaChange, setSkipResetOnFaixaChange] = useState(false);
+  const autoAdvanceTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearAutoAdvance = () => {
+    if (autoAdvanceTimeoutRef.current) {
+      clearTimeout(autoAdvanceTimeoutRef.current);
+      autoAdvanceTimeoutRef.current = null;
+    }
+    setIsAdvancing(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (autoAdvanceTimeoutRef.current) {
+        clearTimeout(autoAdvanceTimeoutRef.current);
+      }
+    };
+  }, []);
   
   const back = useBack("/paee");
 
@@ -74,6 +100,16 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
 
   const respostasAtuais = (formData.responses as Record<number, { response: string; category: string }>) || {};
   const answeredCount = Object.keys(respostasAtuais).length;
+
+  const responseCounts = useMemo(() => {
+    const counts = { "Ainda Não": 0, "Com Mediação": 0, Sozinho: 0 };
+    Object.values(respostasAtuais).forEach((item) => {
+      if (item?.response in counts) {
+        counts[item.response as keyof typeof counts] += 1;
+      }
+    });
+    return counts;
+  }, [respostasAtuais]);
 
   const {
     availableDraft,
@@ -143,20 +179,40 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
 
   const handleRestoreDraft = () => {
     if (!availableDraft?.payload) return;
+    clearAutoAdvance();
     const { faixaSelecionada: savedFaixa, currentIndex: savedIndex, responses: savedResponses } =
       availableDraft.payload;
+    const targetQuestions = portageData[savedFaixa || ""] || [];
+    const safeIndex =
+      typeof savedIndex === "number"
+        ? Math.min(Math.max(0, savedIndex), Math.max(0, targetQuestions.length - 1))
+        : 0;
     setSkipResetOnFaixaChange(true);
     setFaixaSelecionada(savedFaixa || "");
     updateFormData({ responses: savedResponses || {} });
-    setCurrentIndex(typeof savedIndex === "number" ? savedIndex : 0);
+    setCurrentIndex(safeIndex);
     setOpenQuestions(true);
     toast({
       title: "Rascunho restaurado",
-      description: `Retomando da pergunta ${(savedIndex ?? 0) + 1}.`,
+      description: `Retomando da pergunta ${safeIndex + 1}.`,
     });
   };
 
+  const handleSelectAgeRange = (ageRangeKey: string) => {
+    clearAutoAdvance();
+    setSkipResetOnFaixaChange(true);
+    setFaixaSelecionada(ageRangeKey);
+    updateFormData({
+      ageRange: getFaixaFromString(ageRangeKey) ?? "",
+      responses: {},
+    });
+    setCurrentIndex(0);
+    setOpenQuestions(true);
+  };
+
   const handleResposta = (valor: string, categoria: string) => {
+    if (isAdvancing) return;
+
     const newResponses = {
       ...respostasAtuais,
       [currentIndex + 1]: {
@@ -166,12 +222,10 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
     };
 
     updateFormData({ responses: newResponses });
-    setRespostaSelecionada(valor);
 
-    const nextIndex =
-      autoAvancar && currentIndex < perguntas.length - 1
-        ? currentIndex + 1
-        : currentIndex;
+    const maxIndex = Math.max(0, perguntas.length - 1);
+    const shouldAdvance = autoAvancar && currentIndex < maxIndex;
+    const nextIndex = shouldAdvance ? currentIndex + 1 : currentIndex;
 
     persistDraft(
       {
@@ -187,18 +241,19 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
       },
     );
 
-    if (autoAvancar) {
-      setTimeout(() => {
-        if (currentIndex < perguntas.length - 1) {
-          setCurrentIndex((prev) => prev + 1);
-        }
-        if (currentIndex + 1 !== perguntas.length) setRespostaSelecionada(null);
+    if (shouldAdvance) {
+      setIsAdvancing(true);
+      autoAdvanceTimeoutRef.current = setTimeout(() => {
+        autoAdvanceTimeoutRef.current = null;
+        setCurrentIndex((prev) => Math.min(prev + 1, maxIndex));
+        setIsAdvancing(false);
       }, 600);
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    clearAutoAdvance();
 
     if (!user) {
       toast({
@@ -209,14 +264,15 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
       return;
     }
 
-    updateFormData({
-      ageRange: getFaixaFromString(faixaSelecionada) ?? "",
-    });
+    setShowConfirmDialog(true);
+  };
 
-    // small timeout to ensure state is updated
-    setTimeout(() => {
-      savePortage(user.id);
-    }, 0);
+  const handleConfirmSave = () => {
+    if (!user || isSaving) return;
+    setShowConfirmDialog(false);
+    const ageRangeLabel = getFaixaFromString(faixaSelecionada) ?? "";
+    updateFormData({ ageRange: ageRangeLabel });
+    void savePortage(user.id, ageRangeLabel);
   };
 
   if (fetchLoading) {
@@ -275,10 +331,7 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
           <Card
             key="0-1"
             className={`shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
-            onClick={() => {
-              setOpenQuestions(true);
-              setFaixaSelecionada("0-1");
-            }}
+            onClick={() => handleSelectAgeRange("0-1")}
           >
             <CardHeader className="flex flex-col items-center">
               <Baby className="h-16 w-16 border bg-blue-500 text-white rounded-full p-4 mb-4" />
@@ -296,10 +349,7 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
           <Card
             key="1-2"
             className={`shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
-            onClick={() => {
-              setOpenQuestions(true);
-              setFaixaSelecionada("1-2");
-            }}
+            onClick={() => handleSelectAgeRange("1-2")}
           >
             <CardHeader className="flex flex-col items-center">
               <Car className="h-16 w-16 border bg-green-500 text-white rounded-full p-4 mb-4" />
@@ -315,11 +365,9 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
             </CardContent>
           </Card>
           <Card
+            key="2-3"
             className={`shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
-            onClick={() => {
-              setOpenQuestions(true);
-              setFaixaSelecionada("2-3");
-            }}
+            onClick={() => handleSelectAgeRange("2-3")}
           >
             <CardHeader className="flex flex-col items-center">
               <Handshake className="h-16 w-16 border bg-yellow-500 text-white rounded-full p-4 mb-4" />
@@ -337,10 +385,7 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
           <Card
             key="3-4"
             className={`shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
-            onClick={() => {
-              setOpenQuestions(true);
-              setFaixaSelecionada("3-4");
-            }}
+            onClick={() => handleSelectAgeRange("3-4")}
           >
             <CardHeader className="flex flex-col items-center">
               <Users className="h-16 w-16 border bg-purple-500 text-white rounded-full p-4 mb-4" />
@@ -358,10 +403,7 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
           <Card
             key="4-5"
             className={`shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
-            onClick={() => {
-              setOpenQuestions(true);
-              setFaixaSelecionada("4-5");
-            }}
+            onClick={() => handleSelectAgeRange("4-5")}
           >
             <CardHeader className="flex flex-col items-center">
               <Puzzle className="h-16 w-16 border bg-red-500 text-white rounded-full p-4 mb-4" />
@@ -379,10 +421,7 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
           <Card
             key="5-6"
             className={`shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
-            onClick={() => {
-              setOpenQuestions(true);
-              setFaixaSelecionada("5-6");
-            }}
+            onClick={() => handleSelectAgeRange("5-6")}
           >
             <CardHeader className="flex flex-col items-center">
               <GraduationCap className="h-16 w-16 border bg-blue-500 text-white rounded-full p-4 mb-4" />
@@ -400,10 +439,7 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
           <Card
             key="7-mais"
             className={`shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
-            onClick={() => {
-              setOpenQuestions(true);
-              setFaixaSelecionada("7-mais");
-            }}
+            onClick={() => handleSelectAgeRange("7-mais")}
           >
             <CardHeader className="flex flex-col items-center">
               <GraduationCap className="h-16 w-16 border bg-blue-500 text-white rounded-full p-4 mb-4" />
@@ -426,6 +462,7 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
             <Button
               variant="outline"
               onClick={() => {
+                clearAutoAdvance();
                 if (answeredCount > 0) {
                   handleSaveDraft(false);
                   toast({
@@ -434,7 +471,6 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
                   });
                 }
                 setOpenQuestions(false);
-                setRespostaSelecionada(null);
               }}
             >
               Voltar
@@ -470,16 +506,31 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
               return (
                 <Card className="w-full max-w-[850px]" key={currentIndex}>
                   <CardHeader className="text-brand-navy">
-                    <CardTitle className="uppercase text-lg sm:text-xl font-semibold break-words">
-                      {pergunta.category}
-                    </CardTitle>
-                    <CardDescription className="text-brand-navy font-medium">
-                      Pergunta {currentIndex + 1} de{" "}
-                      {portageData[faixaSelecionada].length}
-                    </CardDescription>
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                      <div>
+                        <CardTitle className="uppercase text-lg sm:text-xl font-semibold break-words">
+                          {pergunta.category}
+                        </CardTitle>
+                        <CardDescription className="text-brand-navy font-medium">
+                          Pergunta {currentIndex + 1} de{" "}
+                          {portageData[faixaSelecionada].length}
+                        </CardDescription>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 text-xs font-medium">
+                        <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">
+                          Ainda não: {responseCounts["Ainda Não"]}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-yellow-50 text-yellow-800 border border-yellow-200">
+                          Com mediação: {responseCounts["Com Mediação"]}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200">
+                          Sozinho: {responseCounts.Sozinho}
+                        </span>
+                      </div>
+                    </div>
                   </CardHeader>
                   <CardContent>
-                    <div className="text-lg sm:text-2xl font-medium tracking-tight text-blue-900 break-words">
+                    <div className="min-h-[7.5rem] sm:min-h-[8.5rem] flex items-center text-lg sm:text-2xl font-medium tracking-tight text-blue-900 break-words">
                       {pergunta.question}
                     </div>
                     <div className="mt-6 space-y-4">
@@ -487,9 +538,13 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
                         onClick={() =>
                           handleResposta("Ainda Não", pergunta.category)
                         }
-                        className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 hover:cursor-pointer transition-all duration-300 transform hover:-translate-y-1 ${
-                          (respostaSelecionada ?? respostaAnterior) ===
-                          "Ainda Não"
+                        aria-disabled={isAdvancing}
+                        className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 transition-all duration-300 ${
+                          isAdvancing
+                            ? "opacity-75 pointer-events-none"
+                            : "hover:cursor-pointer transform hover:-translate-y-1"
+                        } ${
+                          respostaAnterior === "Ainda Não"
                             ? `bg-red-50 border-red-400`
                             : "border-gray-200 hover:border-red-400"
                         }`}
@@ -510,9 +565,13 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
                         onClick={() =>
                           handleResposta("Com Mediação", pergunta.category)
                         }
-                        className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 hover:cursor-pointer transition-all duration-300 transform hover:-translate-y-1 ${
-                          (respostaSelecionada ?? respostaAnterior) ===
-                          "Com Mediação"
+                        aria-disabled={isAdvancing}
+                        className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 transition-all duration-300 ${
+                          isAdvancing
+                            ? "opacity-75 pointer-events-none"
+                            : "hover:cursor-pointer transform hover:-translate-y-1"
+                        } ${
+                          respostaAnterior === "Com Mediação"
                             ? `bg-yellow-50 border-yellow-400`
                             : "border-gray-200 hover:border-yellow-400"
                         }`}
@@ -533,9 +592,13 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
                         onClick={() =>
                           handleResposta("Sozinho", pergunta.category)
                         }
-                        className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 hover:cursor-pointer transition-all duration-300 transform hover:-translate-y-1 ${
-                          (respostaSelecionada ?? respostaAnterior) ===
-                          "Sozinho"
+                        aria-disabled={isAdvancing}
+                        className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 transition-all duration-300 ${
+                          isAdvancing
+                            ? "opacity-75 pointer-events-none"
+                            : "hover:cursor-pointer transform hover:-translate-y-1"
+                        } ${
+                          respostaAnterior === "Sozinho"
                             ? `bg-green-50 border-green-400`
                             : "border-gray-200 hover:border-green-400"
                         }`}
@@ -559,7 +622,10 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
                       className={`px-4 py-2 text-sm font-medium bg-gray-200 rounded-md hover:bg-gray-300 ${
                         currentIndex > 0 ? "visible" : "invisible"
                       }`}
-                      onClick={() => setCurrentIndex((prev) => prev - 1)}
+                      onClick={() => {
+                        clearAutoAdvance();
+                        setCurrentIndex((prev) => Math.max(0, prev - 1));
+                      }}
                     >
                       Anterior
                     </button>
@@ -585,16 +651,18 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
                     </button>
 
                     <button
-                      className={`px-4 py-2 text-sm font-medium bg-brand-navy text-white rounded-md hover:bg-brand-navy-light ${
+                      className={`px-4 py-2 text-sm font-medium bg-brand-navy text-white rounded-md hover:bg-brand-navy-light disabled:opacity-50 disabled:cursor-not-allowed ${
                         currentIndex < perguntas.length - 1
                           ? "visible"
                           : "invisible"
                       }`}
                       onClick={() => {
-                        setCurrentIndex((prev) => prev + 1);
-                        setRespostaSelecionada(null);
+                        clearAutoAdvance();
+                        setCurrentIndex((prev) =>
+                          Math.min(prev + 1, Math.max(0, perguntas.length - 1)),
+                        );
                       }}
-                      disabled={autoAvancar}
+                      disabled={autoAvancar && !respostaAnterior}
                     >
                       Próxima
                     </button>
@@ -616,6 +684,69 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
             })()}
         </div>
       </div>
+
+      <Dialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Confirmar resumo da avaliação Portage</DialogTitle>
+            <DialogDescription>
+              Confira a contagem das respostas antes de salvar.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-2 text-sm">
+            <div className="flex items-center justify-between rounded-md bg-red-50 border border-red-200 px-3 py-2">
+              <span className="text-red-800 font-medium">Ainda não</span>
+              <span className="text-lg font-bold text-red-700">
+                {responseCounts["Ainda Não"]}
+              </span>
+            </div>
+            <div className="flex items-center justify-between rounded-md bg-yellow-50 border border-yellow-200 px-3 py-2">
+              <span className="text-yellow-900 font-medium">Sim, com mediação</span>
+              <span className="text-lg font-bold text-yellow-700">
+                {responseCounts["Com Mediação"]}
+              </span>
+            </div>
+            <div className="flex items-center justify-between rounded-md bg-green-50 border border-green-200 px-3 py-2">
+              <span className="text-green-800 font-medium">Sim, sozinho</span>
+              <span className="text-lg font-bold text-green-700">
+                {responseCounts.Sozinho}
+              </span>
+            </div>
+            <div className="flex items-center justify-between border-t pt-2 text-muted-foreground">
+              <span>Total respondidas</span>
+              <span className="font-semibold text-foreground">
+                {answeredCount} de {perguntas.length}
+              </span>
+            </div>
+            {answeredCount < perguntas.length && (
+              <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900">
+                Atenção: {perguntas.length - answeredCount}{" "}
+                {perguntas.length - answeredCount === 1
+                  ? "pergunta ainda está sem resposta."
+                  : "perguntas ainda estão sem resposta."}
+              </div>
+            )}
+          </div>
+          <DialogFooter className="gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setShowConfirmDialog(false)}
+              disabled={isSaving}
+            >
+              Voltar e revisar
+            </Button>
+            <Button
+              type="button"
+              className="bg-brand-navy hover:bg-blue-800 text-white"
+              onClick={handleConfirmSave}
+              disabled={isSaving || answeredCount === 0}
+            >
+              {isSaving ? "Salvando..." : "Confirmar e salvar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }

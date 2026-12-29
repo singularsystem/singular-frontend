@@ -56,6 +56,23 @@ export function getDocumentTypeLabel(documentType?: string) {
   );
 }
 
+export const STUDENT_DISABILITY_OPTIONS = [
+  "TEA (Transtorno do Espectro Autista)",
+  "Deficiência Intelectual",
+  "Deficiência Física",
+  "Surdez",
+  "Baixa Visão",
+] as const;
+
+export const STUDENT_DISORDER_OPTIONS = [
+  "Dislexia",
+  "Disgrafia",
+  "Disortografia",
+  "Discalculia",
+  "Apraxia de Fala",
+  "TDAH (Transtorno de Déficit de Atenção e Hiperatividade)",
+] as const;
+
 export interface AlunoEntity {
   id: string;
   nome: string;
@@ -86,6 +103,10 @@ export interface AlunoEntity {
   skinColor: string;
   schoolCity?: string;
   schoolState?: string;
+  registrationType?: string;
+  typeOfDisability?: string[];
+  disabilities?: string[];
+  disorders?: string[];
   
   // IDs de documentos relacionados (da interface Student original)
   reportID?: string;
@@ -131,6 +152,8 @@ export interface CreateAlunoDTO {
   rg?: string;
   cpf?: string;
   schoolID: string;
+  typeOfDisability?: string[];
+  typeOfDisorder?: string[];
 }
 
 export interface UpdateAlunoDTO extends CreateAlunoDTO {
@@ -144,6 +167,15 @@ export interface AlunoDocument {
   date: string;
   localCreatedAt?: string; // Adicionado para compatibilidade
   status?: string;
+  isSignable?: boolean;
+  documentStatus?: string;
+  isSigned?: boolean;
+  isSignedByCurrentUser?: boolean;
+  canCurrentUserSign?: boolean;
+  signUrl?: string;
+  documentToken?: string;
+  signedAt?: string;
+  localSignedAt?: string;
 }
 
 export interface AlunoAttachment {

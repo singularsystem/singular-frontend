@@ -32,6 +32,8 @@ export class AlunoFormViewModel {
       susCard: "",
       rg: "",
       cpf: "",
+      typeOfDisability: [],
+      typeOfDisorder: [],
     },
     isLoading: false,
     fieldErrors: {},
@@ -63,15 +65,17 @@ export class AlunoFormViewModel {
     this.notify();
   }
 
-  updateFormField(field: keyof CreateAlunoDTO, value: string) {
-    let maskedValue = value;
-    if (field === "cpf") maskedValue = maskCPF(value);
-    if (field === "rg") maskedValue = maskRG(value);
-    if (field === "susCard") maskedValue = maskSUSCard(value);
+  updateFormField<K extends keyof CreateAlunoDTO>(field: K, value: CreateAlunoDTO[K]) {
+    let maskedValue: any = value;
+    if (typeof value === "string") {
+      if (field === "cpf") maskedValue = maskCPF(value);
+      if (field === "rg") maskedValue = maskRG(value);
+      if (field === "susCard") maskedValue = maskSUSCard(value);
+    }
 
     const nextErrors = { ...this.state.fieldErrors };
-    if (nextErrors[field]) {
-      delete nextErrors[field];
+    if (nextErrors[field as string]) {
+      delete nextErrors[field as string];
     }
 
     this.updateState({

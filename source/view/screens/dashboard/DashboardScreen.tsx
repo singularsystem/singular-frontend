@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "@/hooks/use-toast";
 import { QuotaIndicator } from "@/source/view/components/plan/QuotaIndicator";
 import { ProfileReminderBanner } from "@/source/view/components/dashboard/ProfileReminderBanner";
+import { PendingSignaturesBanner } from "@/source/view/components/dashboard/PendingSignaturesBanner";
 import { useProfileReminderViewModel } from "@/source/view-model/dashboard/useProfileReminderViewModel";
 import { exportDashboardPdf } from "@/source/infrastructure/dashboard/pdf/exportDashboardPdf";
 import { DashboardStatsGrid } from "@/source/view/components/dashboard/DashboardStatsGrid";
@@ -327,6 +328,8 @@ export function DashboardScreen() {
       </div>
 
       {showReminder && <ProfileReminderBanner onDismiss={dismissReminder} />}
+
+      <PendingSignaturesBanner />
 
       {effectiveVisibility.usageBlock && (
         <DashboardUsageBlock
