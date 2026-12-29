@@ -102,9 +102,9 @@ describe("TeachersEvaluation - chaves únicas de linhas com Guid.Empty", () => {
     try {
       render(<TeachersEvaluation />);
 
-      expect(screen.getByText("Aluno Sem Documento Um")).not.toBeNull();
-      expect(screen.getByText("Aluno Sem Documento Dois")).not.toBeNull();
-      expect(screen.getByText("Aluno Com Documento")).not.toBeNull();
+      expect(screen.getAllByText("Aluno Sem Documento Um").length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText("Aluno Sem Documento Dois").length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText("Aluno Com Documento").length).toBeGreaterThanOrEqual(1);
 
       const sameKeyErrors = errorSpy.mock.calls.filter((args) =>
         args.some(

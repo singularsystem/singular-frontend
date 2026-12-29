@@ -12,6 +12,10 @@ type ActionsBarProps = {
 
   canSign?: boolean;
   isSigned?: boolean;
+  signDisabled?: boolean;
+  signDisabledReason?: string;
+  exportDisabled?: boolean;
+  exportDisabledReason?: string;
 };
 
 export function ActionsBar({
@@ -25,14 +29,20 @@ export function ActionsBar({
 
   canSign = false,
   isSigned = false,
+  signDisabled = false,
+  signDisabledReason,
+  exportDisabled = false,
+  exportDisabledReason,
 }: ActionsBarProps) {
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       {/* Imprimir */}
       <Button
         type="button"
         variant="outline"
         className="gap-2 shadow-md"
+        disabled={isPrinting || exportDisabled}
+        title={exportDisabled ? exportDisabledReason : undefined}
         onClick={() => {
           console.log("[ActionsBar] CLICK PRINT");
           const win = window.open("", "_blank"); // 👈 aqui, direto no clique
@@ -67,7 +77,8 @@ export function ActionsBar({
         variant="default"
         className="gap-2 shadow-lg"
         onClick={onExportPDF}
-        disabled={isGeneratingPDF}
+        disabled={isGeneratingPDF || exportDisabled}
+        title={exportDisabled ? exportDisabledReason : undefined}
         type="button"
       >
         {isGeneratingPDF ? (
@@ -89,7 +100,8 @@ export function ActionsBar({
           variant="outline"
           className="gap-2"
           onClick={onSign}
-          disabled={isSigning}
+          disabled={isSigning || signDisabled}
+          title={signDisabled ? signDisabledReason : undefined}
           type="button"
         >
           <PenTool className="h-4 w-4" />

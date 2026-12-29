@@ -80,12 +80,12 @@ export const perguntasSNAPIV = [
   "Evita, não gosta ou se envolve contra a vontade em tarefas que exigem esforço mental prolongado",
   "Perde coisas necessárias para atividades (p. ex: brinquedos, deveres da escola, lápis ou livros)",
   "Distrai-se com estímulos externos",
-  "É esquecido em atividades do dia-a-dia",
+  "É esquecido em atividades do dia a dia",
   "Mexe com as mãos ou pés ou se remexe na cadeira",
   "Sai do lugar na sala de aula ou em outras situações em que se espera que fique sentado",
   "Corre de um lado para outro ou sobe demais nas coisas em situações em que isto é inapropriado",
   "Tem dificuldade em brincar ou envolver-se em atividades de lazer de forma calma",
-  "Não pára ou freqüentemente está a “mil por hora”",
+  "Não para ou frequentemente está a “mil por hora”",
   "Fala em excesso",
   "Responde as perguntas de forma precipitada antes delas terem sido terminadas",
   "Tem dificuldade de esperar sua vez",
@@ -95,7 +95,7 @@ export const perguntasSNAPIV = [
 export const perguntasMCHATR = [
   "Se você apontar para algum objeto no quarto, o seu filho olha para este objeto? (POR EXEMPLO, se você apontar para um brinquedo ou animal, o seu filho olha para o brinquedo ou para o animal?)",
   "Alguma vez você se perguntou se o seu filho pode ser surdo?",
-  "O seu filho brinca de faz de contas? (POR EXEMPLO, faz de conta que bebe em um copo vazio, faz de conta que fala ao telefone, faz de conta que dá comida a uma boneca ou a um bichinho de pelúcia?)",
+  "O seu filho brinca de faz de conta? (POR EXEMPLO, faz de conta que bebe em um copo vazio, faz de conta que fala ao telefone, faz de conta que dá comida a uma boneca ou a um bichinho de pelúcia?)",
   "O seu filho gosta de subir nas coisas? (POR EXEMPLO, móveis, brinquedos em parques ou escadas)",
   "O seu filho faz movimentos estranhos com os dedos perto dos olhos? (POR EXEMPLO, mexe os dedos em frente aos olhos e fica olhando para os mesmos?)",
   "O seu filho aponta com o dedo para pedir algo ou para conseguir ajuda? (POR EXEMPLO, aponta para um biscoito ou brinquedo fora do alcance dele?)",
@@ -155,6 +155,8 @@ export const roleLabels: Record<string, string> = {
   Coordinator: "Coordenador(a)",
   Principal: "Diretor(a) de Escola",
   MunicipalManager: "Gestor(a) Municipal",
+  AutonomousProfessional: "Profissional Autônomo",
+  SchoolAdmin: "Administrador Escolar",
 };
 
 export const estados = [
@@ -468,7 +470,7 @@ export const screeningSections = [
       },
       {
         label:
-          "Necessita ajuda para atividades básicas (ir ao banheiro, recortar)?",
+          "Necessita de ajuda para atividades básicas (ir ao banheiro, recortar)?",
         field: "needsHelpWithBasicActivities",
         obs: "needsHelpWithBasicActivitiesObservation",
         type: "boolean",

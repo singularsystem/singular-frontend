@@ -1,7 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { FAQ_DATA } from "@/lib/faq-data";
+import { useAuth } from "@/contexts/auth-context";
+import {
+  getFilteredFaqData,
+  getQuickChipsForPlan,
+  normalizeFaqPlan,
+} from "@/lib/faq-plan-filter";
 import { FaqPergunta } from "@/types/faq";
 import {
   Search,
@@ -36,20 +41,24 @@ function normalizeText(text: string): string {
     .trim();
 }
 
-const QUICK_CHIPS = [
-  "assinar",
-  "senha bloqueada",
-  "não vejo alunos",
-  "números diferentes",
-  "editar relatório",
-  "excluir PAEE",
-  "planilha",
-  "PDF",
-];
+function renderFormattedText(text: string): React.ReactNode {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return <strong key={idx}>{part.slice(2, -2)}</strong>;
+    }
+    return part;
+  });
+}
 
 const STEP_ICONS = [RefreshCw, LogOut, Laptop, Wifi, UserCheck];
 
 export default function AjudaPage() {
+  const { user } = useAuth();
+  const activePlan = normalizeFaqPlan(user?.planType);
+  const faqData = useMemo(() => getFilteredFaqData(activePlan), [activePlan]);
+  const quickChips = useMemo(() => getQuickChipsForPlan(activePlan), [activePlan]);
+
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("todas");
   const [openItems, setOpenItems] = useState<Record<string, boolean>>({});
@@ -80,7 +89,7 @@ export default function AjudaPage() {
   };
 
   const { filteredQuestions, isPartialMatch } = useMemo(() => {
-    let result = FAQ_DATA.perguntas;
+    let result = faqData.perguntas;
 
     if (selectedCategory !== "todas") {
       result = result.filter((q) => q.categoria === selectedCategory);
@@ -102,7 +111,7 @@ export default function AjudaPage() {
     }
 
     return { filteredQuestions: [], isPartialMatch: false };
-  }, [selectedCategory, searchTokens]);
+  }, [faqData.perguntas, selectedCategory, searchTokens]);
 
   const toggleItem = (id: string) => {
     setOpenItems((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -119,7 +128,7 @@ export default function AjudaPage() {
 
   const handleCopyTicketTemplate = async () => {
     try {
-      await navigator.clipboard.writeText(FAQ_DATA.modelo_de_chamado);
+      await navigator.clipboard.writeText(faqData.modelo_de_chamado);
       setCopied(true);
       toast({
         title: "Modelo copiado!",
@@ -150,13 +159,13 @@ export default function AjudaPage() {
         <div className="relative z-10 max-w-3xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-brand-orange text-xs font-semibold uppercase tracking-wider mb-3">
             <HelpCircle className="w-4 h-4 text-brand-orange" />
-            {FAQ_DATA.titulo}
+            {faqData.titulo}
           </div>
           <h1 className="text-2xl sm:text-4xl font-bold tracking-tight">
             Como podemos te ajudar hoje?
           </h1>
           <p className="mt-2 text-sm sm:text-base text-gray-200 leading-relaxed">
-            Consulte respostas para as dúvidas mais comuns de acesso, relatórios, assinaturas e regras do sistema antes de abrir um chamado.
+            Respostas personalizadas para o seu plano ({activePlan === "Publico" ? "Público" : activePlan}) sobre acesso, documentos, assinaturas e uso da plataforma.
           </p>
 
           {/* Barra de Busca */}
@@ -186,7 +195,7 @@ export default function AjudaPage() {
           {/* Chips de Assuntos Frequentes */}
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <span className="text-xs text-brand-ice font-medium">Assuntos frequentes:</span>
-            {QUICK_CHIPS.map((chip) => (
+            {quickChips.map((chip) => (
               <button
                 key={chip}
                 type="button"
@@ -216,7 +225,7 @@ export default function AjudaPage() {
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-            {FAQ_DATA.guia_rapido.map((item, index) => {
+            {faqData.guia_rapido.map((item, index) => {
               const IconComp = STEP_ICONS[index] || RefreshCw;
               return (
                 <div
@@ -275,10 +284,10 @@ export default function AjudaPage() {
               : "bg-white text-gray-600 hover:bg-gray-100 border border-gray-200"
           }`}
         >
-          Todas as categorias ({FAQ_DATA.perguntas.length})
+          Todas as categorias ({faqData.perguntas.length})
         </button>
-        {FAQ_DATA.categorias.map((cat) => {
-          const count = FAQ_DATA.perguntas.filter((q) => q.categoria === cat.id).length;
+        {faqData.categorias.map((cat) => {
+          const count = faqData.perguntas.filter((q) => q.categoria === cat.id).length;
           const isSelected = selectedCategory === cat.id;
           return (
             <button
@@ -306,7 +315,7 @@ export default function AjudaPage() {
 
       {/* Lista de Perguntas (Agrupadas por Categoria) */}
       <div className="space-y-6">
-        {FAQ_DATA.categorias
+        {faqData.categorias
           .filter((cat) =>
             selectedCategory === "todas" ? true : cat.id === selectedCategory
           )
@@ -362,7 +371,7 @@ export default function AjudaPage() {
                           <div className="px-4 pb-5 sm:px-5 sm:pb-6 pt-0 border-t border-gray-100 text-sm text-gray-700 space-y-4">
                             {item.introducao && (
                               <p className="pt-3 font-normal text-gray-600 leading-relaxed">
-                                {item.introducao}
+                                {renderFormattedText(item.introducao)}
                               </p>
                             )}
 
@@ -370,7 +379,7 @@ export default function AjudaPage() {
                               <ol className="list-decimal pl-5 space-y-2 text-gray-700 pt-1">
                                 {item.passos.map((passo, idx) => (
                                   <li key={idx} className="leading-relaxed pl-1">
-                                    {passo}
+                                    {renderFormattedText(passo)}
                                   </li>
                                 ))}
                               </ol>
@@ -381,7 +390,7 @@ export default function AjudaPage() {
                                 <Info className="w-5 h-5 shrink-0 text-brand-link mt-0.5" />
                                 <div className="text-xs sm:text-sm leading-relaxed">
                                   <strong>Bom saber: </strong>
-                                  {item.bom_saber}
+                                  {renderFormattedText(item.bom_saber)}
                                 </div>
                               </div>
                             )}
@@ -391,13 +400,13 @@ export default function AjudaPage() {
                                 <AlertTriangle className="w-5 h-5 shrink-0 text-amber-600 mt-0.5" />
                                 <div className="text-xs sm:text-sm leading-relaxed">
                                   <strong>Se não resolver: </strong>
-                                  {item.se_nao_resolver}
+                                  {renderFormattedText(item.se_nao_resolver)}
                                 </div>
                               </div>
                             )}
 
                             {/* Seção especial para modelo de chamado caso a pergunta seja de abertura de chamado */}
-                            {item.id === "aju-01" && (
+                            {(item.id === "aju-01" || item.id === "priv-aju-01") && (
                               <div className="mt-4 pt-3 border-t border-gray-100 space-y-3">
                                 <div className="flex items-center justify-between">
                                   <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
@@ -422,7 +431,7 @@ export default function AjudaPage() {
                                   </button>
                                 </div>
                                 <pre className="bg-gray-50 border border-gray-200 rounded-xl p-3.5 text-xs text-gray-800 whitespace-pre-wrap font-mono leading-relaxed">
-                                  {FAQ_DATA.modelo_de_chamado}
+                                  {faqData.modelo_de_chamado}
                                 </pre>
                               </div>
                             )}

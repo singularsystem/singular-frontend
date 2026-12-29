@@ -77,7 +77,7 @@ export function PlanSignatureCard({
 
       <CardFooter>
         <div className="w-full text-center">
-          {documentStatus === "Nao Iniciado" && (
+          {documentStatus === "Não Iniciado" && (
             <p className="text-xs text-blue-600">
               Nenhum profissional iniciou o documento deste aluno.
             </p>

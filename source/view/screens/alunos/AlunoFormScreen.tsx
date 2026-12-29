@@ -29,6 +29,7 @@ import { useFetchSchoolsByCity } from "@/hooks/useFetchSchools";
 import { useAuth } from "@/contexts/auth-context";
 import { usePlanStatus } from "@/source/view-model/plan";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { getTodayLocalDateString } from "@/source/model/entities/alunos/AlunoEntity";
 import { User, GraduationCap, FileText, ArrowLeft } from "lucide-react";
 
 export function AlunoFormScreen() {
@@ -90,18 +91,18 @@ export function AlunoFormScreen() {
   };
 
   return (
-    <main className="flex-1 p-6 max-w-5xl mx-auto w-full">
-      <div className="flex items-center justify-between mb-8">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => router.back()}>
+    <main className="flex-1 p-3 sm:p-6 max-w-5xl mx-auto w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6 sm:mb-8">
+        <div className="flex items-start sm:items-center gap-3">
+          <Button variant="ghost" size="icon" className="shrink-0" onClick={() => router.back()}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight text-brand-navy">Cadastro de Aluno</h1>
-            <p className="text-muted-foreground">Preencha todas as informações abaixo para registrar o novo aluno.</p>
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-brand-navy break-words">Cadastro de Aluno</h1>
+            <p className="text-sm sm:text-base text-muted-foreground">Preencha todas as informações abaixo para registrar o novo aluno.</p>
           </div>
         </div>
-        <Button variant="outline" onClick={() => setShowConfirm(true)}>
+        <Button variant="outline" className="self-end sm:self-auto" onClick={() => setShowConfirm(true)}>
           Cancelar
         </Button>
       </div>
@@ -153,11 +154,16 @@ export function AlunoFormScreen() {
                 <Input
                   id="dateOfBirth"
                   type="date"
+                  min="1900-01-01"
+                  max={getTodayLocalDateString()}
                   value={state.formData.dateOfBirth}
                   onChange={(e) => updateField("dateOfBirth", e.target.value)}
                   required
-                  className="h-10"
+                  className={`h-10 ${state.fieldErrors?.dateOfBirth ? "border-red-500 focus-visible:ring-red-500" : ""}`}
                 />
+                {state.fieldErrors?.dateOfBirth && (
+                  <p className="text-xs text-red-600">{state.fieldErrors.dateOfBirth}</p>
+                )}
               </div>
               <div className="space-y-2 md:col-span-2">
                 <Label htmlFor="nameOfPersonResponsible">Nome dos Pais / Responsáveis</Label>
@@ -351,11 +357,14 @@ export function AlunoFormScreen() {
                 <Label htmlFor="susCard">Cartão SUS</Label>
                 <Input
                   id="susCard"
-                  placeholder="000 0000 0000 000"
+                  placeholder="000 0000 0000 0000"
                   value={state.formData.susCard}
                   onChange={(e) => updateField("susCard", e.target.value)}
-                  className="h-10"
+                  className={`h-10 ${state.fieldErrors?.susCard ? "border-red-500 focus-visible:ring-red-500" : ""}`}
                 />
+                {state.fieldErrors?.susCard && (
+                  <p className="text-xs text-red-600">{state.fieldErrors.susCard}</p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="rg">RG</Label>
@@ -375,8 +384,11 @@ export function AlunoFormScreen() {
                 placeholder="000.000.000-00"
                 value={state.formData.cpf}
                 onChange={(e) => updateField("cpf", e.target.value)}
-                className="h-10"
+                className={`h-10 ${state.fieldErrors?.cpf ? "border-red-500 focus-visible:ring-red-500" : ""}`}
               />
+              {state.fieldErrors?.cpf && (
+                <p className="text-xs text-red-600">{state.fieldErrors.cpf}</p>
+              )}
             </div>
           </CardContent>
         </Card>

@@ -45,14 +45,14 @@ export default function QuestionarioNeuropsychopedagogical({
 
     if (fetchError) {
       toast({
-        title: "Erro ao buscar questionario",
+        title: "Erro ao buscar questionário",
         description: fetchError.message || "Ocorreu um erro desconhecido.",
         variant: "destructive",
       });
     } else if (!questionario) {
       toast({
-        title: "Questionario não foi encontrado",
-        description: "Por favor, cadastre questionario!",
+        title: "Questionário não foi encontrado",
+        description: "Por favor, cadastre o questionário!",
         variant: "info",
       });
     }
@@ -88,7 +88,7 @@ export default function QuestionarioNeuropsychopedagogical({
           <div className="mb-10 px-10 text-justify">
             <div className="space-y-2">
               <h4 className="text-lg font-semibold  mb-4">
-                1. Como é o desenvolvimento do aluno da sala de aula?
+                1. Como é o desenvolvimento do aluno na sala de aula?
               </h4>
               <p className="whitespace-pre-wrap break-words">
                 {questionario?.classroomDevelopment}
@@ -121,7 +121,7 @@ export default function QuestionarioNeuropsychopedagogical({
           <div className="mb-10 px-10 text-justify">
             <div className="space-y-2">
               <h4 className="text-lg font-semibold  mb-4">
-                4. Quais as suas características quanto á aprendizagem e
+                4. Quais as suas características quanto à aprendizagem e
                 assimilação de conteúdos?
               </h4>
               <p className="whitespace-pre-wrap break-words">
@@ -143,7 +143,7 @@ export default function QuestionarioNeuropsychopedagogical({
           <div className="mb-10 px-10 text-justify">
             <div className="space-y-2">
               <h4 className="text-lg font-semibold  mb-4">
-                6. Como você descreveria o raciocínio lógico matemático do
+                6. Como você descreveria o raciocínio lógico-matemático do
                 aluno?
               </h4>
               <p className="whitespace-pre-wrap break-words">
@@ -266,7 +266,7 @@ export default function QuestionarioNeuropsychopedagogical({
             <div className="space-y-2">
               <h4 className="text-lg font-semibold  mb-4">
                 16. Relate qualquer informação que não tenha sido abordada ou
-                que julgue importantes.
+                que julgue importante.
               </h4>
               <p className="whitespace-pre-wrap break-words">
                 {questionario?.additionalComments}

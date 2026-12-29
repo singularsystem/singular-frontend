@@ -68,7 +68,8 @@ export function CaseStudiesTrackingScreen() {
   // Handle errors
   useEffect(() => {
     if (listState.error) {
-      if (!listState.error.includes("Nenhuma avaliação foi cadastrado ainda")) {
+      if (!listState.error.includes("Nenhuma avaliação foi cadastrada ainda") &&
+          !listState.error.includes("Nenhuma avaliação foi cadastrado ainda")) {
         toast({
           title: "Erro ao buscar acompanhamento de estudos de caso",
           description: listState.error || "Ocorreu um erro desconhecido.",
@@ -134,11 +135,11 @@ export function CaseStudiesTrackingScreen() {
   };
 
   return (
-    <main className="flex-1 p-8 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.06)] overflow-hidden space-y-6">
+    <main className="flex-1 p-3 sm:p-6 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.06)] min-w-0 space-y-6">
       {/* Header section */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-brand-navy">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-brand-navy break-words">
             Acompanhamento de Estudos de Caso
           </h1>
           <p className="text-sm text-gray-500 mt-1">
@@ -193,8 +194,41 @@ export function CaseStudiesTrackingScreen() {
         </div>
       </div>
 
+      {/* Visão em cartões para celular */}
+      <div className="md:hidden space-y-3">
+        {listState.isLoading ? (
+          <div className="text-center py-8 text-sm text-muted-foreground">Carregando estudos de caso...</div>
+        ) : listState.evaluations && listState.evaluations.length > 0 ? (
+          listState.evaluations.map((evaluation, index) => (
+            <div
+              key={`${evaluation.id || evaluation.student?.id || ""}-${index}`}
+              className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm space-y-2"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <p className="font-semibold text-slate-900 break-words">
+                  {evaluation.student?.fullName ?? "Aluno não encontrado"}
+                </p>
+                <Badge className={`shrink-0 ${getStatusBadgeClass(evaluation.status)}`}>
+                  {getCaseStudyStatusLabel(evaluation.status)}
+                </Badge>
+              </div>
+              <p className="text-xs text-slate-600 break-words">
+                Escola: {evaluation.student?.schoolName ?? "-"}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Atualização: {evaluation.localUpdatedAt || evaluation.localCreatedAt || "-"}
+              </p>
+            </div>
+          ))
+        ) : (
+          <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+            Nenhum estudo de caso encontrado para os filtros selecionados.
+          </div>
+        )}
+      </div>
+
       {/* Table section */}
-      <div className="rounded-xl border border-gray-100 overflow-hidden shadow-sm">
+      <div className="hidden md:block rounded-xl border border-gray-100 overflow-x-auto shadow-sm">
         <Table>
           <TableHeader className="bg-slate-50/50">
             <TableRow>

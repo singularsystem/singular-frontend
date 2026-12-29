@@ -20,6 +20,7 @@ import { useSecureFetch } from "@/hooks/useSecureFetch";
 import { useToast } from "@/hooks/use-toast";
 import { useFetchTeacherScreeningById } from "@/hooks/useFetchTeacherScreenings";
 import { screeningSections } from "@/lib/constants";
+import { validateScreening } from "@/lib/regular-teacher-validation";
 import {
   EvaluationScreening,
   UpdateEvaluationScreeningDTO,
@@ -37,6 +38,7 @@ export default function EditarEvaluationScreening({
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [missingFields, setMissingFields] = useState<string[]>([]);
   const { user, token } = useAuth();
   const { secureFetch } = useSecureFetch();
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
@@ -142,8 +144,8 @@ export default function EditarEvaluationScreening({
       });
     } else if (!screening) {
       toast({
-        title: "Triagem não foi encontrado",
-        description: "Por favor, cadastre triagem!",
+        title: "Triagem não foi encontrada",
+        description: "Por favor, cadastre a triagem!",
         variant: "info",
       });
     }
@@ -288,6 +290,23 @@ export default function EditarEvaluationScreening({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const validation = validateScreening(formData);
+    if (!validation.isComplete) {
+      setMissingFields(validation.missingFields);
+      toast({
+        variant: "destructive",
+        title: "Triagem incompleta",
+        description: `Responda todas as perguntas obrigatórias antes de salvar (faltam ${validation.missingFields.length} de ${validation.totalRequired}).`,
+      });
+      const firstEl = document.getElementById(
+        `screening-field-${validation.missingFields[0]}`,
+      );
+      firstEl?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
+    setMissingFields([]);
     setIsLoading(true);
 
     if (!screening || !user) {
@@ -363,25 +382,31 @@ export default function EditarEvaluationScreening({
     return;
   }
 
+  const progress = validateScreening(formData);
+
   return (
-    <main className="flex-1 p-6 items-center">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-2">
+    <main className="flex-1 p-3 sm:p-6 min-w-0 items-center">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+        <div className="flex items-center gap-2 min-w-0">
           <Button
             variant="outline"
             size="icon"
+            className="shrink-0"
             onClick={() => setShowConfirm(true)}
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>
-          <h1 className="text-3xl font-bold tracking-tight text-brand-navy">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-brand-navy break-words">
             Editar Triagem
           </h1>
         </div>
+        <span className="text-sm font-medium px-3 py-1 rounded-full bg-blue-50 text-brand-navy border border-blue-200 whitespace-nowrap self-start sm:self-auto">
+          Respondidas: {progress.answeredCount} / {progress.totalRequired}
+        </span>
       </div>
-      <DetalhesEstudanteCard obj={screening} />;
+      <DetalhesEstudanteCard obj={screening} />
       <form onSubmit={handleSubmit}>
-        <Card className="mb-6 p-6">
+        <Card className="mb-6 p-2 sm:p-6">
           <CardHeader>
             <CardTitle>Triagem do Professor Regular</CardTitle>
             <CardDescription>
@@ -407,6 +432,7 @@ export default function EditarEvaluationScreening({
                       formData={formData}
                       handleCheckboxChange={handleCheckboxChange}
                       setFormData={setFormData}
+                      hasError={missingFields.includes(q.field)}
                     />
                   ))}
                 </div>
@@ -435,7 +461,6 @@ export default function EditarEvaluationScreening({
                 type="submit"
                 className="bg-brand-navy hover:bg-blue-800"
                 disabled={isLoading}
-                onClick={handleSubmit}
               >
                 {isLoading ? "Salvando..." : "Salvar Triagem"}
               </Button>

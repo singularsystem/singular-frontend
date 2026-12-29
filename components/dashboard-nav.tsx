@@ -26,6 +26,7 @@ import {
   ShieldCheck,
   User,
   Users,
+  X,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -167,9 +168,16 @@ export const MENU_ITEMS: NavMenuItem[] = [
 interface DashboardNavProps {
   isCollapsed: boolean;
   onToggle: () => void;
+  mobileOpen?: boolean;
+  onMobileClose?: () => void;
 }
 
-export function DashboardNav({ isCollapsed, onToggle }: DashboardNavProps) {
+export function DashboardNav({
+  isCollapsed,
+  onToggle,
+  mobileOpen = false,
+  onMobileClose,
+}: DashboardNavProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
@@ -265,7 +273,7 @@ export function DashboardNav({ isCollapsed, onToggle }: DashboardNavProps) {
       await logout();
 
       toast({
-        title: "Logout realizado com sucesso",
+        title: "Sessão encerrada com sucesso",
         variant: "success",
       });
       router.push("/login");
@@ -273,66 +281,91 @@ export function DashboardNav({ isCollapsed, onToggle }: DashboardNavProps) {
       console.error(error);
       toast({
         title: "Erro inesperado",
-        description: "Não foi possível realizar o logout.",
+        description: "Não foi possível encerrar a sessão.",
       });
     }
   };
 
+  const effectiveCollapsed = mobileOpen ? false : isCollapsed;
+
   return (
-    <div
-      className={cn(
-        "bg-brand-navy text-white flex flex-col relative flex-shrink-0 transition-all duration-300 ease-in-out",
-        isCollapsed ? "w-20" : "w-80",
+    <>
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          onClick={onMobileClose}
+          aria-hidden="true"
+        />
       )}
-    >
-      <div className="p-4 border-b border-white/10">
-        <div className="flex items-center justify-between gap-2 overflow-hidden">
-          <BrandLogo
-            bg="dark"
-            width={isCollapsed ? 36 : 140}
-            variant={isCollapsed ? "symbol-orange" : "horizontal-white"}
-          />
-          <button
-            onClick={onToggle}
-            className="p-2 rounded-lg hover:bg-white/10 transition-colors duration-200 shrink-0"
-            aria-label={isCollapsed ? "Expandir menu" : "Recolher menu"}
-          >
-            {isCollapsed ? (
-              <ChevronRight className="w-5 h-5" />
-            ) : (
-              <ChevronLeft className="w-5 h-5" />
-            )}
-          </button>
+      <aside
+        aria-label="Menu lateral"
+        className={cn(
+          "bg-brand-navy text-white flex flex-col transition-all duration-300 ease-in-out",
+          "fixed inset-y-0 left-0 z-50 w-[280px] max-w-[85vw]",
+          mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full",
+          "lg:static lg:translate-x-0 lg:flex-shrink-0 lg:shadow-none",
+          isCollapsed ? "lg:w-20" : "lg:w-72",
+        )}
+      >
+        <div className="p-4 border-b border-white/10 shrink-0">
+          <div className="flex items-center justify-between gap-2 overflow-hidden">
+            <BrandLogo
+              bg="dark"
+              width={effectiveCollapsed ? 36 : 140}
+              variant={effectiveCollapsed ? "symbol-orange" : "horizontal-white"}
+            />
+            <button
+              type="button"
+              onClick={onToggle}
+              className="hidden lg:inline-flex p-2 rounded-lg hover:bg-white/10 transition-colors duration-200 shrink-0"
+              aria-label={isCollapsed ? "Expandir menu" : "Recolher menu"}
+            >
+              {isCollapsed ? (
+                <ChevronRight className="w-5 h-5" />
+              ) : (
+                <ChevronLeft className="w-5 h-5" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={onMobileClose}
+              className="lg:hidden inline-flex p-2 rounded-lg hover:bg-white/10 transition-colors duration-200 shrink-0"
+              aria-label="Fechar menu"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
-      </div>
 
-      <nav className="flex-1 p-4 space-y-2 relative">
-        {navItems.map((item) => (
-          <SidebarNavItem
-            key={item.title}
-            item={item}
-            isCollapsed={isCollapsed}
-            pathname={pathname}
-            isOpen={openPopupId === item.title}
-            setIsOpen={(open) => setOpenPopupId(open ? item.title : null)}
-            popupRef={popupRef}
-          />
-        ))}
-      </nav>
+        <nav className="flex-1 p-4 space-y-2 relative overflow-y-auto">
+          {navItems.map((item) => (
+            <SidebarNavItem
+              key={item.title}
+              item={item}
+              isCollapsed={effectiveCollapsed}
+              pathname={pathname}
+              isOpen={openPopupId === item.title}
+              setIsOpen={(open) => setOpenPopupId(open ? item.title : null)}
+              popupRef={popupRef}
+              onNavigate={onMobileClose}
+            />
+          ))}
+        </nav>
 
-      <div className="p-4 border-t border-white/10">
-        <Button
-          onClick={handleLogout}
-          className="w-full flex items-center space-x-3 p-3 rounded-xl hover:bg-white/10 transition-colors duration-600 group"
-        >
-          <LogOut className="w-5 h-5 text-gray-300 group-hover:text-red-400" />
-          {!isCollapsed && (
-            <span className="font-medium text-gray-300 group-hover:text-red-400">
-              Sair
-            </span>
-          )}
-        </Button>
-      </div>
-    </div>
+        <div className="p-4 border-t border-white/10 shrink-0">
+          <Button
+            onClick={handleLogout}
+            className="w-full flex items-center space-x-3 p-3 rounded-xl hover:bg-white/10 transition-colors duration-600 group"
+          >
+            <LogOut className="w-5 h-5 text-gray-300 group-hover:text-red-400" />
+            {!effectiveCollapsed && (
+              <span className="font-medium text-gray-300 group-hover:text-red-400">
+                Sair
+              </span>
+            )}
+          </Button>
+        </div>
+      </aside>
+    </>
   );
 }

@@ -13,7 +13,9 @@ import {
 } from "@/components/ui/card";
 import { useAuth } from "@/contexts/auth-context";
 import { useBack } from "@/hooks/use-back";
+import { useFormDraft } from "@/hooks/use-form-draft";
 import { toast } from "@/hooks/use-toast";
+import { formatDraftTime } from "@/lib/form-drafts";
 import {
   useAddSubjectToPEI,
   useCreatePEI,
@@ -41,6 +43,8 @@ import {
   MapPin,
   Microscope,
   Puzzle,
+  Save,
+  Trash2,
   Users,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -100,6 +104,7 @@ export default function NovoPEI({
   const [respostas, setRespostas] = useState<PEIAnswerMap>({});
   const [respostaSelecionada, setRespostaSelecionada] =
     useState<PEIAnswerValue | null>(null);
+  const [restoringDraft, setRestoringDraft] = useState(false);
   const back = useBack("/pei");
   const unwrappedParams = use(params);
   const unwrappedSearchParams = use(
@@ -245,22 +250,104 @@ export default function NovoPEI({
     ? (respostas[perguntaAtual.id]?.response ?? null)
     : null;
 
+  const answeredCount = Object.keys(respostas).length;
+  const draftTargetId = isAddSubjectMode ? `add-${id}` : id;
+  const {
+    availableDraft,
+    lastSavedAt,
+    persistDraft,
+    removeDraft,
+  } = useFormDraft<{
+    serieSelecionada: SerieKey | null;
+    disciplinaSelecionada: string | null;
+    faixaEducacaoInfantil: "0-1" | "1-2" | "2-3" | "3-4" | "4-5" | null;
+    currentIndex: number;
+    respostas: PEIAnswerMap;
+    mode?: string;
+  }>({
+    type: "pei",
+    userId: user?.id,
+    targetId: draftTargetId,
+    enabled: !!user?.id && !!id,
+    hasUnsavedChanges: answeredCount > 0 && !loading,
+  });
+
+  const handleSaveDraft = (
+    showToastMessage = true,
+    overrideRespostas?: PEIAnswerMap,
+    overrideIndex?: number,
+  ) => {
+    const dataToSave = overrideRespostas ?? respostas;
+    const indexToSave = overrideIndex ?? currentIndex;
+    const count = Object.keys(dataToSave).length;
+    if (!serieSelecionada || !disciplinaSelecionada) return;
+    const saved = persistDraft(
+      {
+        serieSelecionada,
+        disciplinaSelecionada,
+        faixaEducacaoInfantil,
+        currentIndex: indexToSave,
+        respostas: dataToSave,
+        mode,
+      },
+      {
+        studentName: aluno?.fullName,
+        subtitle: `PEI • ${disciplinaSelecionada}${faixaEducacaoInfantil ? ` (${getFaixaEducacaoInfantilLabel(faixaEducacaoInfantil)})` : ` • ${serieSelecionada}`}`,
+        answeredCount: count,
+        totalCount: perguntas.length,
+      },
+    );
+    if (saved && showToastMessage) {
+      toast({
+        title: "Rascunho salvo",
+        description: "Você pode sair e continuar de onde parou a qualquer momento.",
+        variant: "success",
+      });
+    }
+  };
+
+  const handleRestoreDraft = () => {
+    if (!availableDraft?.payload) return;
+    const p = availableDraft.payload;
+    setRestoringDraft(true);
+    setSerieSelecionada(p.serieSelecionada);
+    setDisciplinaSelecionada(p.disciplinaSelecionada);
+    setFaixaEducacaoInfantil(p.faixaEducacaoInfantil);
+    setOpenEducacaoInfantil(false);
+    setOpenSubjects(false);
+    setRespostas(p.respostas || {});
+    setCurrentIndex(typeof p.currentIndex === "number" ? p.currentIndex : 0);
+    setOpenQuestions(true);
+    toast({
+      title: "Rascunho restaurado",
+      description: `Retomando da pergunta ${(p.currentIndex ?? 0) + 1}.`,
+    });
+  };
+
   const handleResposta = (valor: PEIAnswerValue) => {
     if (!perguntaAtual) return;
 
     const category = `${perguntaAtual.disciplina} • ${perguntaAtual.tipo}`;
 
-    setRespostas((prev) => ({
-      ...prev,
+    const nextRespostas: PEIAnswerMap = {
+      ...respostas,
       [perguntaAtual.id]: {
         response: valor,
         category,
         disciplina: perguntaAtual.disciplina,
         tipo: perguntaAtual.tipo,
       },
-    }));
+    };
 
+    setRespostas(nextRespostas);
     setRespostaSelecionada(valor);
+
+    const nextIndex =
+      autoAvancar && currentIndex < perguntas.length - 1
+        ? currentIndex + 1
+        : currentIndex;
+
+    handleSaveDraft(false, nextRespostas, nextIndex);
 
     if (autoAvancar) {
       setTimeout(() => {
@@ -284,6 +371,10 @@ export default function NovoPEI({
 
   useEffect(() => {
     if (!serieSelecionada) return;
+    if (restoringDraft) {
+      setRestoringDraft(false);
+      return;
+    }
 
     if (isAddSubjectMode) return;
     if (faixaEducacaoInfantil) return;
@@ -296,15 +387,23 @@ export default function NovoPEI({
   }, [serieSelecionada, isAddSubjectMode, faixaEducacaoInfantil]);
 
   const resetQuestions = () => {
+    if (answeredCount > 0) {
+      handleSaveDraft(false);
+      toast({
+        title: "Rascunho preservado",
+        description: "Suas respostas foram salvas neste dispositivo.",
+      });
+    }
     setOpenQuestions(false);
     setDisciplinaSelecionada(null);
     setCurrentIndex(0);
-    setRespostas({});
     setRespostaSelecionada(null);
 
     if (faixaEducacaoInfantil) {
       setFaixaEducacaoInfantil(null);
       setOpenEducacaoInfantil(true);
+    } else {
+      setOpenSubjects(true);
     }
   };
 
@@ -363,6 +462,7 @@ export default function NovoPEI({
 
       if (isAddSubjectMode) {
         await addSubjectToPEI(id, subjectPayload);
+        removeDraft();
 
         toast({
           title: "Disciplina adicionada",
@@ -383,6 +483,7 @@ export default function NovoPEI({
       };
 
       const created = await createPEI(payload);
+      removeDraft();
 
       toast({
         title: "PEI salvo",
@@ -404,19 +505,70 @@ export default function NovoPEI({
   };
 
   return (
-    <main className="flex-1 p-6">
-      <div className="flex items-center justify-between mb-6">
+    <main className="flex-1 p-3 sm:p-6 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
         <div className="flex items-center gap-2">
           <Button variant="outline" onClick={handleBack}>
             Voltar
           </Button>
         </div>
+        {openQuestions && (
+          <div className="flex flex-wrap items-center gap-2">
+            {lastSavedAt && (
+              <span className="text-xs text-muted-foreground">
+                Rascunho salvo às {formatDraftTime(lastSavedAt)}
+              </span>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+              onClick={() => handleSaveDraft(true)}
+            >
+              <Save className="w-4 h-4" />
+              Salvar rascunho
+            </Button>
+          </div>
+        )}
       </div>
+      {!openQuestions && availableDraft && (
+        <div className="max-w-[80rem] mx-auto mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="text-sm text-amber-900">
+            <p className="font-semibold">Rascunho encontrado</p>
+            <p>
+              {availableDraft.subtitle || "Avaliação PEI"} •{" "}
+              {availableDraft.answeredCount ?? 0} de {availableDraft.totalCount ?? "?"} respondidas
+              {availableDraft.updatedAt && ` • salvo às ${formatDraftTime(availableDraft.updatedAt)}`}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              className="bg-brand-navy hover:bg-blue-800 text-white"
+              onClick={handleRestoreDraft}
+            >
+              Continuar de onde parei
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="gap-1 border-amber-400 text-amber-900 hover:bg-amber-100"
+              onClick={removeDraft}
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Descartar rascunho
+            </Button>
+          </div>
+        </div>
+      )}
       {!isAddSubjectMode &&
         !openSubjects &&
         !openQuestions &&
         !openEducacaoInfantil && (
-        <div className="grid grid-cols-3 gap-8 max-w-[80rem] mx-auto mt-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 max-w-[80rem] mx-auto mt-6 sm:mt-12">
           <PEICardSerie
             key="educacao-infantil"
             title="Educação Infantil"
@@ -451,7 +603,7 @@ export default function NovoPEI({
         </div>
       )}
       {openEducacaoInfantil && !openQuestions && (
-        <div className="grid grid-cols-3 gap-8 max-w-[80rem] mx-auto mt-12 transition-opacity duration-300">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 max-w-[80rem] mx-auto mt-6 sm:mt-12 transition-opacity duration-300">
           {(() => {
             const jaTemEI =
               isAddSubjectMode && subjectsJaAdicionados.has("Educação Infantil");
@@ -485,7 +637,7 @@ export default function NovoPEI({
               </CardDescription>
             </CardHeader>
             <CardContent className="text-center mt-2">
-              <span className="py-0.5 px-20 border rounded-2xl bg-gray-200 text-sm">
+              <span className="inline-block py-1 px-4 sm:px-6 border rounded-2xl bg-gray-200 text-sm whitespace-nowrap">
                 {portageData["0-1"].length} avaliações
               </span>
             </CardContent>
@@ -506,7 +658,7 @@ export default function NovoPEI({
               </CardDescription>
             </CardHeader>
             <CardContent className="text-center mt-2">
-              <span className="py-0.5 px-20 border rounded-2xl bg-gray-200 text-sm">
+              <span className="inline-block py-1 px-4 sm:px-6 border rounded-2xl bg-gray-200 text-sm whitespace-nowrap">
                 {portageData["1-2"].length} avaliações
               </span>
             </CardContent>
@@ -527,7 +679,7 @@ export default function NovoPEI({
               </CardDescription>
             </CardHeader>
             <CardContent className="text-center mt-2">
-              <span className="py-0.5 px-20 border rounded-2xl bg-gray-200 text-sm">
+              <span className="inline-block py-1 px-4 sm:px-6 border rounded-2xl bg-gray-200 text-sm whitespace-nowrap">
                 {portageData["2-3"].length} avaliações
               </span>
             </CardContent>
@@ -548,7 +700,7 @@ export default function NovoPEI({
               </CardDescription>
             </CardHeader>
             <CardContent className="text-center mt-2">
-              <span className="py-0.5 px-20 border rounded-2xl bg-gray-200 text-sm">
+              <span className="inline-block py-1 px-4 sm:px-6 border rounded-2xl bg-gray-200 text-sm whitespace-nowrap">
                 {portageData["3-4"].length} avaliações
               </span>
             </CardContent>
@@ -569,7 +721,7 @@ export default function NovoPEI({
               </CardDescription>
             </CardHeader>
             <CardContent className="text-center mt-2">
-              <span className="py-0.5 px-20 border rounded-2xl bg-gray-200 text-sm">
+              <span className="inline-block py-1 px-4 sm:px-6 border rounded-2xl bg-gray-200 text-sm whitespace-nowrap">
                 {portageData["4-5"].length} avaliações
               </span>
             </CardContent>
@@ -581,7 +733,7 @@ export default function NovoPEI({
       )}
       {openSubjects && !openQuestions && (
         <div
-          className={`grid grid-cols-3 gap-8 max-w-[80rem] mx-auto mt-12 transition-opacity duration-300 ${openSubjects ? "block" : "hidden"}`}
+          className={`${openSubjects ? "grid" : "hidden"} grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 max-w-[80rem] mx-auto mt-6 sm:mt-12 transition-opacity duration-300`}
         >
           {disciplinasDaSerie.map((disciplina) => {
             const jaTem =

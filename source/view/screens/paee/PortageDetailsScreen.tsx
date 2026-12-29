@@ -157,12 +157,12 @@ export function PortageDetailsScreen({ id }: PortageDetailsScreenProps) {
 
   return (
     <main className="flex-1 p-6">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={back}>
+      <div className="flex items-center justify-between gap-2 mb-6">
+        <div className="flex items-center gap-2 min-w-0">
+          <Button variant="outline" size="icon" className="shrink-0" onClick={back}>
             <ArrowLeft className="h-4 w-4" />
           </Button>
-          <h1 className="text-3xl font-bold tracking-tight text-brand-navy">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-brand-navy break-words">
             Guia Portage
           </h1>
         </div>
@@ -173,8 +173,8 @@ export function PortageDetailsScreen({ id }: PortageDetailsScreenProps) {
       <div className="mt-6">
         {uniquePerDay.map((p: any) => (
           <div key={p.id} className="relative">
-            <div className="absolute -left-3 top-8 w-3 h-3 rounded-full bg-blue-600" />
-            <div className="pl-6">
+            <div className="hidden sm:block absolute -left-3 top-8 w-3 h-3 rounded-full bg-blue-600" />
+            <div className="pl-0 sm:pl-6">
               <PortageTimelineItem
                 portage={p}
                 categorias={categorias}

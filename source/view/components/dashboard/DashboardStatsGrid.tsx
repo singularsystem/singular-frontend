@@ -68,7 +68,7 @@ export function DashboardStatsGrid({
       render: (className) => (
         <StatsCard
           key="total_alunos_municipios"
-          title="Total Alunos Municípios"
+          title="Total de Alunos do Município"
           value={
             state.estatisticas?.totalConfiguredStudentsAcrossCities?.toString() ??
             "0"
@@ -356,7 +356,7 @@ export function DashboardStatsGrid({
                     "0"}
                 </p>
                 <p className="text-[11px] font-bold text-blue-600/70 uppercase tracking-wider mt-1">
-                  Pendente Assinatura
+                  Pendente de Assinatura
                 </p>
               </div>
               <div className="w-px bg-slate-200 hidden sm:block"></div>

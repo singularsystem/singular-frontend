@@ -179,7 +179,7 @@ export function ReportSignaturesCard({
 
         <SignatureRow
           name={psychologistName}
-          roleLabel="Psicológa(o)"
+          roleLabel="Psicólogo(a)"
           isLegacyCompleted={isLegacyCompleted}
           isDocComplete={isDocComplete}
           signed={psychologistSign}
@@ -211,7 +211,7 @@ export function ReportSignaturesCard({
 
       <CardFooter>
         <div className="w-full text-center">
-          {documentStatus === "Nao Iniciado" ? (
+          {documentStatus === "Não Iniciado" ? (
             <p className="text-xs text-blue-600">
               Nenhum profissional iniciou a avaliação deste aluno.
             </p>

@@ -5,19 +5,19 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
   class="flex-1 space-y-4 p-4 md:p-8 pt-6"
 >
   <div
-    class="flex items-center justify-between space-y-2"
+    class="flex flex-wrap items-center justify-between gap-3"
   >
     <div
-      class="flex items-center gap-3"
+      class="flex flex-wrap items-center gap-3 min-w-0"
     >
       <h2
-        class="text-3xl font-bold tracking-tight text-brand-navy"
+        class="text-2xl sm:text-3xl font-bold tracking-tight text-brand-navy"
       >
         Dashboard
       </h2>
     </div>
     <button
-      class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 gap-2"
+      class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 gap-2 shrink-0"
     >
       <svg
         class="lucide lucide-file-down h-4 w-4"
@@ -54,18 +54,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
-            Total Alunos Municípios
+            Total de Alunos do Município
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             100
           </p>
@@ -131,18 +131,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
             Total de Alunos
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             12
           </p>
@@ -201,18 +201,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
             Comparativo: Piripiri
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             12 / 100
           </p>
@@ -266,18 +266,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
             Estudos de Caso
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             6
           </p>
@@ -345,18 +345,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
             Escolas
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             2
           </p>
@@ -421,18 +421,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
             PAEE Concluídos
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             2
           </p>
@@ -486,18 +486,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
             PEI Concluídos
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             3
           </p>
@@ -548,18 +548,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
             Alunos com Deficiências/AEE
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             5
           </p>
@@ -638,18 +638,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
             Transtornos (com deficiência)
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             1
           </p>
@@ -721,18 +721,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
             Transtornos (sem deficiência)
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             2
           </p>
@@ -960,7 +960,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             <p
               class="text-[11px] font-bold text-blue-600/70 uppercase tracking-wider mt-1"
             >
-              Pendente Assinatura
+              Pendente de Assinatura
             </p>
           </div>
           <div
@@ -1317,7 +1317,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
         class="flex flex-col space-y-1.5 p-6"
       >
         <div
-          class="font-heading text-2xl font-semibold leading-none tracking-tight text-[#111E42]"
+          class="font-heading text-2xl font-semibold leading-snug tracking-tight text-[#111E42]"
         >
           Filtros
         </div>
@@ -1857,55 +1857,59 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
     dir="ltr"
   >
     <div
-      aria-orientation="horizontal"
-      class="inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground"
-      data-orientation="horizontal"
-      role="tablist"
-      style="outline: none;"
-      tabindex="0"
+      class="overflow-x-auto max-w-full pb-1"
     >
-      <button
-        aria-controls="radix-:r3n:-content-overview"
-        aria-selected="false"
-        class="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+      <div
+        aria-orientation="horizontal"
+        class="h-10 items-center rounded-md bg-muted p-1 text-muted-foreground inline-flex w-max min-w-full sm:min-w-0 flex-nowrap justify-start"
         data-orientation="horizontal"
-        data-radix-collection-item=""
-        data-state="inactive"
-        id="radix-:r3n:-trigger-overview"
-        role="tab"
-        tabindex="-1"
-        type="button"
+        role="tablist"
+        style="outline: none;"
+        tabindex="0"
       >
-        Visão Geral
-      </button>
-      <button
-        aria-controls="radix-:r3n:-content-analytics"
-        aria-selected="true"
-        class="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
-        data-orientation="horizontal"
-        data-radix-collection-item=""
-        data-state="active"
-        id="radix-:r3n:-trigger-analytics"
-        role="tab"
-        tabindex="-1"
-        type="button"
-      >
-        Análise
-      </button>
-      <button
-        aria-controls="radix-:r3n:-content-reports"
-        aria-selected="false"
-        class="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
-        data-orientation="horizontal"
-        data-radix-collection-item=""
-        data-state="inactive"
-        id="radix-:r3n:-trigger-reports"
-        role="tab"
-        tabindex="-1"
-        type="button"
-      >
-        Relatórios
-      </button>
+        <button
+          aria-controls="radix-:r3n:-content-overview"
+          aria-selected="false"
+          class="inline-flex items-center justify-center rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm whitespace-nowrap shrink-0"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-:r3n:-trigger-overview"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Visão Geral
+        </button>
+        <button
+          aria-controls="radix-:r3n:-content-analytics"
+          aria-selected="true"
+          class="inline-flex items-center justify-center rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm whitespace-nowrap shrink-0"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="active"
+          id="radix-:r3n:-trigger-analytics"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Análise
+        </button>
+        <button
+          aria-controls="radix-:r3n:-content-reports"
+          aria-selected="false"
+          class="inline-flex items-center justify-center rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm whitespace-nowrap shrink-0"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-:r3n:-trigger-reports"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Relatórios
+        </button>
+      </div>
     </div>
     <div
       aria-labelledby="radix-:r3n:-trigger-overview"
@@ -1937,7 +1941,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             class="flex flex-col space-y-1.5 p-6"
           >
             <div
-              class="font-heading text-2xl font-semibold leading-none tracking-tight text-[#111E42]"
+              class="font-heading text-2xl font-semibold leading-snug tracking-tight text-[#111E42]"
             >
               Evolução de Matrículas
             </div>
@@ -1958,7 +1962,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             class="flex flex-col space-y-1.5 p-6"
           >
             <div
-              class="font-heading text-2xl font-semibold leading-none tracking-tight text-[#111E42]"
+              class="font-heading text-2xl font-semibold leading-snug tracking-tight text-[#111E42]"
             >
               Distribuição por Município
             </div>
@@ -1983,7 +1987,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             class="flex flex-col space-y-1.5 p-6"
           >
             <div
-              class="font-heading text-2xl font-semibold leading-none tracking-tight text-[#111E42]"
+              class="font-heading text-2xl font-semibold leading-snug tracking-tight text-[#111E42]"
             >
               Relatórios por Mês
             </div>
@@ -2004,7 +2008,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             class="flex flex-col space-y-1.5 p-6"
           >
             <div
-              class="font-heading text-2xl font-semibold leading-none tracking-tight text-[#111E42]"
+              class="font-heading text-2xl font-semibold leading-snug tracking-tight text-[#111E42]"
             >
               Distribuição por Profissional
             </div>
@@ -3582,19 +3586,19 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
   class="flex-1 space-y-4 p-4 md:p-8 pt-6"
 >
   <div
-    class="flex items-center justify-between space-y-2"
+    class="flex flex-wrap items-center justify-between gap-3"
   >
     <div
-      class="flex items-center gap-3"
+      class="flex flex-wrap items-center gap-3 min-w-0"
     >
       <h2
-        class="text-3xl font-bold tracking-tight text-brand-navy"
+        class="text-2xl sm:text-3xl font-bold tracking-tight text-brand-navy"
       >
         Dashboard
       </h2>
     </div>
     <button
-      class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 gap-2"
+      class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 gap-2 shrink-0"
     >
       <svg
         class="lucide lucide-file-down h-4 w-4"
@@ -3631,18 +3635,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
-            Total Alunos Municípios
+            Total de Alunos do Município
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             100
           </p>
@@ -3708,18 +3712,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
             Total de Alunos
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             12
           </p>
@@ -3778,18 +3782,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
             Comparativo: Piripiri
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             12 / 100
           </p>
@@ -3843,18 +3847,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
             Estudos de Caso
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             6
           </p>
@@ -3922,18 +3926,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
             Escolas
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             2
           </p>
@@ -3998,18 +4002,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
             PAEE Concluídos
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             2
           </p>
@@ -4063,18 +4067,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
             PEI Concluídos
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             3
           </p>
@@ -4125,18 +4129,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
             Alunos com Deficiências/AEE
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             5
           </p>
@@ -4215,18 +4219,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
             Transtornos (com deficiência)
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             1
           </p>
@@ -4298,18 +4302,18 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       class="bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 "
     >
       <div
-        class="flex items-start justify-between"
+        class="flex items-start justify-between gap-2"
       >
         <div
-          class="flex-1 pr-4"
+          class="flex-1 min-w-0 pr-2"
         >
           <p
-            class="text-gray-600 text-sm font-medium mb-1"
+            class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
             Transtornos (sem deficiência)
           </p>
           <p
-            class="text-3xl font-bold text-brand-navy mb-2"
+            class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
           >
             2
           </p>
@@ -4537,7 +4541,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             <p
               class="text-[11px] font-bold text-blue-600/70 uppercase tracking-wider mt-1"
             >
-              Pendente Assinatura
+              Pendente de Assinatura
             </p>
           </div>
           <div
@@ -4894,7 +4898,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
         class="flex flex-col space-y-1.5 p-6"
       >
         <div
-          class="font-heading text-2xl font-semibold leading-none tracking-tight text-[#111E42]"
+          class="font-heading text-2xl font-semibold leading-snug tracking-tight text-[#111E42]"
         >
           Filtros
         </div>
@@ -5434,55 +5438,59 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
     dir="ltr"
   >
     <div
-      aria-orientation="horizontal"
-      class="inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground"
-      data-orientation="horizontal"
-      role="tablist"
-      style="outline: none;"
-      tabindex="0"
+      class="overflow-x-auto max-w-full pb-1"
     >
-      <button
-        aria-controls="radix-:r9:-content-overview"
-        aria-selected="true"
-        class="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+      <div
+        aria-orientation="horizontal"
+        class="h-10 items-center rounded-md bg-muted p-1 text-muted-foreground inline-flex w-max min-w-full sm:min-w-0 flex-nowrap justify-start"
         data-orientation="horizontal"
-        data-radix-collection-item=""
-        data-state="active"
-        id="radix-:r9:-trigger-overview"
-        role="tab"
-        tabindex="-1"
-        type="button"
+        role="tablist"
+        style="outline: none;"
+        tabindex="0"
       >
-        Visão Geral
-      </button>
-      <button
-        aria-controls="radix-:r9:-content-analytics"
-        aria-selected="false"
-        class="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
-        data-orientation="horizontal"
-        data-radix-collection-item=""
-        data-state="inactive"
-        id="radix-:r9:-trigger-analytics"
-        role="tab"
-        tabindex="-1"
-        type="button"
-      >
-        Análise
-      </button>
-      <button
-        aria-controls="radix-:r9:-content-reports"
-        aria-selected="false"
-        class="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
-        data-orientation="horizontal"
-        data-radix-collection-item=""
-        data-state="inactive"
-        id="radix-:r9:-trigger-reports"
-        role="tab"
-        tabindex="-1"
-        type="button"
-      >
-        Relatórios
-      </button>
+        <button
+          aria-controls="radix-:r9:-content-overview"
+          aria-selected="true"
+          class="inline-flex items-center justify-center rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm whitespace-nowrap shrink-0"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="active"
+          id="radix-:r9:-trigger-overview"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Visão Geral
+        </button>
+        <button
+          aria-controls="radix-:r9:-content-analytics"
+          aria-selected="false"
+          class="inline-flex items-center justify-center rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm whitespace-nowrap shrink-0"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-:r9:-trigger-analytics"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Análise
+        </button>
+        <button
+          aria-controls="radix-:r9:-content-reports"
+          aria-selected="false"
+          class="inline-flex items-center justify-center rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm whitespace-nowrap shrink-0"
+          data-orientation="horizontal"
+          data-radix-collection-item=""
+          data-state="inactive"
+          id="radix-:r9:-trigger-reports"
+          role="tab"
+          tabindex="-1"
+          type="button"
+        >
+          Relatórios
+        </button>
+      </div>
     </div>
     <div
       aria-labelledby="radix-:r9:-trigger-overview"
@@ -5504,7 +5512,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             class="flex flex-col space-y-1.5 p-6"
           >
             <div
-              class="font-heading text-2xl font-semibold leading-none tracking-tight text-[#111E42]"
+              class="font-heading text-2xl font-semibold leading-snug tracking-tight text-[#111E42]"
             >
               Distribuição por Gênero
             </div>
@@ -5525,7 +5533,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             class="flex flex-col space-y-1.5 p-6"
           >
             <div
-              class="font-heading text-2xl font-semibold leading-none tracking-tight text-[#111E42]"
+              class="font-heading text-2xl font-semibold leading-snug tracking-tight text-[#111E42]"
             >
               Distribuição por Tipo de Matrícula
             </div>
@@ -5546,7 +5554,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             class="flex flex-col space-y-1.5 p-6"
           >
             <div
-              class="font-heading text-2xl font-semibold leading-none tracking-tight text-[#111E42]"
+              class="font-heading text-2xl font-semibold leading-snug tracking-tight text-[#111E42]"
             >
               Distribuição por Deficiência
             </div>
@@ -5571,7 +5579,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             class="flex flex-col space-y-1.5 p-6"
           >
             <div
-              class="font-heading text-2xl font-semibold leading-none tracking-tight text-[#111E42]"
+              class="font-heading text-2xl font-semibold leading-snug tracking-tight text-[#111E42]"
             >
               Alunos por Idade
             </div>
@@ -5592,7 +5600,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             class="flex flex-col space-y-1.5 p-6"
           >
             <div
-              class="font-heading text-2xl font-semibold leading-none tracking-tight text-[#111E42]"
+              class="font-heading text-2xl font-semibold leading-snug tracking-tight text-[#111E42]"
             >
               Alunos por Escola
             </div>

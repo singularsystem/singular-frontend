@@ -146,11 +146,11 @@ export function SelecaoEstudanteModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-7xl h-[80vh] flex flex-col p-0 gap-0">
+      <DialogContent className="max-w-[95vw] sm:max-w-4xl lg:max-w-6xl h-[85vh] flex flex-col p-0 gap-0">
         {/* Header */}
-        <div className="px-6 pt-4 pb-4 border-b shrink-0">
-          <div className="flex items-center justify-between">
-            <DialogTitle className="text-2xl text-brand-navy">
+        <div className="px-4 sm:px-6 pt-4 pb-4 border-b shrink-0">
+          <div className="flex items-center justify-between pr-8">
+            <DialogTitle className="text-lg sm:text-2xl text-brand-navy">
               Lista de Estudantes
             </DialogTitle>
           </div>
@@ -160,7 +160,7 @@ export function SelecaoEstudanteModal({
         </div>
 
         {/* Lista com scroll */}
-        <div className="flex-1 overflow-y-auto px-8 py-6">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-4 sm:py-6">
           <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center mb-6">
             <div className="relative flex-1 max-w-md w-full">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -199,7 +199,42 @@ export function SelecaoEstudanteModal({
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Visão em cartões para celular */}
+          <div className="md:hidden space-y-3">
+            {filteredStudents.length > 0 ? (
+              filteredStudents.map((aluno) => (
+                <div
+                  key={aluno.id}
+                  className="rounded-xl border border-gray-200 bg-white p-3.5 shadow-sm flex flex-col gap-2"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold text-brand-navy break-words">{aluno.fullName}</p>
+                    <p className="text-xs text-gray-600">
+                      Nascimento: {aluno.formattedDateOfBirth || "-"} • Série: {aluno.serie || "-"}
+                    </p>
+                    {(aluno.schoolName || aluno.schoolCity) && (
+                      <p className="text-xs text-gray-600 break-words">
+                        {aluno.schoolName || "-"} {aluno.schoolCity ? `• ${aluno.schoolCity}` : ""}
+                      </p>
+                    )}
+                  </div>
+                  <Button
+                    size="sm"
+                    className="self-start bg-brand-navy hover:bg-blue-800 text-white"
+                    onClick={() => handleStart(aluno)}
+                  >
+                    Selecionar
+                  </Button>
+                </div>
+              ))
+            ) : (
+              <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+                Nenhum aluno encontrado.
+              </div>
+            )}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <Table className="w-full">
               <TableHeader>
                 <TableRow>

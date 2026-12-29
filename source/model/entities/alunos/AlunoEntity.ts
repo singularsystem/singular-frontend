@@ -224,16 +224,104 @@ export function isValidCPF(cpf: string): boolean {
   return true;
 }
 
+export function isValidSUSCard(sus: string): boolean {
+  if (!sus) return false;
+  const digits = sus.replace(/\D/g, "");
+  if (digits.length !== 15) return false;
+
+  const first = digits[0];
+  if (first === "1" || first === "2") {
+    const pis = digits.substring(0, 11);
+    let sum = 0;
+    for (let i = 0; i < 11; i++) {
+      sum += parseInt(pis[i], 10) * (15 - i);
+    }
+    let remainder = sum % 11;
+    let dv = 11 - remainder;
+    if (dv === 11) dv = 0;
+
+    let expected: string;
+    if (dv === 10) {
+      sum += 2;
+      remainder = sum % 11;
+      dv = 11 - remainder;
+      expected = `${pis}001${dv}`;
+    } else {
+      expected = `${pis}000${dv}`;
+    }
+    return digits === expected;
+  }
+
+  if (first === "7" || first === "8" || first === "9") {
+    let sum = 0;
+    for (let i = 0; i < 15; i++) {
+      sum += parseInt(digits[i], 10) * (15 - i);
+    }
+    return sum % 11 === 0;
+  }
+
+  return false;
+}
+
+export function getTodayLocalDateString(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export function validateBirthDate(dateStr: string): string | null {
-  if (!dateStr) return "Data de nascimento é obrigatória.";
-  const date = new Date(dateStr);
-  if (isNaN(date.getTime())) return "Data de nascimento inválida.";
-  if (date > new Date()) return "A data de nascimento não pode ser no futuro.";
-  
-  const minDate = new Date();
-  minDate.setFullYear(minDate.getFullYear() - 100);
-  if (date < minDate) return "A data de nascimento é muito antiga.";
-  
+  if (!dateStr || !dateStr.trim()) return "Data de nascimento é obrigatória.";
+
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateStr.trim());
+  let date: Date;
+  if (match) {
+    const year = parseInt(match[1], 10);
+    const month = parseInt(match[2], 10);
+    const day = parseInt(match[3], 10);
+    date = new Date(year, month - 1, day);
+    if (
+      date.getFullYear() !== year ||
+      date.getMonth() !== month - 1 ||
+      date.getDate() !== day
+    ) {
+      return "Data de nascimento inválida.";
+    }
+  } else {
+    date = new Date(dateStr);
+    if (isNaN(date.getTime())) return "Data de nascimento inválida.";
+    date = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  }
+
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (date > today) return "A data de nascimento não pode estar no futuro.";
+
+  const minDate = new Date(1900, 0, 1);
+  if (date < minDate) return "Data de nascimento inválida.";
+
   return null;
+}
+
+export function validateStudentForm(formData: Partial<CreateAlunoDTO>): Record<string, string> {
+  const errors: Record<string, string> = {};
+
+  const birthDateError = validateBirthDate(formData.dateOfBirth || "");
+  if (birthDateError) {
+    errors.dateOfBirth = birthDateError;
+  }
+
+  const rawCpf = (formData.cpf || "").trim();
+  if (rawCpf && !isValidCPF(rawCpf)) {
+    errors.cpf = "CPF inválido. Informe um CPF válido com 11 dígitos ou deixe em branco.";
+  }
+
+  const rawSus = (formData.susCard || "").trim();
+  if (rawSus && !isValidSUSCard(rawSus)) {
+    errors.susCard = "Cartão SUS inválido. Informe um número válido com 15 dígitos ou deixe em branco.";
+  }
+
+  return errors;
 }
 

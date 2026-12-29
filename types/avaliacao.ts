@@ -20,5 +20,6 @@ export interface StudentEvaluation {
   signUrl: string;
   signedAt: string;
   status: string;
+  isReadyToSign?: boolean;
 }
 

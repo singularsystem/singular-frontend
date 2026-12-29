@@ -160,10 +160,10 @@ export function AlunosScreen() {
   };
 
   return (
-    <main className="flex-1 p-6 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden">
+    <main className="flex-1 p-3 sm:p-6 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] min-w-0">
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
-        <div className="flex items-center gap-3">
-          <h1 className="text-3xl font-bold tracking-tight text-brand-navy">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-brand-navy break-words">
             Alunos
           </h1>
           <QuotaIndicator />
@@ -274,8 +274,8 @@ export function AlunosScreen() {
         </div>
       </div>
 
-      <div className="mb-6 flex flex-nowrap items-center gap-3 overflow-x-auto pb-2 md:overflow-x-visible md:pb-0">
-        <div className="relative w-80 md:w-96 flex-shrink-0">
+      <div className="mb-6 flex flex-col lg:flex-row lg:items-center gap-3">
+        <div className="relative w-full lg:w-96 flex-shrink-0">
           <Search className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 z-20 pointer-events-none" />
           <Input
             type="search"
@@ -286,7 +286,7 @@ export function AlunosScreen() {
           />
         </div>
 
-        <div className="flex flex-nowrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <InlineFilters 
             currentFilters={listState.filters}
             onApply={setFilters}
@@ -294,7 +294,88 @@ export function AlunosScreen() {
         </div>
       </div>
 
-      <div className="rounded-md border overflow-x-auto">
+      {/* Visão em cartões para celular */}
+      <div className="md:hidden space-y-3">
+        {listState.isLoading ? (
+          <div className="text-center py-8 text-sm text-muted-foreground">Carregando alunos...</div>
+        ) : listState.alunos.length > 0 ? (
+          listState.alunos.map((aluno) => (
+            <div
+              key={aluno.id}
+              className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm space-y-3"
+            >
+              <div className="min-w-0">
+                <p className="font-semibold text-brand-navy break-words">{aluno.fullName}</p>
+                <p className="text-xs text-gray-600 mt-1">
+                  Nascimento: {aluno.dataNascimento || "-"}
+                </p>
+                <p className="text-xs text-gray-600 break-words">
+                  Escola: {formatOptionalText(aluno.schoolName)} • Série: {formatOptionalText(aluno.serie)}
+                </p>
+                <p className="text-xs text-gray-600 break-words">
+                  {formatOptionalText(aluno.city)} / {formatOptionalText(aluno.state)}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-gray-100">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 text-blue-700 border-blue-200 hover:bg-blue-50"
+                  onClick={() => router.push(`/alunos/${aluno.id}`)}
+                >
+                  <Eye className="h-4 w-4" />
+                  Ver
+                </Button>
+                {alunosWrite.canWrite && (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1.5 text-amber-700 border-amber-200 hover:bg-amber-50"
+                      onClick={() =>
+                        alunosWrite.canEditOrRemove &&
+                        router.push(`/alunos/${aluno.id}/editar`)
+                      }
+                      disabled={!alunosWrite.canEditOrRemove}
+                      title={
+                        !alunosWrite.canEditOrRemove
+                          ? alunosWrite.editDisabledReason
+                          : "Editar"
+                      }
+                    >
+                      <Pencil className="h-4 w-4" />
+                      Editar
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1.5 text-red-700 border-red-200 hover:bg-red-50"
+                      onClick={() =>
+                        alunosWrite.canEditOrRemove && handleRemove(aluno.id)
+                      }
+                      disabled={!alunosWrite.canEditOrRemove}
+                      title={
+                        !alunosWrite.canEditOrRemove
+                          ? alunosWrite.editDisabledReason
+                          : "Excluir"
+                      }
+                    >
+                      <Trash className="h-4 w-4" />
+                      Excluir
+                    </Button>
+                  </>
+                )}
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+            Nenhum aluno encontrado.
+          </div>
+        )}
+      </div>
+
+      <div className="hidden md:block rounded-md border overflow-x-auto">
         <Table className="w-full min-w-[900px]">
           <TableHeader>
             <TableRow>

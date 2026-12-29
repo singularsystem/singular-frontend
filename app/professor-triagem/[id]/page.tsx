@@ -52,8 +52,8 @@ export default function TeacherEvaluationScreening({
       });
     } else if (!screening) {
       toast({
-        title: "Triagem não foi encontrado",
-        description: "Por favor, cadastre triagem!",
+        title: "Triagem não foi encontrada",
+        description: "Por favor, cadastre a triagem!",
         variant: "info",
       });
     }
@@ -125,7 +125,7 @@ export default function TeacherEvaluationScreening({
             <div className="space-y-2">
               <h4 className="text-lg font-semibold  mb-4">
                 18. Relate qualquer informação que não tenha sido abordada ou
-                que julgue importantes.
+                que julgue importante.
               </h4>
               <p className="whitespace-pre-wrap break-words">
                 {screening?.additionalComments}

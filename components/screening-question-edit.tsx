@@ -21,6 +21,7 @@ interface ScreeningQuestionEditProps {
   setFormData: React.Dispatch<
     React.SetStateAction<UpdateEvaluationScreeningDTO>
   >;
+  hasError?: boolean;
 }
 
 export function ScreeningEditQuestion({
@@ -32,6 +33,7 @@ export function ScreeningEditQuestion({
   formData,
   handleCheckboxChange,
   setFormData,
+  hasError = false,
 }: ScreeningQuestionEditProps) {
   if (type !== "options") {
     const isChecked = formData[
@@ -50,10 +52,23 @@ export function ScreeningEditQuestion({
           : undefined;
 
     return (
-      <div className="space-y-4 p-4">
-        <Label className="block text-lg text-brand-navy">{label}</Label>
+      <div
+        id={`screening-field-${String(fieldName)}`}
+        className={cn(
+          "space-y-4 p-3 sm:p-4 rounded-lg border transition-colors",
+          hasError ? "border-red-500 bg-red-50/40" : "border-transparent",
+        )}
+      >
+        <Label className="block text-base sm:text-lg text-brand-navy">
+          {label} <span className="text-red-500">*</span>
+        </Label>
+        {hasError && (
+          <p className="text-xs font-medium text-red-600">
+            Selecione uma opção para esta pergunta.
+          </p>
+        )}
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <RadioGroup
             value={value}
             onValueChange={(val) => onSelect(val === "yes")}
@@ -113,10 +128,23 @@ export function ScreeningEditQuestion({
     ] as string;
 
     return (
-      <div className="space-y-4 p-4">
-        <Label className="block text-lg text-brand-navy">{label}</Label>
+      <div
+        id={`screening-field-${String(fieldName)}`}
+        className={cn(
+          "space-y-4 p-3 sm:p-4 rounded-lg border transition-colors",
+          hasError ? "border-red-500 bg-red-50/40" : "border-transparent",
+        )}
+      >
+        <Label className="block text-base sm:text-lg text-brand-navy">
+          {label} <span className="text-red-500">*</span>
+        </Label>
+        {hasError && (
+          <p className="text-xs font-medium text-red-600">
+            Selecione uma opção para esta pergunta.
+          </p>
+        )}
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <RadioGroup
             value={selectedValue}
             onValueChange={(value) =>

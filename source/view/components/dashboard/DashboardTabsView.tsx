@@ -289,13 +289,15 @@ export function DashboardTabsView({
       onValueChange={setActiveTab}
       className="space-y-4 "
     >
-      <TabsList>
-        {tabs.map((tab) => (
-          <TabsTrigger key={tab.id} value={tab.id}>
-            {tab.label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
+      <div className="overflow-x-auto max-w-full pb-1">
+        <TabsList className="inline-flex w-max min-w-full sm:min-w-0 flex-nowrap justify-start">
+          {tabs.map((tab) => (
+            <TabsTrigger key={tab.id} value={tab.id} className="whitespace-nowrap shrink-0">
+              {tab.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </div>
 
       {tabs.map((tab) => (
         <TabsContent key={tab.id} value={tab.id} className="space-y-4">

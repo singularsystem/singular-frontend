@@ -308,16 +308,16 @@ export function DashboardScreen() {
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
-      <div className="flex items-center justify-between space-y-2">
-        <div className="flex items-center gap-3">
-          <h2 className="text-3xl font-bold tracking-tight text-brand-navy">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3 min-w-0">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-brand-navy">
             {DASHBOARD_TEXTS.title}
           </h2>
           {!effectiveVisibility.usageBlock && <QuotaIndicator />}
         </div>
         <Button
           variant="outline"
-          className="gap-2"
+          className="gap-2 shrink-0"
           onClick={handleExportDashboardPDF}
           disabled={state.isLoading || state.isGeneratingPDF}
         >

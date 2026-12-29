@@ -23,6 +23,7 @@ interface SidebarNavItemProps {
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
   popupRef: React.RefObject<HTMLDivElement | null>;
+  onNavigate?: () => void;
 }
 
 export function SidebarNavItem({
@@ -32,6 +33,7 @@ export function SidebarNavItem({
   isOpen,
   setIsOpen,
   popupRef,
+  onNavigate,
 }: SidebarNavItemProps) {
   const isActive = pathname.startsWith(item.href);
 
@@ -39,6 +41,7 @@ export function SidebarNavItem({
     const content = (
       <Link
         href={item.href}
+        onClick={onNavigate}
         className={cn(
           "w-full flex items-center space-x-3 p-3 rounded-xl transition-all duration-300",
           isActive
@@ -111,7 +114,10 @@ export function SidebarNavItem({
                   <Link
                     key={sub.href}
                     href={sub.href}
-                    onClick={() => setIsOpen(false)}
+                    onClick={() => {
+                      setIsOpen(false);
+                      onNavigate?.();
+                    }}
                     className={cn(
                       "flex items-center space-x-3 px-4 py-3 text-sm transition-all",
                       pathname === sub.href || (sub.href === "/livros/gerar" && pathname.startsWith("/livros"))
@@ -150,6 +156,7 @@ export function SidebarNavItem({
                   <Link
                     key={sub.href}
                     href={sub.href}
+                    onClick={onNavigate}
                     className={cn(
                       "flex items-center space-x-3 p-3 rounded-lg text-sm transition-all",
                       activeChild

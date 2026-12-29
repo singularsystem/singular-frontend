@@ -132,7 +132,7 @@ export default function TeachersQuestionnaire() {
     if (hasTeacherRole(user.roles)) {
       router.push(`/professor-questionario/novo/${aluno.id}`);
       toast({
-        title: "Iniciando plano",
+        title: "Iniciando questionário",
         description: "Você está iniciando um novo questionário.",
         variant: "info",
       });
@@ -228,17 +228,18 @@ export default function TeachersQuestionnaire() {
   }
 
   return (
-    <main className="flex-1 p-6 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold tracking-tight text-brand-navy">
+    <main className="flex-1 p-3 sm:p-6 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-brand-navy break-words">
           Questionários do Professor Regular
         </h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             onClick={() => setOpenFilterModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition-colors shadow"
+            className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition-colors shadow"
           >
-            <Filter className="w-8 h-8" strokeWidth={2} />
+            <Filter className="w-5 h-5" strokeWidth={2} />
+            <span className="sm:hidden">Filtrar</span>
           </Button>
           {isTeacher && (
             <Button
@@ -253,8 +254,8 @@ export default function TeachersQuestionnaire() {
         </div>
       </div>
 
-      <div className="flex items-center justify-between mb-6 gap-4">
-        <div className="relative flex-1 max-w-md">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-3">
+        <div className="relative flex-1 max-w-md w-full">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             type="search"
@@ -280,7 +281,62 @@ export default function TeachersQuestionnaire() {
         </div>
       </div>
 
-      <div className="rounded-md border">
+      {/* Visão em cartões para celular */}
+      <div className="md:hidden space-y-3">
+        {fetchLoading ? (
+          <div className="text-center py-8 text-sm text-muted-foreground">Carregando questionários...</div>
+        ) : filteredQuestionnaires.length > 0 ? (
+          filteredQuestionnaires.map((questionario) => (
+            <div
+              key={questionario.id}
+              className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm space-y-3"
+            >
+              <div className="min-w-0 space-y-1">
+                <p className="font-semibold text-brand-navy break-words">
+                  {questionario.student?.fullName ?? "Aluno não encontrado"}
+                </p>
+                <p className="text-xs text-gray-600 break-words">
+                  {questionario.student?.schoolName ?? "-"} • {questionario.student?.serie ?? "-"}
+                </p>
+                <p className="text-xs text-muted-foreground">{questionario.localCreatedAt}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-gray-100">
+                <Button asChild variant="outline" size="sm" className="gap-1.5 text-blue-700 border-blue-200">
+                  <Link href={`/professor-questionario/${questionario.id}`}>
+                    <Eye className="h-4 w-4" />
+                    Ver
+                  </Link>
+                </Button>
+                {isTeacher && (
+                  <Button asChild variant="outline" size="sm" className="gap-1.5 text-amber-700 border-amber-200">
+                    <Link href={`/professor-questionario/${questionario.id}/editar`}>
+                      <Pencil className="h-4 w-4" />
+                      Editar
+                    </Link>
+                  </Button>
+                )}
+                {isTeacherOrAdmin && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1.5 text-red-700 border-red-200"
+                    onClick={() => handleRemove(questionario)}
+                  >
+                    <Trash className="h-4 w-4" />
+                    Excluir
+                  </Button>
+                )}
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+            Nenhum questionário encontrado.
+          </div>
+        )}
+      </div>
+
+      <div className="hidden md:block rounded-md border overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>

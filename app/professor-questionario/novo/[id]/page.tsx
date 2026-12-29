@@ -20,6 +20,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { useSecureFetch } from "@/hooks/useSecureFetch";
 import { useToast } from "@/hooks/use-toast";
 import { useFetchStudent } from "@/hooks/useFetchStudents";
+import { validateQuestionnaire } from "@/lib/regular-teacher-validation";
 import {
   CreateNeuropsychopedagogicalDTO,
   mapNeuropsychopedagogicalFormToApiPayload,
@@ -37,6 +38,7 @@ export default function NovoQuestionarioNeuropsychopedagogical({
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [missingFields, setMissingFields] = useState<string[]>([]);
   const { user, token } = useAuth();
   const { secureFetch } = useSecureFetch();
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
@@ -83,7 +85,7 @@ export default function NovoQuestionarioNeuropsychopedagogical({
     } else if (!aluno) {
       toast({
         title: "Aluno não foi encontrado",
-        description: "Por favor, cadastre aluno!",
+        description: "Por favor, cadastre o aluno!",
         variant: "info",
       });
     }
@@ -92,6 +94,9 @@ export default function NovoQuestionarioNeuropsychopedagogical({
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const { id, value } = e.target;
     setFormData((prev) => ({ ...prev, [id]: value }));
+    if (value.trim()) {
+      setMissingFields((prev) => prev.filter((f) => f !== id));
+    }
   };
 
   const handleCheckboxChange = (value: string, checked: boolean) => {
@@ -109,6 +114,24 @@ export default function NovoQuestionarioNeuropsychopedagogical({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const validation = validateQuestionnaire(formData);
+    if (!validation.isComplete) {
+      setMissingFields(validation.missingFields);
+      const remaining = validation.missingFields.length;
+      toast({
+        variant: "destructive",
+        title: "Questionário incompleto",
+        description: `Preencha todas as perguntas obrigatórias antes de salvar (faltam ${remaining} de ${validation.totalRequired}).`,
+      });
+      const firstId = validation.missingFields[0];
+      const el = document.getElementById(firstId);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.focus?.();
+      return;
+    }
+
+    setMissingFields([]);
     setIsLoading(true);
 
     if (!aluno || !user) {
@@ -188,35 +211,42 @@ export default function NovoQuestionarioNeuropsychopedagogical({
     return;
   }
 
+  const progress = validateQuestionnaire(formData);
+  const hasMissing = (field: string) => missingFields.includes(field);
+
   return (
-    <main className="flex-1 p-6">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-2">
+    <main className="flex-1 p-3 sm:p-6 min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+        <div className="flex items-center gap-2 min-w-0">
           <Button
             variant="outline"
             size="icon"
+            className="shrink-0"
             onClick={() => setShowConfirm(true)}
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>
-          <h1 className="text-3xl font-bold tracking-tight text-brand-navy">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-brand-navy break-words">
             Novo Questionário Neuropsicopedagógico
           </h1>
         </div>
+        <span className="text-sm font-medium px-3 py-1 rounded-full bg-blue-50 text-brand-navy border border-blue-200 whitespace-nowrap self-start sm:self-auto">
+          Obrigatórias: {progress.answeredCount} / {progress.totalRequired}
+        </span>
       </div>
-      <DetalhesEstudanteCard obj={aluno} />;
-      <form>
+      <DetalhesEstudanteCard obj={aluno} />
+      <form onSubmit={handleSubmit}>
         <Card>
           <CardHeader>
             <CardTitle>Questionário Neuropsicopedagógico</CardTitle>
             <CardDescription>
-              Preencha as informações da avaliação neuropsicopedagógica
+              Preencha todas as perguntas obrigatórias (*) da avaliação neuropsicopedagógica
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="classroomDevelopment">
-                Como é o desenvolvimento do aluno da sala de aula?
+                Como é o desenvolvimento do aluno na sala de aula? <span className="text-red-500">*</span>
               </Label>
               <Textarea
                 id="classroomDevelopment"
@@ -224,7 +254,7 @@ export default function NovoQuestionarioNeuropsychopedagogical({
                 value={formData.classroomDevelopment}
                 onChange={handleChange}
                 placeholder="Descreva o desenvolvimento do aluno em sala de aula..."
-                className="min-h-[150px]"
+                className={`min-h-[150px] ${hasMissing("classroomDevelopment") ? "border-red-500 focus-visible:ring-red-500" : ""}`}
               />
             </div>
 
@@ -265,7 +295,7 @@ export default function NovoQuestionarioNeuropsychopedagogical({
                 name="learningCharacteristics"
                 value={formData.learningCharacteristics}
                 onChange={handleChange}
-                placeholder="Descreva as características do aluno quanto a aprendizagem e assimilação de conteúdos..."
+                placeholder="Descreva as características do aluno quanto à aprendizagem e assimilação de conteúdos..."
                 className="min-h-[150px]"
               />
             </div>
@@ -284,14 +314,14 @@ export default function NovoQuestionarioNeuropsychopedagogical({
             </div>
             <div className="space-y-2">
               <Label htmlFor="logicalMathematicalReasoningDescription">
-                Como você descreveria o raciocínio lógico matemático do aluno?
+                Como você descreveria o raciocínio lógico-matemático do aluno?
               </Label>
               <Textarea
                 id="logicalMathematicalReasoningDescription"
                 name="logicalMathematicalReasoningDescription"
                 value={formData.logicalMathematicalReasoningDescription}
                 onChange={handleChange}
-                placeholder="Descreva o raciocínio lógico matemático do aluno..."
+                placeholder="Descreva o raciocínio lógico-matemático do aluno..."
                 className="min-h-[150px]"
               />
             </div>
@@ -344,7 +374,7 @@ export default function NovoQuestionarioNeuropsychopedagogical({
                 name="inappropriateBehaviorDescription"
                 value={formData.inappropriateBehaviorDescription}
                 onChange={handleChange}
-                placeholder="Descreva se o aluno é inconveniente, em que circurstâncias isso acontece e como se manifesta..."
+                placeholder="Descreva se o aluno é inconveniente, em que circunstâncias isso acontece e como se manifesta..."
                 className="min-h-[150px]"
               />
             </div>
@@ -448,14 +478,16 @@ export default function NovoQuestionarioNeuropsychopedagogical({
                 Comparado aos outros integrantes da turma o aluno é:
               </Label>
               <RadioGroup
+                id="developmentLevel"
                 value={formData.developmentLevel}
-                onValueChange={(value) =>
+                onValueChange={(value) => {
                   setFormData((prev) => ({
                     ...prev,
                     developmentLevel: value,
-                  }))
-                }
-                className="grid grid-cols-2 gap-2"
+                  }));
+                  setMissingFields((prev) => prev.filter((f) => f !== "developmentLevel"));
+                }}
+                className={`grid grid-cols-1 sm:grid-cols-2 gap-2 p-2 rounded-md ${hasMissing("developmentLevel") ? "border border-red-500 bg-red-50/40" : ""}`}
               >
                 {["Mais Infantil", "Na Média", "Mais Maduro(a)"].map(
                   (caracteristica) => (
@@ -494,7 +526,7 @@ export default function NovoQuestionarioNeuropsychopedagogical({
             <div className="space-y-2">
               <Label htmlFor="additionalComments">
                 Relate qualquer informação que não tenha sido abordada ou que
-                julgue importantes.
+                julgue importante.
               </Label>
               <Textarea
                 id="additionalComments"
@@ -511,7 +543,6 @@ export default function NovoQuestionarioNeuropsychopedagogical({
                 type="submit"
                 className="bg-brand-navy hover:bg-blue-800"
                 disabled={isLoading}
-                onClick={handleSubmit}
               >
                 {isLoading ? "Salvando..." : "Salvar Questionário"}
               </Button>
@@ -522,7 +553,7 @@ export default function NovoQuestionarioNeuropsychopedagogical({
       <ConfirmDialog
         open={showConfirm}
         onOpenChange={setShowConfirm}
-        actionDescription="cadastro de novo questinário"
+        actionDescription="cadastro de novo questionário"
         actionName="cadastro"
         route="/professor-questionario"
       />

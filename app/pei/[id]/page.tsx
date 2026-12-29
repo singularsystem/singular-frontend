@@ -20,6 +20,7 @@ import { useBack } from "@/hooks/use-back";
 import { toast } from "@/hooks/use-toast";
 import { usePdfDownload, usePdfPrint } from "@/hooks/useFetchPDFs";
 import { useFetchPEIByID, useUpdatePEI } from "@/hooks/useFetchPEI";
+import { usePlanStatus } from "@/source/view-model/plan";
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { use, useEffect, useMemo, useState } from "react";
@@ -32,6 +33,7 @@ export default function PlanoPEI({
   const router = useRouter();
   const unwrappedParams = use(params);
   const { user, isLoading: authLoading } = useAuth();
+  const { isReadOnly } = usePlanStatus();
   const [isLoading, setIsLoading] = useState(false);
   const { openDocumentPdf, isPrinting } = usePdfPrint();
   const { downloadDocumentPdf, isGeneratingPDF } = usePdfDownload();
@@ -78,7 +80,7 @@ export default function PlanoPEI({
       toast({
         variant: "destructive",
         title: "Erro ao gerar link para assinatura",
-        description: "Error",
+        description: "Não foi possível abrir o link de assinatura. Tente novamente mais tarde.",
       });
     }
   };
@@ -245,17 +247,17 @@ export default function PlanoPEI({
   }
 
   return (
-    <main className="flex-1 p-6">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={back}>
+    <main className="flex-1 p-3 sm:p-6 min-w-0">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-6">
+        <div className="flex items-center gap-2 min-w-0">
+          <Button variant="outline" size="icon" className="shrink-0" onClick={back}>
             <ArrowLeft className="h-4 w-4" />
           </Button>
-          <h1 className="text-3xl font-bold tracking-tight ">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight break-words">
             Plano Educacional Individualizado (PEI)
           </h1>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {plano.serie !== "Educação Infantil" && (
             <AddSubjectsButton peiId={plano.id} />
           )}
@@ -269,8 +271,14 @@ export default function PlanoPEI({
             isPrinting={isPrinting}
             isGeneratingPDF={isGeneratingPDF}
             isSigning={isLoading}
-            canSign={canAssinar}
+            canSign={canAssinar && !isReadOnly}
             isSigned={plano?.teacherSign}
+            signDisabled={!plano?.signUrl || !(plano?.subjects?.length > 0)}
+            signDisabledReason={
+              !(plano?.subjects?.length > 0)
+                ? "Preencha ao menos uma disciplina no PEI antes de assinar."
+                : "Link de assinatura ainda não disponível."
+            }
             onSign={handleAssinar}
           />
         </div>
@@ -299,7 +307,7 @@ export default function PlanoPEI({
         <CardContent className="pt-6">
           <div className="space-y-6">
             {plano.serie === "Educação Infantil" && dominiosMap && (
-              <div className="mb-10 px-10">
+              <div className="mb-10 px-2 sm:px-6 lg:px-10">
                 <h4 className="text-lg font-semibold  mb-4">
                   Resumo da Avaliação
                 </h4>
@@ -365,7 +373,7 @@ export default function PlanoPEI({
               </div>
             )}
 
-            <div className="mb-10 px-10 space-y-6">
+            <div className="mb-10 px-2 sm:px-6 lg:px-10 space-y-6">
               <h4 className="text-lg font-semibold">Relatório</h4>
 
                 <div className="space-y-2">

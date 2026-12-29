@@ -23,6 +23,7 @@ describe("AlunoFormViewModel", () => {
 
   it("deve cadastrar aluno com sucesso", async () => {
     viewModel.updateFormField("fullName", "Maria Silva");
+    viewModel.updateFormField("dateOfBirth", "2015-05-10");
     viewModel.updateFormField("schoolID", "school-123");
     
     await viewModel.submit();
@@ -36,6 +37,7 @@ describe("AlunoFormViewModel", () => {
 
   it("deve tratar erro no cadastro", async () => {
     jest.spyOn(mockRepository, "createAluno").mockRejectedValue(new Error("Erro de validação"));
+    viewModel.updateFormField("dateOfBirth", "2015-05-10");
 
     await viewModel.submit();
 

@@ -147,14 +147,22 @@ export class AlunoRepositoryImpl implements IAlunoRepository {
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       console.error("[AlunoRepositoryImpl] PUT /api/v1/students error:", errorData);
-      
+
       let errorMsg = errorData.message || "Erro ao atualizar aluno";
       if (errorData.data && Array.isArray(errorData.data)) {
-        const detail = errorData.data
-          .map((err: any) => `${err.field}: ${err.errors.join(", ")}`)
-          .join(" | ");
-        if (detail) {
-          errorMsg = `Dados inválidos: ${detail}`;
+        const localizedMessages = Array.from(
+          new Set(
+            errorData.data
+              .flatMap((err: any) =>
+                Array.isArray(err?.errors) ? err.errors : typeof err === "string" ? [err] : []
+              )
+              .filter((msg: any) => typeof msg === "string" && msg.trim().length > 0 && !/The .+ field is required\./i.test(msg))
+          )
+        );
+        if (localizedMessages.length > 0) {
+          errorMsg = localizedMessages.join(" ");
+        } else if (errorMsg === "Erros de validação" || errorMsg === "Erro ao atualizar aluno") {
+          errorMsg = "Verifique os dados informados e tente novamente.";
         }
       }
       throw new Error(errorMsg);

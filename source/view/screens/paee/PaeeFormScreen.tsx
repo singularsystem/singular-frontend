@@ -13,7 +13,9 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/contexts/auth-context";
+import { useFormDraft } from "@/hooks/use-form-draft";
 import { toast } from "@/hooks/use-toast";
+import { formatDraftTime } from "@/lib/form-drafts";
 import {
   atividadesAEEOptions,
   composicaoOptions,
@@ -28,7 +30,7 @@ import {
 } from "@/lib/constants";
 import { portageData } from "@/lib/portage-data";
 import { PortageResponse } from "@/types/portage";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Save, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { usePaeeForm } from "../../hooks/paee/usePaeeForm";
@@ -57,6 +59,52 @@ export function PaeeFormScreen({ id, isEdit }: PaeeFormScreenProps) {
 
   const entityObj = isEdit ? plano : portage;
 
+  const {
+    availableDraft,
+    lastSavedAt,
+    persistDraft,
+    removeDraft,
+  } = useFormDraft<typeof formData>({
+    type: "paee-plan",
+    userId: user?.id,
+    targetId: id,
+    enabled: !isEdit && !!user?.id && !!id,
+    hasUnsavedChanges:
+      !isEdit &&
+      !saveSuccess &&
+      Boolean(
+        formData.academicRecord ||
+          formData.medicalReport ||
+          formData.medications ||
+          formData.followUp ||
+          formData.additionalObservations,
+      ),
+  });
+
+  const handleSaveDraft = (showToastMessage = true) => {
+    if (isEdit) return;
+    const saved = persistDraft(formData, {
+      studentName: entityObj?.student?.fullName,
+      subtitle: "Formulário PAEE",
+    });
+    if (saved && showToastMessage) {
+      toast({
+        title: "Rascunho salvo",
+        description: "Você pode sair e continuar preenchendo o PAEE depois.",
+        variant: "success",
+      });
+    }
+  };
+
+  const handleRestoreDraft = () => {
+    if (!availableDraft?.payload) return;
+    updateFormData(availableDraft.payload);
+    toast({
+      title: "Rascunho restaurado",
+      description: "As informações salvas anteriormente foram carregadas.",
+    });
+  };
+
   useEffect(() => {
     if (error) {
       toast({
@@ -69,6 +117,9 @@ export function PaeeFormScreen({ id, isEdit }: PaeeFormScreenProps) {
 
   useEffect(() => {
     if (saveSuccess) {
+      if (!isEdit) {
+        removeDraft();
+      }
       toast({
         title: "PAEE salvo com sucesso",
         description: isEdit ? "O PAEE foi atualizado com sucesso." : "O PAEE foi criado com sucesso.",
@@ -76,7 +127,7 @@ export function PaeeFormScreen({ id, isEdit }: PaeeFormScreenProps) {
       });
       router.push(`/paee`);
     }
-  }, [saveSuccess, isEdit, router]);
+  }, [saveSuccess, isEdit, router, removeDraft]);
 
   const categorias = [
     {
@@ -338,28 +389,79 @@ export function PaeeFormScreen({ id, isEdit }: PaeeFormScreenProps) {
   }
 
   return (
-    <main className="flex-1 p-6 max-w-screen-2xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-2">
+    <main className="flex-1 p-3 sm:p-6 max-w-screen-2xl mx-auto min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+        <div className="flex items-center gap-2 min-w-0">
           <Button
             variant="outline"
             size="icon"
+            className="shrink-0"
             onClick={() => (isEdit ? router.push("/paee") : setShowConfirm(true))}
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>
-          <h1 className="text-3xl font-bold tracking-tight text-brand-navy">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-brand-navy break-words">
             PAEE
           </h1>
         </div>
+        {!isEdit && (
+          <div className="flex flex-wrap items-center gap-2">
+            {lastSavedAt && (
+              <span className="text-xs text-muted-foreground">
+                Rascunho salvo às {formatDraftTime(lastSavedAt)}
+              </span>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+              onClick={() => handleSaveDraft(true)}
+            >
+              <Save className="w-4 h-4" />
+              Salvar rascunho
+            </Button>
+          </div>
+        )}
       </div>
+      {!isEdit && availableDraft && (
+        <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="text-sm text-amber-900">
+            <p className="font-semibold">Rascunho encontrado</p>
+            <p>
+              Formulário PAEE salvo neste dispositivo
+              {availableDraft.updatedAt && ` às ${formatDraftTime(availableDraft.updatedAt)}`}.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              className="bg-brand-navy hover:bg-blue-800 text-white"
+              onClick={handleRestoreDraft}
+            >
+              Continuar de onde parei
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="gap-1 border-amber-400 text-amber-900 hover:bg-amber-100"
+              onClick={removeDraft}
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Descartar rascunho
+            </Button>
+          </div>
+        </div>
+      )}
       <DetalhesEstudanteCard obj={entityObj} />
       <form onSubmit={handleSubmit}>
         <Card className="mb-6">
           <CardHeader>
-            <CardTitle>Plano Pedagógico Especializado</CardTitle>
+            <CardTitle>Plano de Atendimento Educacional Especializado</CardTitle>
             <CardDescription>
-              Preencha as informações do Plano Especializado Individual
+              Preencha as informações do Plano de Atendimento Educacional Especializado (PAEE)
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-6">
@@ -456,7 +558,7 @@ export function PaeeFormScreen({ id, isEdit }: PaeeFormScreenProps) {
                   name="medicalReport"
                   value={formData.medicalReport}
                   onChange={(e) => updateFormData({ medicalReport: e.target.value })}
-                  placeholder="Descreva o histórico escolar da criança, marcos do desenvolvimento, diagnósticos anteriores, tratamentos realizados e outras informações relevantes..."
+                  placeholder="Informe se o aluno possui laudo médico, o diagnóstico e o respectivo código CID-10..."
                   className="min-h-[100px]"
                 />
               </div>
@@ -474,7 +576,7 @@ export function PaeeFormScreen({ id, isEdit }: PaeeFormScreenProps) {
                   name="medications"
                   value={formData.medications}
                   onChange={(e) => updateFormData({ medications: e.target.value })}
-                  placeholder="Descreva o histórico escolar da criança, marcos do desenvolvimento, diagnósticos anteriores, tratamentos realizados e outras informações relevantes..."
+                  placeholder="Informe se o aluno faz uso contínuo de medicação, quais medicamentos utiliza e horários..."
                   className="min-h-[100px]"
                 />
               </div>
@@ -492,7 +594,7 @@ export function PaeeFormScreen({ id, isEdit }: PaeeFormScreenProps) {
                   name="followUp"
                   value={formData.followUp}
                   onChange={(e) => updateFormData({ followUp: e.target.value })}
-                  placeholder="Descreva o histórico escolar da criança, marcos do desenvolvimento, diagnósticos anteriores, tratamentos realizados e outras informações relevantes..."
+                  placeholder="Descreva acompanhamentos clínicos, terapias ou reabilitação realizados pelo aluno (fonoaudiologia, terapia ocupacional, psicologia, etc.)..."
                   className="min-h-[100px]"
                 />
               </div>
@@ -734,7 +836,7 @@ export function PaeeFormScreen({ id, isEdit }: PaeeFormScreenProps) {
                       value={formData.otherProfessionalsDescription}
                       onChange={(e) => updateFormData({ otherProfessionalsDescription: e.target.value })}
                       className="min-h-[100px]"
-                      placeholder="Informe qual é(são) o(s) outro(s) profissional(is) envolvidos(s)..."
+                      placeholder="Informe qual é(são) o(s) outro(s) profissional(is) envolvido(s)..."
                     />
                   </div>
                 )}
@@ -903,7 +1005,7 @@ export function PaeeFormScreen({ id, isEdit }: PaeeFormScreenProps) {
                   name="additionalObservations"
                   value={formData.additionalObservations}
                   onChange={(e) => updateFormData({ additionalObservations: e.target.value })}
-                  placeholder="Espaço para observações específicas do psicopedagogo..."
+                  placeholder="Espaço para observações específicas do atendimento..."
                   className="min-h-[100px]"
                 />
               </div>

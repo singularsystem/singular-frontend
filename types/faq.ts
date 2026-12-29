@@ -1,3 +1,5 @@
+export type FaqPlanType = "Standard" | "Golden" | "Empresa" | "Publico";
+
 export interface FaqGuiaRapidoItem {
   passo: string;
   detalhe: string;
@@ -6,6 +8,7 @@ export interface FaqGuiaRapidoItem {
 export interface FaqCategoria {
   id: string;
   titulo: string;
+  plans?: FaqPlanType[];
 }
 
 export interface FaqPergunta {
@@ -18,6 +21,7 @@ export interface FaqPergunta {
   se_nao_resolver?: string;
   palavras_chave: string;
   confirmar_antes_de_publicar?: boolean;
+  plans?: FaqPlanType[];
 }
 
 export interface FaqData {

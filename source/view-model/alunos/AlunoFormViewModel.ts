@@ -1,9 +1,10 @@
-import { CreateAlunoDTO } from "../../model/entities/alunos/AlunoEntity";
+import { CreateAlunoDTO, validateStudentForm } from "../../model/entities/alunos/AlunoEntity";
 import { IAlunoRepository } from "../../model/repositories/alunos/IAlunoRepository";
 import { maskCPF, maskRG, maskSUSCard } from "@/lib/utils";
 
 export interface AlunoFormState {
   formData: CreateAlunoDTO;
+  fieldErrors: Record<string, string>;
   isLoading: boolean;
   error: string | null;
   isSuccess: boolean;
@@ -33,6 +34,7 @@ export class AlunoFormViewModel {
       cpf: "",
     },
     isLoading: false,
+    fieldErrors: {},
     error: null,
     isSuccess: false,
   };
@@ -67,19 +69,38 @@ export class AlunoFormViewModel {
     if (field === "rg") maskedValue = maskRG(value);
     if (field === "susCard") maskedValue = maskSUSCard(value);
 
+    const nextErrors = { ...this.state.fieldErrors };
+    if (nextErrors[field]) {
+      delete nextErrors[field];
+    }
+
     this.updateState({
       formData: { ...this.state.formData, [field]: maskedValue },
+      fieldErrors: nextErrors,
     });
   }
 
   async submit() {
-    this.updateState({ isLoading: true, error: null, isSuccess: false });
+    const fieldErrors = validateStudentForm(this.state.formData);
+    if (Object.keys(fieldErrors).length > 0) {
+      const firstError = Object.values(fieldErrors)[0];
+      this.updateState({
+        isLoading: false,
+        fieldErrors,
+        error: firstError,
+        isSuccess: false,
+      });
+      return;
+    }
+
+    this.updateState({ isLoading: true, error: null, fieldErrors: {}, isSuccess: false });
     try {
-      // Limpeza de campos mascarados antes de enviar
-      const dataToSubmit = { ...this.state.formData };
-      if (dataToSubmit.cpf === "000.000.000-00") dataToSubmit.cpf = "";
-      if (dataToSubmit.rg === "0.000.000") dataToSubmit.rg = "";
-      if (dataToSubmit.susCard === "000 0000 0000 000") dataToSubmit.susCard = "";
+      const dataToSubmit: CreateAlunoDTO = {
+        ...this.state.formData,
+        cpf: (this.state.formData.cpf || "").trim(),
+        rg: (this.state.formData.rg || "").trim(),
+        susCard: (this.state.formData.susCard || "").trim(),
+      };
 
       await this.repository.createAluno(dataToSubmit);
       this.updateState({ isLoading: false, isSuccess: true });

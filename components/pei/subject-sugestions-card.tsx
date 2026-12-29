@@ -144,15 +144,15 @@ export function SubjectSuggestionsCard({
   return (
     <Card>
       <CardHeader className="space-y-1">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <CardTitle>{peiSubject.subject}</CardTitle>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <CardTitle className="break-words">{peiSubject.subject}</CardTitle>
             <p className="text-sm text-muted-foreground">
               Série: {serie} • Sugestões geradas: {withSuggestion}/{total}
             </p>
           </div>
 
-          <Badge variant={withSuggestion > 0 ? "default" : "outline"}>
+          <Badge className="shrink-0" variant={withSuggestion > 0 ? "default" : "outline"}>
             {withSuggestion > 0 ? "Com sugestões" : "Sem sugestões"}
           </Badge>
         </div>
@@ -177,9 +177,9 @@ export function SubjectSuggestionsCard({
                     key={item.key}
                     className="rounded-lg border p-4 space-y-2"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="space-y-1">
-                        <p className="text-sm font-medium">{item.pergunta}</p>
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="space-y-1 min-w-0 flex-1">
+                        <p className="text-sm font-medium break-words">{item.pergunta}</p>
                         <p className="text-xs text-muted-foreground">
                           Código: {item.key}
                         </p>
@@ -187,11 +187,11 @@ export function SubjectSuggestionsCard({
 
                       <Badge
                         variant="outline"
-                        className={
+                        className={`shrink-0 ${
                           normalizeAnswer(item.resposta) === "ainda_nao"
                             ? "bg-yellow-500 text-black"
                             : "bg-blue-500 text-white"
-                        }
+                        }`}
                       >
                         {item.resposta}
                       </Badge>

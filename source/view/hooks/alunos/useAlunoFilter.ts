@@ -19,7 +19,8 @@ export function useAlunoFilter(initialFilters: AlunoFilters) {
       initialFilters.state,
       initialFilters.city,
       initialFilters.schoolID,
-      initialFilters.serie
+      initialFilters.serie,
+      initialFilters.searchTerm
     ]
   );
   

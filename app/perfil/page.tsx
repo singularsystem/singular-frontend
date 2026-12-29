@@ -13,9 +13,17 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
-import { Eye, EyeOff, Loader2, Lock, Save } from "lucide-react";
+import { getTodayLocalDateString } from "@/source/model/entities/alunos/AlunoEntity";
+import { AlertCircle, Eye, EyeOff, Loader2, Lock, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ProfessionalProfileSection } from "@/components/perfil/professional-profile-section";
@@ -36,6 +44,8 @@ export default function Perfil() {
     id: undefined as string | undefined,
     email: "",
     fullName: "",
+    sex: "",
+    dateOfBirth: "",
     address: "",
     city: "",
     schoolName: "",
@@ -46,10 +56,28 @@ export default function Perfil() {
 
   useEffect(() => {
     if (!authLoading && user) {
+      const normalizedSex =
+        user.sex === "Masculino" || user.sex === "Feminino" || user.sex === "Outro"
+          ? user.sex
+          : "";
+
+      let normalizedDob = "";
+      if (user.dateOfBirth) {
+        const isoMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(user.dateOfBirth);
+        if (isoMatch) {
+          const year = parseInt(isoMatch[1], 10);
+          if (year > 1900) {
+            normalizedDob = `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+          }
+        }
+      }
+
       setFormData({
         id: user.id,
         email: user.email || "",
         fullName: user.fullName || "",
+        sex: normalizedSex,
+        dateOfBirth: normalizedDob,
         address: user.address || "",
         city: user.city || "",
         schoolName: user.schoolName || "",
@@ -175,13 +203,35 @@ export default function Perfil() {
         return;
       }
 
-      const dataToSend = {
+      if (formData.dateOfBirth) {
+        const today = getTodayLocalDateString();
+        if (formData.dateOfBirth > today || formData.dateOfBirth < "1900-01-01") {
+          toast({
+            variant: "destructive",
+            title: "Data de nascimento inválida",
+            description: "Informe uma data de nascimento válida que não esteja no futuro.",
+          });
+          setIsLoading(false);
+          return;
+        }
+      }
+
+      const dataToSend: Record<string, any> = {
         id: formData.id,
         email: formData.email,
         fullName: formData.fullName,
         address: formData.address,
         city: formData.city,
+        state: user?.state || "",
+        phoneNumber: (user as any)?.phoneNumber || "",
+        schoolID: user?.schoolID || null,
       };
+      if (formData.sex) {
+        dataToSend.sex = formData.sex;
+      }
+      if (formData.dateOfBirth) {
+        dataToSend.dateOfBirth = formData.dateOfBirth;
+      }
 
       const response = await fetch(`${apiUrl}/api/v1/users`, {
         method: "PUT",
@@ -243,6 +293,13 @@ export default function Perfil() {
 
   // Verificar permissões apenas quando o usuário estiver carregado
   const isSuporte = !authLoading && user?.roles?.[0]?.toLowerCase() === "admin";
+  const userSex = String(user?.sex ?? "");
+  const isUnknownSex =
+    userSex !== "Masculino" && userSex !== "Feminino" && userSex !== "Outro";
+  const needsProfileCompletion =
+    !authLoading &&
+    !!user &&
+    (isUnknownSex || !user.formattedDateOfBirth);
 
   if (authLoading) {
     return (
@@ -285,6 +342,17 @@ export default function Perfil() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              {needsProfileCompletion && (
+                <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                  <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                  <span>
+                    Complete ou revise seu <strong>Sexo</strong> e sua{" "}
+                    <strong>Data de Nascimento</strong> abaixo e clique em{" "}
+                    <strong>Salvar Alterações</strong>.
+                  </span>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label className="text-brand-navy" htmlFor="fullName">
@@ -293,14 +361,13 @@ export default function Perfil() {
                   <Input
                     id="fullName"
                     value={formData.fullName}
-                    disabled={!isSuporte}
-                    className={!isSuporte ? "bg-gray-50" : ""}
+                    disabled={isLoading}
                     onChange={handleChange}
                   />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-brand-navy" htmlFor="email">
-                    Email
+                    E-mail
                   </Label>
                   <Input
                     id="email"
@@ -317,18 +384,23 @@ export default function Perfil() {
                   <Label className="text-brand-navy" htmlFor="sex">
                     Sexo
                   </Label>
-                  <Input
-                    id="sex"
-                    value={
-                      user.sex === "Masculino"
-                        ? "Masculino"
-                        : user.sex === "Feminino"
-                          ? "Feminino"
-                          : "Outro"
+                  <Select
+                    key={formData.sex || "empty-sex"}
+                    value={formData.sex}
+                    onValueChange={(value) =>
+                      setFormData((prev) => ({ ...prev, sex: value }))
                     }
-                    disabled={true}
-                    className="bg-gray-50"
-                  />
+                    disabled={isLoading}
+                  >
+                    <SelectTrigger id="sex">
+                      <SelectValue placeholder="Não informado — selecione" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Feminino">Feminino</SelectItem>
+                      <SelectItem value="Masculino">Masculino</SelectItem>
+                      <SelectItem value="Outro">Outro</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="space-y-2">
                   <Label className="text-brand-navy" htmlFor="dateOfBirth">
@@ -336,9 +408,12 @@ export default function Perfil() {
                   </Label>
                   <Input
                     id="dateOfBirth"
-                    value={user.formattedDateOfBirth || ""}
-                    disabled={true}
-                    className="bg-gray-50"
+                    type="date"
+                    min="1900-01-01"
+                    max={getTodayLocalDateString()}
+                    value={formData.dateOfBirth}
+                    onChange={handleChange}
+                    disabled={isLoading}
                   />
                 </div>
               </div>
@@ -350,8 +425,7 @@ export default function Perfil() {
                 <Input
                   id="address"
                   value={formData.address}
-                  disabled={!isSuporte}
-                  className={!isSuporte ? "bg-gray-50" : ""}
+                  disabled={isLoading}
                   onChange={handleChange}
                 />
               </div>
@@ -364,14 +438,13 @@ export default function Perfil() {
                   <Input
                     id="city"
                     value={formData.city}
-                    disabled={!isSuporte}
-                    className={!isSuporte ? "bg-gray-50" : ""}
+                    disabled={isLoading}
                     onChange={handleChange}
                   />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-brand-navy" htmlFor="userName">
-                    Perfil
+                    Usuário (Login)
                   </Label>
                   <Input
                     id="userName"
@@ -528,8 +601,8 @@ export default function Perfil() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-1">
-              <p className="text-sm font-medium text-brand-navy">Perfil</p>
-              <p className="text-sm text-muted-foreground">{user.userName}</p>
+              <p className="text-sm font-medium text-brand-navy">Usuário (Login)</p>
+              <p className="text-sm text-muted-foreground break-all">{user.userName}</p>
             </div>
             <div className="space-y-1">
               <p className="text-sm font-medium text-brand-navy">

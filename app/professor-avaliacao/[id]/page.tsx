@@ -20,8 +20,9 @@ import { usePdfDownload, usePdfPrint } from "@/hooks/useFetchPDFs";
 import { useFetchTeacherEvaluationById } from "@/hooks/useFetchTeacherEvaluations";
 import { usePlanStatus } from "@/source/view-model/plan";
 import { screeningSections } from "@/lib/constants";
+import { validateCaseStudy } from "@/lib/regular-teacher-validation";
 import { EvaluationScreening } from "@/types/triagem";
-import { ArrowLeft } from "lucide-react";
+import { AlertTriangle, ArrowLeft } from "lucide-react";
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -67,11 +68,17 @@ export default function RegularTeacherEvaluation({
     } else if (!evaluation) {
       toast({
         title: "Avaliação não foi encontrada",
-        description: "Por favor, cadastre avaliação!",
+        description: "Por favor, cadastre a avaliação!",
         variant: "info",
       });
     }
   }, [fetchError, fetchLoading, evaluation, toast]);
+
+  const caseStudyCheck = validateCaseStudy(evaluation);
+  const isCaseStudyComplete =
+    caseStudyCheck.isComplete && evaluation?.isReadyToSign !== false;
+  const missingQuestionnaireCount = caseStudyCheck.questionnaire.missingFields.length;
+  const missingScreeningCount = caseStudyCheck.screening.missingFields.length;
 
   const canAssinar =
     !authLoading &&
@@ -79,6 +86,16 @@ export default function RegularTeacherEvaluation({
     user?.id === evaluation?.professional.id;
 
   const handleAssinar = () => {
+    if (!isCaseStudyComplete) {
+      toast({
+        variant: "destructive",
+        title: "Estudo de Caso incompleto",
+        description:
+          "Preencha todas as perguntas obrigatórias do Questionário e da Triagem antes de assinar.",
+      });
+      return;
+    }
+
     if (evaluation?.signUrl && evaluation?.signUrl != "") {
       window.open(evaluation.signUrl, "_blank");
     } else {
@@ -86,7 +103,8 @@ export default function RegularTeacherEvaluation({
       toast({
         variant: "destructive",
         title: "Erro ao gerar link para assinatura",
-        description: "Error",
+        description:
+          "Não foi possível abrir o link de assinatura. Verifique se o documento está completo.",
       });
     }
   };
@@ -96,33 +114,53 @@ export default function RegularTeacherEvaluation({
   }
 
   return (
-    <main className="flex-1 p-6">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={back}>
+    <main className="flex-1 p-3 sm:p-6 min-w-0">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-6">
+        <div className="flex items-center gap-2 min-w-0">
+          <Button variant="outline" size="icon" className="shrink-0" onClick={back}>
             <ArrowLeft className="h-4 w-4" />
           </Button>
-          <h1 className="text-3xl font-bold tracking-tight text-brand-navy">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-brand-navy break-words">
             Estudo de Caso
           </h1>
         </div>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            disabled={isReadOnly}
-            title={
-              isReadOnly
-                ? "Ação não permitida com assinatura em atraso ou vencida."
-                : undefined
-            }
-            onClick={() =>
-              router.push(
-                `/professor-questionario/${evaluation.questionnaire.id}/editar`,
-              )
-            }
-          >
-            Editar
-          </Button>
+        <div className="flex flex-wrap gap-2">
+          {evaluation.questionnaire?.id && (
+            <Button
+              variant="outline"
+              disabled={isReadOnly}
+              title={
+                isReadOnly
+                  ? "Ação não permitida com assinatura em atraso ou vencida."
+                  : undefined
+              }
+              onClick={() =>
+                router.push(
+                  `/professor-questionario/${evaluation.questionnaire.id}/editar`,
+                )
+              }
+            >
+              Editar Questionário
+            </Button>
+          )}
+          {evaluation.screening?.id && (
+            <Button
+              variant="outline"
+              disabled={isReadOnly}
+              title={
+                isReadOnly
+                  ? "Ação não permitida com assinatura em atraso ou vencida."
+                  : undefined
+              }
+              onClick={() =>
+                router.push(
+                  `/professor-triagem/${evaluation.screening.id}/editar`,
+                )
+              }
+            >
+              Editar Triagem
+            </Button>
+          )}
           <ActionsBar
             onPrint={(win) => {
               void openDocumentPdf(evaluation.id, win);
@@ -135,10 +173,74 @@ export default function RegularTeacherEvaluation({
             isSigning={isLoading}
             canSign={canAssinar && !isReadOnly}
             isSigned={!!evaluation?.teacherSign}
+            signDisabled={!isCaseStudyComplete || !evaluation?.signUrl}
+            signDisabledReason={
+              !isCaseStudyComplete
+                ? "Preencha todas as perguntas obrigatórias do Questionário e da Triagem antes de assinar."
+                : !evaluation?.signUrl
+                  ? "Link de assinatura ainda não disponível."
+                  : undefined
+            }
+            exportDisabled={!isCaseStudyComplete}
+            exportDisabledReason="Complete o Questionário e a Triagem antes de imprimir ou exportar o Estudo de Caso."
             onSign={handleAssinar}
           />
         </div>
       </div>
+
+      {!isCaseStudyComplete && (
+        <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-900">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+              <div className="text-sm">
+                <p className="font-semibold">
+                  Estudo de Caso incompleto — impressão, exportação e assinatura bloqueadas
+                </p>
+                <p className="mt-1">
+                  {missingQuestionnaireCount > 0 &&
+                    `Faltam ${missingQuestionnaireCount} pergunta(s) obrigatória(s) no Questionário. `}
+                  {missingScreeningCount > 0 &&
+                    `Faltam ${missingScreeningCount} pergunta(s) obrigatória(s) na Triagem. `}
+                  {missingQuestionnaireCount === 0 &&
+                    missingScreeningCount === 0 &&
+                    "Finalize e salve o Questionário e a Triagem para liberar a assinatura."}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              {evaluation.questionnaire?.id && missingQuestionnaireCount > 0 && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-amber-400 bg-white text-amber-900 hover:bg-amber-100"
+                  onClick={() =>
+                    router.push(
+                      `/professor-questionario/${evaluation.questionnaire.id}/editar`,
+                    )
+                  }
+                >
+                  Completar Questionário
+                </Button>
+              )}
+              {evaluation.screening?.id && missingScreeningCount > 0 && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-amber-400 bg-white text-amber-900 hover:bg-amber-100"
+                  onClick={() =>
+                    router.push(
+                      `/professor-triagem/${evaluation.screening.id}/editar`,
+                    )
+                  }
+                >
+                  Completar Triagem
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         <div className="md:col-span-2">
           <DetalhesEstudanteCard obj={evaluation} />
@@ -161,7 +263,7 @@ export default function RegularTeacherEvaluation({
             <div className="mb-10 px-10 text-justify">
               <div className="space-y-2">
                 <h4 className="text-lg font-semibold  mb-4">
-                  1. Como é o desenvolvimento do aluno da sala de aula?
+                  1. Como é o desenvolvimento do aluno na sala de aula?
                 </h4>
                 <p className="whitespace-pre-wrap break-words">
                   {evaluation?.questionnaire.classroomDevelopment}
@@ -194,7 +296,7 @@ export default function RegularTeacherEvaluation({
             <div className="mb-10 px-10 text-justify">
               <div className="space-y-2">
                 <h4 className="text-lg font-semibold  mb-4">
-                  4. Quais as suas características quanto á aprendizagem e
+                  4. Quais as suas características quanto à aprendizagem e
                   assimilação de conteúdos?
                 </h4>
                 <p className="whitespace-pre-wrap break-words">
@@ -216,7 +318,7 @@ export default function RegularTeacherEvaluation({
             <div className="mb-10 px-10 text-justify">
               <div className="space-y-2">
                 <h4 className="text-lg font-semibold  mb-4">
-                  6. Como você descreveria o raciocínio lógico matemático do
+                  6. Como você descreveria o raciocínio lógico-matemático do
                   aluno?
                 </h4>
                 <p className="whitespace-pre-wrap break-words">
@@ -348,7 +450,7 @@ export default function RegularTeacherEvaluation({
               <div className="space-y-2">
                 <h4 className="text-lg font-semibold  mb-4">
                   16. Relate qualquer informação que não tenha sido abordada ou
-                  que julgue importantes.
+                  que julgue importante.
                 </h4>
                 <p className="whitespace-pre-wrap break-words">
                   {evaluation?.questionnaire.additionalComments}
@@ -387,7 +489,7 @@ export default function RegularTeacherEvaluation({
               <div className="space-y-2">
                 <h4 className="text-lg font-semibold  mb-4">
                   18. Relate qualquer informação que não tenha sido abordada ou
-                  que julgue importantes.
+                  que julgue importante.
                 </h4>
                 <p className="whitespace-pre-wrap break-words">
                   {evaluation?.screening?.additionalComments}

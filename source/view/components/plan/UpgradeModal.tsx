@@ -188,7 +188,7 @@ export function UpgradeModal({ open, notice, onClose }: UpgradeModalProps) {
                 </tr>
                 <tr>
                   <td className="p-2.5 font-medium text-foreground">
-                    Multi-usuário
+                    Multiusuário
                   </td>
                   <td className="p-2.5 text-muted-foreground">Não</td>
                   <td className="p-2.5 text-muted-foreground">Não</td>

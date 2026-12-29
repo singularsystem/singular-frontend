@@ -25,7 +25,7 @@ describe("AlunoEditViewModel", () => {
 
   it("deve atualizar aluno com sucesso", async () => {
     mockRepository.alunos = [
-      { id: "123", nome: "Carlos", fullName: "Carlos Silva", sex: "M", sexo: "M", dataNascimento: "2000-01-01", schoolID: "sch1", schoolName: "Escola B", city: "SP", state: "SP", uf: "SP", cidade: "SP", address: "Rua Y", serie: "2", nameOfPersonResponsible: "Mãe", maritalStatusParents: "S", skinColor: "P", status: true, cpf: "111", rg: "222", susCard: "333", email: "", telefone: "" } as any
+      { id: "123", nome: "Carlos", fullName: "Carlos Silva", sex: "M", sexo: "M", dataNascimento: "2000-01-01", schoolID: "sch1", schoolName: "Escola B", city: "SP", state: "SP", uf: "SP", cidade: "SP", address: "Rua Y", serie: "2", nameOfPersonResponsible: "Mãe", maritalStatusParents: "S", skinColor: "P", status: true, cpf: "", rg: "222", susCard: "", email: "", telefone: "" } as any
     ];
     await viewModel.loadAluno("123");
     

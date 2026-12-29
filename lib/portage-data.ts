@@ -1309,46 +1309,46 @@ export const portageData: Record<string, PortageQuestion[]> = {
       suggestion_com_mediacao: "Continue expanding variedade de texturas.",
     },
     {
-      question: "A criança bebe líquido con canudo?",
+      question: "A criança bebe líquido com canudo?",
       category: "Auto-cuidados",
       suggestion_ainda_nao:
         "Demonstre sucção, use canudos curtos e grossos inicialmente.",
       suggestion_com_mediacao: "Pratique com diferentes tipos de canudos.",
     },
     {
-      question: "A criança come con garfo con ayuda?",
+      question: "A criança come com garfo com ajuda?",
       category: "Auto-cuidados",
       suggestion_ainda_nao:
-        "Use garfo adaptado, comece con alimentos que espetam facilmente.",
-      suggestion_com_mediacao: "Reduza gradualmente a ayuda física.",
+        "Use garfo adaptado, comece com alimentos que espetam facilmente.",
+      suggestion_com_mediacao: "Reduza gradualmente a ajuda física.",
     },
     {
-      question: "A criança obtém agua da torneira sozinha?",
+      question: "A criança obtém água da torneira sozinha?",
       category: "Auto-cuidados",
       suggestion_ainda_nao:
         "Use banquinho seguro, ensine a abrir torneira e usar copo.",
-      suggestion_com_mediacao: "Supervise e reduza ayuda gradualmente.",
+      suggestion_com_mediacao: "Supervise e reduza ajuda gradualmente.",
     },
     {
-      question: "A criança come con garfo sozinha?",
+      question: "A criança come com garfo sozinha?",
       category: "Auto-cuidados",
       suggestion_ainda_nao:
-        "Pratique con alimentos macios que espetam facilmente.",
+        "Pratique com alimentos macios que espetam facilmente.",
       suggestion_com_mediacao: "Varie os alimentos e pratique coordenação.",
     },
     {
       question: "A criança despeja líquido de jarra pequena?",
       category: "Auto-cuidados",
       suggestion_ainda_nao:
-        "Use jarra pequena e leve, pratique con agua, aceite derramamentos.",
+        "Use jarra pequena e leve, pratique com água, aceite derramamentos.",
       suggestion_com_mediacao: "Pratique controle de quantidade despejada.",
     },
     {
       question: "A criança abre geladeira e pega alimentos?",
       category: "Auto-cuidados",
       suggestion_ainda_nao:
-        "Ensine seguridad, organize alimentos apropriados ao alcance.",
-      suggestion_com_mediacao: "Estabeleça reglas sobre cuando e o que pegar.",
+        "Ensine segurança, organize alimentos apropriados ao alcance.",
+      suggestion_com_mediacao: "Estabeleça regras sobre quando e o que pegar.",
     },
     {
       question: "A criança usa faca para passar manteiga?",
@@ -1356,20 +1356,20 @@ export const portageData: Record<string, PortageQuestion[]> = {
       suggestion_ainda_nao:
         "Use faca sem corte, demonstre movimento, supervise sempre.",
       suggestion_com_mediacao:
-        "Pratique con diferentes consistencias para passar.",
+        "Pratique com diferentes consistências para passar.",
     },
     {
       question: "A criança quebra ovos?",
       category: "Auto-cuidados",
       suggestion_ainda_nao:
         "Demonstre técnica, use ovos cozidos para prática inicial.",
-      suggestion_com_mediacao: "Pratique con ovos crus sob supervisão.",
+      suggestion_com_mediacao: "Pratique com ovos crus sob supervisão.",
     },
     {
       question: "A criança prepara sanduíche simples?",
       category: "Auto-cuidados",
       suggestion_ainda_nao:
-        "Demonstre passo a passo, comece con ingredientes simples.",
+        "Demonstre passo a passo, comece com ingredientes simples.",
       suggestion_com_mediacao:
         "Aumente complexidade dos sanduíches gradualmente.",
     },
@@ -1381,7 +1381,7 @@ export const portageData: Record<string, PortageQuestion[]> = {
       suggestion_com_mediacao: "Pratique controle de quantidade ao se servir.",
     },
     {
-      question: "A criança prepara cereal con leite?",
+      question: "A criança prepara cereal com leite?",
       category: "Auto-cuidados",
       suggestion_ainda_nao:
         "Demonstre secuencia: cereal primeiro, depois leite.",
@@ -1391,13 +1391,13 @@ export const portageData: Record<string, PortageQuestion[]> = {
       question: "A criança faz torrada?",
       category: "Auto-cuidados",
       suggestion_ainda_nao:
-        "Ensine seguridad con torradeira, supervise sempre.",
+        "Ensine segurança com torradeira, supervise sempre.",
       suggestion_com_mediacao: "Pratique diferentes níveis de tostagem.",
     },
     {
       question: "A criança prepara alimentos que requerem mistura?",
       category: "Auto-cuidados",
-      suggestion_ainda_nao: "Comece con misturas simples, demonstre técnica.",
+      suggestion_ainda_nao: "Comece com misturas simples, demonstre técnica.",
       suggestion_com_mediacao: "Aumente complexidade das recetas gradualmente.",
     },
 
@@ -1422,28 +1422,28 @@ export const portageData: Record<string, PortageQuestion[]> = {
       suggestion_ainda_nao:
         "Ajude o movimento inicialmente, use brinquedos como motivação.",
       suggestion_com_mediacao:
-        "Reduza a ayuda, incentive movimento independente.",
+        "Reduza a ajuda, incentive movimento independente.",
     },
     {
       question: "A criança vira de costas para bruços?",
       category: "Desenvolvimento Motor",
       suggestion_ainda_nao:
         "Demonstre o movimento, ajude fisicamente no início.",
-      suggestion_com_mediacao: "Pratique em superfícies seguras, reduza ayuda.",
+      suggestion_com_mediacao: "Pratique em superfícies seguras, reduza ajuda.",
     },
     {
-      question: "A criança senta con apoyo por 30 minutos?",
+      question: "A criança senta com apoio por 30 minutos?",
       category: "Desenvolvimento Motor",
       suggestion_ainda_nao:
-        "Use almofadas para apoyo, comece con períodos curtos.",
+        "Use almofadas para apoio, comece com períodos curtos.",
       suggestion_com_mediacao: "Aumente gradualmente o tempo sentado.",
     },
     {
       question: "A criança senta sozinha por 30 segundos?",
       category: "Desenvolvimento Motor",
       suggestion_ainda_nao:
-        "Pratique sentar con apoyo mínimo, use brinquedos para motivar.",
-      suggestion_com_mediacao: "Aumente gradualmente o tempo sem apoyo.",
+        "Pratique sentar com apoio mínimo, use brinquedos para motivar.",
+      suggestion_com_mediacao: "Aumente gradualmente o tempo sem apoio.",
     },
     {
       question: "A criança assume posição sentada sozinha?",
@@ -1451,7 +1451,7 @@ export const portageData: Record<string, PortageQuestion[]> = {
       suggestion_ainda_nao:
         "Demonstre como se sentar, ajude fisicamente no movimento.",
       suggestion_com_mediacao:
-        "Reduza ayuda, incentive tentativas independentes.",
+        "Reduza ajuda, incentive tentativas independentes.",
     },
     {
       question: "A criança engatinha?",
@@ -1468,32 +1468,32 @@ export const portageData: Record<string, PortageQuestion[]> = {
       suggestion_com_mediacao: "Varie os apoios e alturas.",
     },
     {
-      question: "A criança fica em pé con apoyo por 15 minutos?",
+      question: "A criança fica em pé com apoio por 15 minutos?",
       category: "Desenvolvimento Motor",
-      suggestion_ainda_nao: "Use apoios estáveis, comece con períodos curtos.",
+      suggestion_ainda_nao: "Use apoios estáveis, comece com períodos curtos.",
       suggestion_com_mediacao: "Aumente gradualmente o tempo em pé.",
     },
     {
       question: "A criança anda segurando em móveis?",
       category: "Desenvolvimento Motor",
       suggestion_ainda_nao:
-        "Organize móveis seguros para apoyo, incentive movimento lateral.",
+        "Organize móveis seguros para apoio, incentive movimento lateral.",
       suggestion_com_mediacao: "Crie percursos seguros ao longo dos móveis.",
     },
     {
       question: "A criança fica em pé sozinha por 2 segundos?",
       category: "Desenvolvimento Motor",
       suggestion_ainda_nao:
-        "Pratique equilibrio con apoyo mínimo, use motivação.",
-      suggestion_com_mediacao: "Aumente gradualmente o tempo sem apoyo.",
+        "Pratique equilíbrio com apoio mínimo, use motivação.",
+      suggestion_com_mediacao: "Aumente gradualmente o tempo sem apoio.",
     },
     {
       question: "A criança anda sozinha?",
       category: "Desenvolvimento Motor",
       suggestion_ainda_nao:
-        "Use brinquedos de empurrar, ofereça apoyo das mãos.",
+        "Use brinquedos de empurrar, ofereça apoio das mãos.",
       suggestion_com_mediacao:
-        "Reduza apoyo gradualmente, incentive passos independentes.",
+        "Reduza apoio gradualmente, incentive passos independentes.",
     },
     {
       question: "A criança sobe escadas engatinhando?",
@@ -1510,7 +1510,7 @@ export const portageData: Record<string, PortageQuestion[]> = {
       suggestion_com_mediacao: "Pratique sentar e levantar da cadeira.",
     },
     {
-      question: "A criança sobe e desce escadas con ajuda?",
+      question: "A criança sobe e desce escadas com ajuda?",
       category: "Desenvolvimento Motor",
       suggestion_ainda_nao:
         "Segure a mão da criança, ensine um degrau por vez.",
@@ -1534,14 +1534,14 @@ export const portageData: Record<string, PortageQuestion[]> = {
       question: "A criança empurra e puxa brinquedos grandes andando?",
       category: "Desenvolvimento Motor",
       suggestion_ainda_nao:
-        "Use brinquedos leves con rodas, demonstre movimento.",
+        "Use brinquedos leves com rodas, demonstre movimento.",
       suggestion_com_mediacao: "Varie tipos de brinquedos e superfícies.",
     },
     {
       question: "A criança carrega objetos grandes andando?",
       category: "Desenvolvimento Motor",
       suggestion_ainda_nao:
-        "Comece con objetos leves e grandes, como almofadas, e proponha que a criança os traga até você.",
+        "Comece com objetos leves e grandes, como almofadas, e proponha que a criança os traga até você.",
       suggestion_com_mediacao:
         "Aumente gradualmente o peso — caixas vazias enchidas aos poucos — e elogie cada tentativa.",
     },
@@ -1601,7 +1601,7 @@ export const portageData: Record<string, PortageQuestion[]> = {
       category: "Socialização",
       suggestion_ainda_nao: "Ensine jogos simples como roda, esconde-esconde.",
       suggestion_com_mediacao:
-        "Facilite participação em grupo, explique reglas básicas.",
+        "Facilite participação em grupo, explique regras básicas.",
     },
     {
       question: "A criança defende seus brinquedos e posses?",
@@ -1609,10 +1609,10 @@ export const portageData: Record<string, PortageQuestion[]> = {
       suggestion_ainda_nao:
         "Ensine conceito de 'meu' e 'seu', respeite propriedade da criança.",
       suggestion_com_mediacao:
-        "Balance protección de posses con aprendizado de compartilhamento.",
+        "Equilibre a proteção de posses com o aprendizado de compartilhamento.",
     },
     {
-      question: "A criança usa 'por favor' cuando lembrada?",
+      question: "A criança usa 'por favor' quando lembrada?",
       category: "Socialização",
       suggestion_ainda_nao: "Modele uso de 'por favor', lembre gentilmente.",
       suggestion_com_mediacao:

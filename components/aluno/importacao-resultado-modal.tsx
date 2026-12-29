@@ -157,7 +157,7 @@ export function ImportacaoResultadoModal({
                         </div>
                         <div className="mt-3 rounded-md border border-red-100 bg-white/70 p-3 text-xs text-slate-600">
                           <p>Série: {student.rowData?.serie || "-"}</p>
-                          <p>Municipio: {student.rowData?.city}</p>
+                          <p>Município: {student.rowData?.city}</p>
                           <p>Estado: {student.rowData?.state || "-"}</p>
                         </div>
                       </div>

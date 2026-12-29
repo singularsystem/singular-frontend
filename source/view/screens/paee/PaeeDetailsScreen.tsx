@@ -13,6 +13,7 @@ import { isTeacher as hasTeacherRole } from "@/source/infrastructure/common/conf
 import { useBack } from "@/hooks/use-back";
 import { toast } from "@/hooks/use-toast";
 import { usePdfDownload, usePdfPrint } from "@/hooks/useFetchPDFs";
+import { usePlanStatus } from "@/source/view-model/plan";
 import { portageData } from "@/lib/portage-data";
 import { PortageResponse } from "@/types/portage";
 import { ArrowLeft } from "lucide-react";
@@ -25,6 +26,7 @@ interface PaeeDetailsScreenProps {
 
 export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
   const { user, isLoading: authLoading } = useAuth();
+  const { isReadOnly } = usePlanStatus();
   const { openDocumentPdf, isPrinting } = usePdfPrint();
   const { downloadDocumentPdf, isGeneratingPDF } = usePdfDownload();
   const back = useBack("/paee");
@@ -240,23 +242,23 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
       toast({
         variant: "destructive",
         title: "Erro ao gerar link para assinatura",
-        description: "Error",
+        description: "Não foi possível abrir o link de assinatura. Tente novamente mais tarde.",
       });
     }
   };
 
   return (
-    <main className="flex-1 p-6">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={back}>
+    <main className="flex-1 p-3 sm:p-6 min-w-0">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-6">
+        <div className="flex items-center gap-2 min-w-0">
+          <Button variant="outline" size="icon" className="shrink-0" onClick={back}>
             <ArrowLeft className="h-4 w-4" />
           </Button>
-          <h1 className="text-3xl font-bold tracking-tight ">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight break-words">
             Plano de Atendimento Educacional Especializado (PAEE)
           </h1>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <ActionsBar
             onPrint={(win) => {
               void openDocumentPdf(plano.id, win);
@@ -267,8 +269,10 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
             isPrinting={isPrinting}
             isGeneratingPDF={isGeneratingPDF}
             isSigning={isLoading}
-            canSign={canAssinar}
+            canSign={canAssinar && !isReadOnly}
             isSigned={plano?.teacherSign}
+            signDisabled={!plano?.signUrl}
+            signDisabledReason="Link de assinatura ainda não disponível."
             onSign={handleAssinar}
           />
         </div>
@@ -296,7 +300,7 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
         </CardHeader>
         <CardContent className="pt-6">
           <div id="PAEE-content" className="space-y-6">
-            <div className="mb-10 px-10">
+            <div className="mb-10 px-2 sm:px-6 lg:px-10">
               <h4 className="text-lg font-semibold  mb-4">
                 Resumo da Avaliação
               </h4>
@@ -361,7 +365,7 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
               </div>
             </div>
 
-            <div className="mb-10 px-10 text-justify">
+            <div className="mb-10 px-2 sm:px-6 lg:px-10 text-justify">
               <div className="space-y-2">
                 <h4 className="text-lg font-semibold  mb-4">
                   Histórico Escolar
@@ -372,7 +376,7 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
               </div>
             </div>
 
-            <div className="mb-10 px-10 text-justify">
+            <div className="mb-10 px-2 sm:px-6 lg:px-10 text-justify">
               <div className="space-y-2">
                 <h4 className="text-lg font-semibold  mb-4">
                   Tem Laudo Médico? Qual CID-10?
@@ -383,7 +387,7 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
               </div>
             </div>
 
-            <div className="mb-10 px-10 text-justify">
+            <div className="mb-10 px-2 sm:px-6 lg:px-10 text-justify">
               <div className="space-y-2">
                 <h4 className="text-lg font-semibold  mb-4">
                   Usa Medicação? Quais?
@@ -394,7 +398,7 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
               </div>
             </div>
 
-            <div className="mb-10 px-10 text-justify">
+            <div className="mb-10 px-2 sm:px-6 lg:px-10 text-justify">
               <div className="space-y-2">
                 <h4 className="text-lg font-semibold mb-4">
                   Faz Acompanhamento? Reabilitação?
@@ -403,7 +407,7 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
               </div>
             </div>
 
-            <div className="mb-10 px-10 text-justify">
+            <div className="mb-10 px-2 sm:px-6 lg:px-10 text-justify">
               <h4 className="text-lg font-semibold mb-4">
                 Sugestões de Intervenção Pedagógica por Área de Desenvolvimento
               </h4>
@@ -420,7 +424,7 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
               ))}
             </div>
 
-            <div className="space-y-2 mb-10 px-10 text-justify">
+            <div className="space-y-2 mb-10 px-2 sm:px-6 lg:px-10 text-justify">
               <h4 className="text-lg font-semibold ">
                 Tipo de Atendimento Educacional Especializado
               </h4>
@@ -437,7 +441,7 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
               </ul>
             </div>
 
-            <div className="space-y-2 mb-10 px-10 text-justify">
+            <div className="space-y-2 mb-10 px-2 sm:px-6 lg:px-10 text-justify">
               <h4 className="text-lg font-semibold ">Frequência Semanal</h4>
               <p className="whitespace-pre-wrap break-words">
                 {plano?.weeklyFrequency === "Outra"
@@ -446,7 +450,7 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
               </p>
             </div>
 
-            <div className="space-y-2 mb-10 px-10 text-justify">
+            <div className="space-y-2 mb-10 px-2 sm:px-6 lg:px-10 text-justify">
               <h4 className="text-lg font-semibold ">
                 Tempo de Atendimento por Sessão
               </h4>
@@ -457,7 +461,7 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
               </p>
             </div>
 
-            <div className="space-y-2 mb-10 px-10 text-justify">
+            <div className="space-y-2 mb-10 px-2 sm:px-6 lg:px-10 text-justify">
               <h4 className="text-lg font-semibold ">
                 Composição do Atendimento
               </h4>
@@ -466,7 +470,7 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
               </p>
             </div>
 
-            <div className="space-y-2 mb-10 px-10 text-justify">
+            <div className="space-y-2 mb-10 px-2 sm:px-6 lg:px-10 text-justify">
               <h4 className="text-lg font-semibold ">
                 Outros Profissionais Envolvidos
               </h4>
@@ -484,7 +488,7 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
               </ul>
             </div>
 
-            <div className="space-y- mb-10 px-10 text-justify">
+            <div className="space-y- mb-10 px-2 sm:px-6 lg:px-10 text-justify">
               <h4 className="text-lg font-semibold ">
                 Atividades Diferenciadas
               </h4>
@@ -495,7 +499,7 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
               </ul>
             </div>
 
-            <div className="space-y-2 mb-10 px-10 text-justify">
+            <div className="space-y-2 mb-10 px-2 sm:px-6 lg:px-10 text-justify">
               <h4 className="text-lg font-semibold ">
                 Metodologia de Trabalho
               </h4>
@@ -506,7 +510,7 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
               </ul>
             </div>
 
-            <div className="space-y-2 mb-10 px-10 text-justify">
+            <div className="space-y-2 mb-10 px-2 sm:px-6 lg:px-10 text-justify">
               <h4 className="text-lg font-semibold ">
                 Recursos Materiais e Equipamentos
               </h4>
@@ -517,7 +521,7 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
               </ul>
             </div>
 
-            <div className="space-y-2 mb-10 px-10 text-justify">
+            <div className="space-y-2 mb-10 px-2 sm:px-6 lg:px-10 text-justify">
               <h4 className="text-lg font-semibold ">Critérios de Avaliação</h4>
               <ul className="list-disc list-inside">
                 {plano?.criteriaInEvaluation?.map((option: any) => (
@@ -526,7 +530,7 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
               </ul>
             </div>
 
-            <div className="space-y-2 mb-10 px-10 text-justify">
+            <div className="space-y-2 mb-10 px-2 sm:px-6 lg:px-10 text-justify">
               <h4 className="text-lg font-semibold ">Recursos e Estratégias</h4>
               <ul className="list-disc list-inside">
                 {plano?.resourcesAndStrategies?.map((option: any) => (
@@ -535,7 +539,7 @@ export function PaeeDetailsScreen({ id }: PaeeDetailsScreenProps) {
               </ul>
             </div>
 
-            <div className="space-y-2 mb-10 px-10 text-justify">
+            <div className="space-y-2 mb-10 px-2 sm:px-6 lg:px-10 text-justify">
               <h4 className="text-lg font-semibold ">Observações Adicionais</h4>
               <p className="whitespace-pre-wrap break-words">
                 {plano?.additionalObservations}

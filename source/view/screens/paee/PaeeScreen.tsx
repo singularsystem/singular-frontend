@@ -1,5 +1,6 @@
 "use client";
 
+import { SavedDraftsBanner } from "@/components/drafts/saved-drafts-banner";
 import { SelecaoEstudanteModal } from "@/components/estudante/selecao-estudante-modal";
 import { FiltersModal, FilterValues } from "@/components/filtros/filters-modal";
 import { Button } from "@/components/ui/button";
@@ -175,8 +176,8 @@ export function PaeeScreen() {
       if (hasTeacherRole(user.roles)) {
         router.push(`/paee/novo/${aluno.id}/portage`);
         toast({
-          title: "Iniciando plano",
-          description: "Você está iniciando um novo plano de aula.",
+          title: "Iniciando PAEE",
+          description: "Você está iniciando um novo plano PAEE.",
           variant: "info",
         });
       } else {
@@ -229,7 +230,7 @@ export function PaeeScreen() {
 
   if (authLoading) {
     return (
-      <main className="flex-1 p-6 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden">
+      <main className="flex-1 p-3 sm:p-6 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] min-w-0">
         <div className="flex items-center justify-center h-64">
           <p>Carregando...</p>
         </div>
@@ -238,17 +239,18 @@ export function PaeeScreen() {
   }
 
   return (
-    <main className="flex-1 p-6 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold tracking-tight text-brand-navy">
+    <main className="flex-1 p-3 sm:p-6 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-brand-navy break-words">
           PAEE
         </h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             onClick={() => setOpenFilterModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition-colors shadow"
+            className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition-colors shadow"
           >
-            <Filter className="w-8 h-8" strokeWidth={2} />
+            <Filter className="w-5 h-5" strokeWidth={2} />
+            <span className="sm:hidden">Filtrar</span>
           </Button>
           {isTeacher && (
             <Button
@@ -268,9 +270,21 @@ export function PaeeScreen() {
         </div>
       </div>
 
+      {isTeacher && (
+        <SavedDraftsBanner
+          userId={user?.id}
+          types={["paee-portage", "paee-plan"]}
+          getResumeHref={(draft) =>
+            draft.type === "paee-portage"
+              ? `/paee/novo/${draft.targetId}/portage`
+              : `/paee/novo/${draft.targetId}/paee`
+          }
+        />
+      )}
+
       {isTeacherOrAdmin && (
         <div className="mb-6 space-y-3">
-          <div className="flex items-center gap-2 border-b border-gray-100 pb-3">
+          <div className="flex items-center gap-2 border-b border-gray-100 pb-3 overflow-x-auto max-w-full">
             <button
               type="button"
               onClick={() => {
@@ -411,8 +425,8 @@ export function PaeeScreen() {
         </div>
       )}
 
-      <div className="flex items-center justify-between mb-6 gap-4">
-        <div className="relative flex-1 max-w-md">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-3">
+        <div className="relative flex-1 max-w-md w-full">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             type="search"
@@ -430,7 +444,76 @@ export function PaeeScreen() {
         </div>
       </div>
 
-      <div className="rounded-md border">
+      {/* Visão em cartões para celular */}
+      <div className="md:hidden space-y-3">
+        {state.isLoading ? (
+          <div className="text-center py-8 text-sm text-muted-foreground">Carregando PAEEs...</div>
+        ) : state.paees.length > 0 ? (
+          state.paees.map((plano) => (
+            <div
+              key={plano.id}
+              className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm space-y-3"
+            >
+              <div className="min-w-0 space-y-1">
+                <p className="font-semibold text-brand-navy break-words">
+                  {plano.student?.fullName ?? "Aluno não encontrado"}
+                </p>
+                <p className="text-xs text-gray-600 break-words">
+                  {plano.student?.schoolName ?? "-"} • {plano.student?.serie ?? "-"}
+                </p>
+                {plano.typeOfDisability && (
+                  <p className="text-xs text-gray-700 break-words">{plano.typeOfDisability}</p>
+                )}
+                <p className="text-xs text-muted-foreground">
+                  {plano.professional?.fullName ?? "-"} • {plano.localCreatedAt}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-gray-100">
+                <Button asChild variant="outline" size="sm" className="gap-1.5 text-blue-700 border-blue-200">
+                  <Link href={`/paee/plano/${plano.id}`}>
+                    <Eye className="h-4 w-4" />
+                    Ver
+                  </Link>
+                </Button>
+                {plano.portage?.id && plano.student?.id && (
+                  <Button asChild variant="outline" size="sm" className="gap-1.5 text-indigo-700 border-indigo-200">
+                    <Link href={`/paee/portage/${plano.student.id}`}>
+                      <FileText className="h-4 w-4" />
+                      Portage
+                    </Link>
+                  </Button>
+                )}
+                {isTeacher && !isReadOnly && (
+                  <Button asChild variant="outline" size="sm" className="gap-1.5 text-amber-700 border-amber-200">
+                    <Link href={`/paee/plano/${plano.id}/editar`}>
+                      <Pencil className="h-4 w-4" />
+                      Editar
+                    </Link>
+                  </Button>
+                )}
+                {isTeacherOrAdmin && plano.teacherSign !== true && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1.5 text-red-700 border-red-200"
+                    onClick={() => !isReadOnly && handleRemove(plano)}
+                    disabled={isReadOnly}
+                  >
+                    <Trash className="h-4 w-4" />
+                    Excluir
+                  </Button>
+                )}
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+            Nenhum plano encontrado.
+          </div>
+        )}
+      </div>
+
+      <div className="hidden md:block rounded-md border overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
@@ -522,7 +605,7 @@ export function PaeeScreen() {
         </Table>
       </div>
 
-      <div className="flex items-center justify-between mt-4">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-4">
         <div className="flex items-center gap-2 text-sm text-gray-500">
           <span>Mostrar</span>
           <Select

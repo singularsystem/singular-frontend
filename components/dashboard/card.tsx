@@ -28,10 +28,10 @@ export function StatsCard({
     <div
       className={`bg-white rounded-2xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1 ${className || ""}`}
     >
-      <div className="flex items-start justify-between">
-        <div className="flex-1 pr-4">
-          <p className="text-gray-600 text-sm font-medium mb-1">{title}</p>
-          <p className="text-3xl font-bold text-brand-navy mb-2">{value}</p>
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex-1 min-w-0 pr-2">
+          <p className="text-gray-600 text-sm font-medium mb-1 break-words">{title}</p>
+          <p className="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words">{value}</p>
           {hasFooter && (
             <div className="mt-3">
               {typeof changeText !== "string" ? (

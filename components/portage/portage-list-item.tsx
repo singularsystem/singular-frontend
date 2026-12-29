@@ -112,8 +112,8 @@ export function PortageTimelineItem({
                   </div>
                 </div>
 
-                <div className="p-6 pt-0">
-                  <div className="grid grid-cols-3 gap-4 mb-4">
+                <div className="p-3 sm:p-6 pt-0">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 mb-4">
                     {categorias.map((categoria) => {
                       const count = respostasCategoria[categoria.label] || 0;
                       const percent =

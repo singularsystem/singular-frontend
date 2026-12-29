@@ -25,9 +25,12 @@ export function InlineFilters({
 }: InlineFiltersProps) {
   const { state, setState, setCity, setSchool, setSerie, reset } = useAlunoFilter(currentFilters);
 
-  // Sincroniza mudanças locais com a listagem principal
+  // Sincroniza mudanças locais com a listagem principal preservando a busca ativa
   useEffect(() => {
-    onApply(state.filters);
+    onApply({
+      ...state.filters,
+      searchTerm: currentFilters.searchTerm,
+    });
   }, [state.filters.state, state.filters.city, state.filters.schoolID, state.filters.serie]);
 
   const hasActiveFilters = !!(state.filters.state || state.filters.city || state.filters.schoolID || state.filters.serie);
