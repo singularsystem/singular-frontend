@@ -65,7 +65,7 @@ describe('Feature: modulo-3-3-frontend-gating, Property 10: O menu é exatamente
     return filteredItems;
   }
 
-  test('Property 10: para qualquer usuário, todo item no menu tem canAccessFeature verdadeiro e Professor Regular sse ao menos 1 filho permitido', () => {
+  test('Property 10: para qualquer usuário, todo item no menu tem canAccessFeature verdadeiro e Professor sse ao menos 1 filho permitido', () => {
     fc.assert(
       fc.property(
         fc.option(fc.constantFrom<PlanType>('Standard', 'Golden', 'Empresa', 'Publico'), { nil: undefined }),
@@ -80,7 +80,7 @@ describe('Feature: modulo-3-3-frontend-gating, Property 10: O menu é exatamente
               continue;
             }
 
-            if (item.title === 'Professor Regular') {
+            if (item.title === 'Professor') {
               // Must have at least 1 child
               expect(item.children).toBeDefined();
               expect(item.children.length).toBeGreaterThan(0);
@@ -94,11 +94,11 @@ describe('Feature: modulo-3-3-frontend-gating, Property 10: O menu é exatamente
 
           // Check if any item not in menu actually had permission
           for (const originalItem of MENU_ITEMS) {
-            if (originalItem.title === 'Professor Regular' && originalItem.children) {
+            if (originalItem.title === 'Professor' && originalItem.children) {
               const allowedChildren = originalItem.children.filter((c) =>
                 canAccessFeature(planType, planStatus, roles, c.feature)
               );
-              const inMenu = menu.some((m) => m.title === 'Professor Regular');
+              const inMenu = menu.some((m) => m.title === 'Professor');
               expect(inMenu).toBe(allowedChildren.length > 0);
             } else if (originalItem.feature) {
               const shouldBeVisible = canAccessFeature(planType, planStatus, roles, originalItem.feature);

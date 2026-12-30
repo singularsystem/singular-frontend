@@ -69,7 +69,7 @@ export const MENU_ITEMS: NavMenuItem[] = [
     feature: "alunos",
   },
   {
-    title: "Professor Regular",
+    title: "Professor",
     href: "",
     icon: GraduationCap,
     children: [
