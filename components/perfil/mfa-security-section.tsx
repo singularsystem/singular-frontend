@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
-import { ShieldAlert, ShieldCheck, KeyRound, RefreshCw } from "lucide-react";
+import { Check, Copy, ShieldAlert, ShieldCheck, KeyRound, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,6 +28,7 @@ interface MfaSetup {
   sharedKey: string;
   formattedSharedKey: string;
   otpAuthUri: string;
+  qrCodeDataUri?: string;
 }
 
 export function MfaSecuritySection() {
@@ -40,6 +42,22 @@ export function MfaSecuritySection() {
   const [disablePassword, setDisablePassword] = useState("");
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
   const [isBusy, setIsBusy] = useState(false);
+  const [copiedKey, setCopiedKey] = useState(false);
+
+  async function handleCopyKey(value: string) {
+    try {
+      await navigator.clipboard.writeText(value.replace(/\s+/g, ""));
+      setCopiedKey(true);
+      toast({ title: "Chave copiada" });
+      setTimeout(() => setCopiedKey(false), 2000);
+    } catch {
+      toast({
+        variant: "destructive",
+        title: "Não foi possível copiar",
+        description: "Selecione e copie a chave manualmente.",
+      });
+    }
+  }
 
   const loadStatus = useCallback(async (overrideToken?: string | null) => {
     const activeToken = overrideToken ?? token;
@@ -237,18 +255,47 @@ export function MfaSecuritySection() {
         {setup && (
           <form
             onSubmit={handleEnable}
-            className="rounded-lg border border-slate-200 bg-brand-ice/40 p-4 space-y-3"
+            className="rounded-lg border border-slate-200 bg-brand-ice/40 p-4 space-y-4"
           >
             <p className="text-sm">
-              Adicione manualmente a chave abaixo no seu aplicativo autenticador
-              ou utilize o URI <code>otpauth://</code>:
+              Escaneie o QR Code abaixo com seu aplicativo autenticador (Google
+              Authenticator, Microsoft Authenticator, Authy ou 1Password):
             </p>
-            <div className="rounded bg-white border p-3 font-mono text-sm tracking-wider select-all">
-              {setup.formattedSharedKey}
+            {setup.qrCodeDataUri && (
+              <div className="flex justify-center">
+                <Image
+                  src={setup.qrCodeDataUri}
+                  alt="QR Code 2FA"
+                  width={200}
+                  height={200}
+                  unoptimized
+                  className="rounded-lg border bg-white p-2 shadow-sm"
+                />
+              </div>
+            )}
+            <div className="space-y-1.5">
+              <p className="text-xs text-muted-foreground">
+                Ou digite a chave manualmente:
+              </p>
+              <div className="flex items-center gap-2">
+                <div className="flex-1 rounded bg-white border p-2.5 font-mono text-sm tracking-wider select-all">
+                  {setup.formattedSharedKey}
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void handleCopyKey(setup.formattedSharedKey)}
+                  aria-label="Copiar chave"
+                >
+                  {copiedKey ? (
+                    <Check className="h-4 w-4 text-emerald-600" />
+                  ) : (
+                    <Copy className="h-4 w-4" />
+                  )}
+                </Button>
+              </div>
             </div>
-            <p className="text-xs text-muted-foreground break-all">
-              {setup.otpAuthUri}
-            </p>
             <div className="space-y-1 max-w-xs">
               <Label htmlFor="mfa-verify-code">Código de 6 dígitos</Label>
               <Input
