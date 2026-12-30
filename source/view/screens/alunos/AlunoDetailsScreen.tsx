@@ -37,6 +37,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { formatOptionalText, useAlunosWrite } from "@/source/view-model/plan";
 import { getDocumentTypeLabel } from "../../../model/entities/alunos/AlunoEntity";
 import { DetalhesEstudanteCard } from "../../components/alunos/DetalhesEstudanteCard";
+import { GuardianConsentSection } from "../../components/privacy/GuardianConsentSection";
 import { useToast } from "@/hooks/use-toast";
 
 interface AlunoDetailsScreenProps {
@@ -136,14 +137,14 @@ export function AlunoDetailsScreen({ id }: AlunoDetailsScreenProps) {
 
   if (!state.aluno) {
     return (
-      <main className="flex-1 p-6">
+      <div className="flex-1 p-6">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-3xl font-bold tracking-tight">Aluno não encontrado</h1>
           <Button variant="outline" onClick={() => router.push("/alunos")}>
             Voltar
           </Button>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -161,7 +162,7 @@ export function AlunoDetailsScreen({ id }: AlunoDetailsScreenProps) {
   const studentDisorders = aluno.disorders ?? [];
 
   return (
-    <main className="flex-1 p-8 space-y-8 bg-slate-50/50">
+    <div className="flex-1 p-4 sm:p-8 pb-24 sm:pb-12 space-y-6 sm:space-y-8 bg-slate-50/50">
       {/* Card de Perfil Desacoplado com botão de voltar integrado */}
       <DetalhesEstudanteCard
         aluno={aluno}
@@ -170,46 +171,64 @@ export function AlunoDetailsScreen({ id }: AlunoDetailsScreenProps) {
         canEdit={canEditOrRemove}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-8">
-        <div className="lg:col-span-2 space-y-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 mt-6 sm:mt-8">
+        <div className="lg:col-span-2 space-y-6 sm:space-y-8">
           {/* Informações Pessoais */}
-          <div className="bg-white rounded-2xl border border-slate-100/80 p-8 shadow-sm">
-            <div className="flex items-center gap-3 mb-8">
+          <div className="bg-white rounded-2xl border border-slate-100/80 p-5 sm:p-8 shadow-sm">
+            <div className="flex items-center gap-3 mb-6">
               <User className="w-5 h-5 text-indigo-600 shrink-0" />
               <h2 className="text-lg font-bold text-slate-900 tracking-tight">Informações Pessoais</h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-8 gap-x-16">
-              <div className="space-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-12">
+              <div className="space-y-1.5">
                 <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest">
                   Data de Nascimento
                 </span>
                 <p className="text-slate-800 font-semibold text-sm md:text-base leading-relaxed">
-                  {aluno.formattedDateOfBirth || aluno.dataNascimento}
+                  {aluno.formattedDateOfBirth || aluno.dataNascimento || "Não informado"}
                 </p>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest">
                   Sexo
                 </span>
                 <p className="text-slate-800 font-semibold text-sm md:text-base leading-relaxed">
-                  {aluno.sex}
+                  {aluno.sex || "Não informado"}
                 </p>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest">
-                  Escola
+                  Cor da Pele
                 </span>
                 <p className="text-slate-800 font-semibold text-sm md:text-base leading-relaxed">
-                  {formatOptionalText(aluno.schoolName)}
+                  {aluno.skinColor || "Não informado"}
                 </p>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
+                <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                  Estado Civil dos Pais
+                </span>
+                <p className="text-slate-800 font-semibold text-sm md:text-base leading-relaxed">
+                  {aluno.maritalStatusParents || "Não informado"}
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                  Cidade / Estado
+                </span>
+                <p className="text-slate-800 font-semibold text-sm md:text-base leading-relaxed">
+                  {aluno.city || aluno.state
+                    ? `${aluno.city || "—"}${aluno.state ? ` - ${aluno.state}` : ""}`
+                    : "Não informado"}
+                </p>
+              </div>
+              <div className="space-y-1.5">
                 <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest">
                   Endereço
                 </span>
-                <p className="text-slate-800 font-semibold text-sm md:text-base uppercase leading-relaxed">
-                  {aluno.address ? aluno.address : '—'}
+                <p className="text-slate-800 font-semibold text-sm md:text-base uppercase leading-relaxed break-words">
+                  {aluno.address ? aluno.address : "Não informado"}
                 </p>
               </div>
               <div className="space-y-2 sm:col-span-2">
@@ -246,11 +265,81 @@ export function AlunoDetailsScreen({ id }: AlunoDetailsScreenProps) {
                     </Badge>
                   ))}
                   {studentDisabilities.length === 0 && studentDisorders.length === 0 && (
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500">
                       Nenhuma deficiência ou transtorno informado no cadastro.
                     </span>
                   )}
                 </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Dados Escolares */}
+          <div className="bg-white rounded-2xl border border-slate-100/80 p-5 sm:p-8 shadow-sm">
+            <div className="flex items-center gap-3 mb-6">
+              <GraduationCap className="w-5 h-5 text-emerald-600 shrink-0" />
+              <h2 className="text-lg font-bold text-slate-900 tracking-tight">Dados Escolares</h2>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-12">
+              <div className="space-y-1.5">
+                <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                  Escola
+                </span>
+                <p className="text-slate-800 font-semibold text-sm md:text-base leading-relaxed">
+                  {formatOptionalText(aluno.schoolName)}
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                  Série
+                </span>
+                <p className="text-slate-800 font-semibold text-sm md:text-base leading-relaxed">
+                  {aluno.serie || "Não informado"}
+                </p>
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                  Cidade / Estado da Escola
+                </span>
+                <p className="text-slate-800 font-semibold text-sm md:text-base leading-relaxed">
+                  {aluno.schoolCity || aluno.schoolState
+                    ? `${aluno.schoolCity || "—"}${aluno.schoolState ? ` - ${aluno.schoolState}` : ""}`
+                    : "Não informado"}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Documentos de Identificação */}
+          <div className="bg-white rounded-2xl border border-slate-100/80 p-5 sm:p-8 shadow-sm">
+            <div className="flex items-center gap-3 mb-6">
+              <FileText className="w-5 h-5 text-purple-600 shrink-0" />
+              <h2 className="text-lg font-bold text-slate-900 tracking-tight">Documentos de Identificação</h2>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-y-6 gap-x-8">
+              <div className="space-y-1.5">
+                <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                  CPF
+                </span>
+                <p className="text-slate-800 font-semibold text-sm md:text-base leading-relaxed">
+                  {aluno.cpf || "Não informado"}
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                  RG
+                </span>
+                <p className="text-slate-800 font-semibold text-sm md:text-base leading-relaxed">
+                  {aluno.rg || "Não informado"}
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                  Cartão SUS
+                </span>
+                <p className="text-slate-800 font-semibold text-sm md:text-base leading-relaxed break-all">
+                  {aluno.susCard || "Não informado"}
+                </p>
               </div>
             </div>
           </div>
@@ -502,7 +591,7 @@ export function AlunoDetailsScreen({ id }: AlunoDetailsScreenProps) {
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 hover:text-indigo-600 rounded-lg"
-                        onClick={() => window.open(att.url, "_blank")}
+                        onClick={() => window.open(att.url, "_blank", "noopener,noreferrer")}
                       >
                         <Eye className="w-4 h-4" />
                       </Button>
@@ -634,6 +723,10 @@ export function AlunoDetailsScreen({ id }: AlunoDetailsScreenProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </main>
+
+      <div className="mt-6">
+        <GuardianConsentSection studentId={id} />
+      </div>
+    </div>
   );
 }

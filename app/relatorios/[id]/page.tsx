@@ -118,7 +118,7 @@ export default function RelatorioDetalhes({
         relatorio?.socialWorkerSignUrl &&
         relatorio?.socialWorkerSignUrl != ""
       ) {
-        window.open(relatorio.socialWorkerSignUrl, "_blank");
+        window.open(relatorio.socialWorkerSignUrl, "_blank", "noopener,noreferrer");
       } else {
         console.warn("URL de assinatura não disponível");
         toast({
@@ -132,7 +132,7 @@ export default function RelatorioDetalhes({
         relatorio?.psychologistSignUrl &&
         relatorio?.psychologistSignUrl != ""
       ) {
-        window.open(relatorio.psychologistSignUrl, "_blank");
+        window.open(relatorio.psychologistSignUrl, "_blank", "noopener,noreferrer");
       } else {
         console.warn("URL de assinatura não disponível");
         toast({
@@ -146,7 +146,7 @@ export default function RelatorioDetalhes({
         relatorio?.psychopedagogueSignUrl &&
         relatorio?.psychopedagogueSignUrl != ""
       ) {
-        window.open(relatorio.psychopedagogueSignUrl, "_blank");
+        window.open(relatorio.psychopedagogueSignUrl, "_blank", "noopener,noreferrer");
       } else {
         console.warn("URL de assinatura não disponível");
         toast({

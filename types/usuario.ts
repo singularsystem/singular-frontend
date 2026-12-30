@@ -16,6 +16,8 @@ export interface Usuario {
   schoolName: string;
   status: string | null;
   mustChangePassword: boolean;
+  twoFactorEnabled?: boolean;
+  mfaSetupRequired?: boolean;
   lastLogin: string | null;
   localLastLogin: string | null;
   createdAt: string;
@@ -47,6 +49,8 @@ export type AuthUser = Pick<
   | "lastLogin"
   | "status"
   | "mustChangePassword"
+  | "twoFactorEnabled"
+  | "mfaSetupRequired"
   | "localLastLogin"
   | "formattedDateOfBirth"
   | "planType"
@@ -132,7 +136,8 @@ export type UsuarioImportadoComErro = {
 export type ResultadoImportacaoUsuarios = {
   createdCount: number;
   failedCount: number;
-  defaultPassword: string;
+  defaultPassword?: string;
+  firstAccessEmailSent?: boolean;
   successfulUsers: UsuarioImportadoComSucesso[];
   failedUsers: UsuarioImportadoComErro[];
 };

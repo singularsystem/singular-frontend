@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import type React from "react";
 
 import { Button } from "@/components/ui/button";
+import { buildAuthHeaders } from "@/lib/auth-headers";
 import {
   Card,
   CardContent,
@@ -28,6 +29,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ProfessionalProfileSection } from "@/components/perfil/professional-profile-section";
 import { SubscriptionSection } from "@/components/perfil/subscription-section";
+import { MfaSecuritySection } from "@/components/perfil/mfa-security-section";
 
 export default function Perfil() {
   const router = useRouter();
@@ -161,10 +163,10 @@ export default function Perfil() {
 
         const response = await fetch(`${apiUrl}/api/v1/users/reset-password`, {
           method: "PUT",
-          headers: {
+          credentials: "include",
+          headers: buildAuthHeaders(token, {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
+          }),
           body: JSON.stringify({
             id: formData.id,
             currentPassword: formData.currentPassword,
@@ -235,10 +237,10 @@ export default function Perfil() {
 
       const response = await fetch(`${apiUrl}/api/v1/users`, {
         method: "PUT",
-        headers: {
+        credentials: "include",
+        headers: buildAuthHeaders(token, {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        }),
         body: JSON.stringify(dataToSend),
       });
 
@@ -303,29 +305,29 @@ export default function Perfil() {
 
   if (authLoading) {
     return (
-      <main className="flex-1 p-6">
+      <div className="flex-1 p-6">
         <div className="flex items-center justify-center h-64">
           <Loader2 className="h-8 w-8 animate-spin" />
           <span className="ml-2">Carregando perfil...</span>
         </div>
-      </main>
+      </div>
     );
   }
 
   if (!user) {
     return (
-      <main className="flex-1 p-6">
+      <div className="flex-1 p-6">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-3xl font-bold tracking-tight text-brand-navy">
             Perfil não encontrado
           </h1>
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="flex-1 p-6">
+    <div className="flex-1 p-4 sm:p-6 pb-24 sm:pb-12">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-3xl font-bold tracking-tight text-brand-navy">
           Meu Perfil
@@ -402,7 +404,7 @@ export default function Perfil() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-2 min-w-0">
                   <Label className="text-brand-navy" htmlFor="dateOfBirth">
                     Data de Nascimento
                   </Label>
@@ -492,8 +494,9 @@ export default function Perfil() {
                       <Label htmlFor="currentPassword">Senha Atual</Label>
                       <button
                         type="button"
+                        aria-label={showPassword ? "Ocultar senha atual" : "Mostrar senha atual"}
                         onClick={() => setShowPassword(!showPassword)}
-                        className="text-gray-500 hover:text-gray-700 focus:outline-none absolute right-3 bottom-3"
+                        className="text-gray-500 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm absolute right-3 bottom-3"
                       >
                         {showPassword ? (
                           <EyeOff className="h-4 w-4" />
@@ -518,8 +521,9 @@ export default function Perfil() {
                         <Label htmlFor="newPassword">Nova Senha</Label>
                         <button
                           type="button"
+                          aria-label={showNewPassword ? "Ocultar nova senha" : "Mostrar nova senha"}
                           onClick={() => setShowNewPassword(!showNewPassword)}
-                          className="text-gray-500 hover:text-gray-700 focus:outline-none absolute right-3 bottom-3"
+                          className="text-gray-500 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm absolute right-3 bottom-3"
                         >
                           {showNewPassword ? (
                             <EyeOff className="h-4 w-4" />
@@ -544,10 +548,11 @@ export default function Perfil() {
                         <Label htmlFor="confirmPassword">Confirmar Senha</Label>
                         <button
                           type="button"
+                          aria-label={showConfirmNewPassword ? "Ocultar confirmação de senha" : "Mostrar confirmação de senha"}
                           onClick={() =>
                             setShowConfirmNewPassword(!showConfirmNewPassword)
                           }
-                          className="text-gray-500 hover:text-gray-700 focus:outline-none absolute right-3 bottom-3"
+                          className="text-gray-500 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm absolute right-3 bottom-3"
                         >
                           {showConfirmNewPassword ? (
                             <EyeOff className="h-4 w-4" />
@@ -642,8 +647,10 @@ export default function Perfil() {
 
         <SubscriptionSection />
 
+        <MfaSecuritySection />
+
         <ProfessionalProfileSection token={token} />
       </div>
-    </main>
+    </div>
   );
 }

@@ -247,7 +247,7 @@ describe('Feature: modulo-3-3-frontend-gating, Tarefa 10.6: Testes das telas da 
           throw new Error(`Arquivo não encontrado: ${absolutePath}`);
         }
         const content = fs.readFileSync(absolutePath, 'utf-8');
-        const violations = scan(content);
+        const violations = scan(content, relativeFilePath);
         expect(violations).toEqual([]);
       }
     );

@@ -31,7 +31,11 @@ describe("Backend_Proxy integration tests (Task 4.5)", () => {
   const originalEnv = process.env;
 
   beforeEach(() => {
-    process.env = { ...originalEnv };
+    process.env = {
+      ...originalEnv,
+      NEXT_PUBLIC_ENABLE_NECKBOOK: "true",
+      NEXT_PUBLIC_API_URL: "http://api.test",
+    };
     setCallerResolverForTests(null);
     jest.restoreAllMocks();
   });
@@ -63,6 +67,7 @@ describe("Backend_Proxy integration tests (Task 4.5)", () => {
     process.env.NECKBOOK_ADMIN_KEY = "secret-admin-key";
     const fetchMock = jest.fn();
     const nonAdminJwt = buildFakeJwt({ sub: "u1", roles: ["PROFESSOR", "GESTOR"] });
+    setCallerResolverForTests(() => ({ id: "u1", roles: ["PROFESSOR", "GESTOR"] }));
 
     const req = new Request("http://localhost:3000/api/neckbook/admin/municipalities", {
       method: "GET",
@@ -83,6 +88,7 @@ describe("Backend_Proxy integration tests (Task 4.5)", () => {
     delete process.env.NECKBOOK_ADMIN_KEY;
     const fetchMock = jest.fn();
     const adminJwt = buildFakeJwt({ sub: "admin-1", roles: [ADMIN_ROLE] });
+    setCallerResolverForTests(() => ({ id: "admin-1", roles: [ADMIN_ROLE] }));
 
     const req = new Request("http://localhost:3000/api/neckbook/admin/municipalities", {
       method: "GET",
@@ -103,6 +109,7 @@ describe("Backend_Proxy integration tests (Task 4.5)", () => {
     delete process.env.NECKBOOK_API_URL;
     process.env.NECKBOOK_ADMIN_KEY = "test-server-admin-key";
     const adminJwt = buildFakeJwt({ sub: "admin-1", roles: [ADMIN_ROLE] });
+    setCallerResolverForTests(() => ({ id: "admin-1", roles: [ADMIN_ROLE] }));
 
     const upstreamPayload = {
       data: [
@@ -168,6 +175,7 @@ describe("Backend_Proxy integration tests (Task 4.5)", () => {
   ])("repassa fielmente status %i e Standardized_Error_Body do NeckBook", async (status, errorBody) => {
     process.env.NECKBOOK_ADMIN_KEY = "test-server-admin-key";
     const adminJwt = buildFakeJwt({ sub: "admin-1", roles: [ADMIN_ROLE] });
+    setCallerResolverForTests(() => ({ id: "admin-1", roles: [ADMIN_ROLE] }));
 
     const fetchMock = jest.fn().mockResolvedValue(
       new Response(JSON.stringify(errorBody), {
@@ -198,6 +206,7 @@ describe("Backend_Proxy integration tests (Task 4.5)", () => {
     process.env.NECKBOOK_ADMIN_KEY = "test-key";
     process.env.NECKBOOK_API_URL = "https://custom.neckbook.test";
     const adminJwt = buildFakeJwt({ sub: "admin-1", roles: [ADMIN_ROLE] });
+    setCallerResolverForTests(() => ({ id: "admin-1", roles: [ADMIN_ROLE] }));
 
     const fetchMock = jest
       .fn()
@@ -243,7 +252,7 @@ describe("Backend_Proxy integration tests (Task 4.5)", () => {
         headers,
         body: JSON.stringify({ monthly_quota: 200 }),
       }),
-      { params: { id: "mun-123" } },
+      { params: Promise.resolve({ id: "mun-123" }) },
     );
     expect(fetchMock).toHaveBeenLastCalledWith(
       "https://custom.neckbook.test/v1/admin/municipalities/mun-123",
@@ -255,7 +264,7 @@ describe("Backend_Proxy integration tests (Task 4.5)", () => {
         "http://localhost:3000/api/neckbook/admin/municipalities/mun-123/api-keys",
         { method: "GET", headers },
       ),
-      { params: { id: "mun-123" } },
+      { params: Promise.resolve({ id: "mun-123" }) },
     );
     expect(fetchMock).toHaveBeenLastCalledWith(
       "https://custom.neckbook.test/v1/admin/municipalities/mun-123/api-keys",
@@ -267,7 +276,7 @@ describe("Backend_Proxy integration tests (Task 4.5)", () => {
         "http://localhost:3000/api/neckbook/admin/municipalities/mun-123/api-keys",
         { method: "POST", headers, body: JSON.stringify({ description: "Chave 1" }) },
       ),
-      { params: { id: "mun-123" } },
+      { params: Promise.resolve({ id: "mun-123" }) },
     );
     expect(fetchMock).toHaveBeenLastCalledWith(
       "https://custom.neckbook.test/v1/admin/municipalities/mun-123/api-keys",
@@ -279,7 +288,7 @@ describe("Backend_Proxy integration tests (Task 4.5)", () => {
         "http://localhost:3000/api/neckbook/admin/municipalities/mun-123/api-keys/key-99",
         { method: "PATCH", headers, body: JSON.stringify({ is_active: false }) },
       ),
-      { params: { id: "mun-123", keyId: "key-99" } },
+      { params: Promise.resolve({ id: "mun-123", keyId: "key-99" }) },
     );
     expect(fetchMock).toHaveBeenLastCalledWith(
       "https://custom.neckbook.test/v1/admin/municipalities/mun-123/api-keys/key-99",
@@ -291,7 +300,7 @@ describe("Backend_Proxy integration tests (Task 4.5)", () => {
         "http://localhost:3000/api/neckbook/admin/municipalities/mun-123/api-keys/key-99",
         { method: "DELETE", headers },
       ),
-      { params: { id: "mun-123", keyId: "key-99" } },
+      { params: Promise.resolve({ id: "mun-123", keyId: "key-99" }) },
     );
     expect(delRes.status).toBe(204);
     expect(fetchMock).toHaveBeenLastCalledWith(

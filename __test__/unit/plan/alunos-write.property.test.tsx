@@ -8,7 +8,9 @@ import {
   type AlunosWritePermissions,
 } from '@/source/view-model/plan/getAlunosWritePermissions';
 import { PlanGuard } from '@/source/view/components/plan/PlanGuard';
-import type { PlanType, SubscriptionStatus, AuthUser } from '@/types/usuario';
+import type { AuthUser } from '@/types/usuario';
+import type { PlanType } from '@/source/model/entities/plan/PlanType';
+import type { SubscriptionStatus } from '@/source/model/entities/plan/SubscriptionStatus';
 import type { QuotaState } from '@/source/view-model/plan/getQuotaState';
 
 const mockReplace = jest.fn();
@@ -195,7 +197,7 @@ describe('Feature: modulo-3-3-frontend-gating, Property 17: Permissão de escrit
         roles: ['Teacher'],
         planType: 'Empresa',
         planStatus: 'Active',
-      };
+      } as AuthUser;
 
       render(
         <PlanGuard feature="alunosEscrita" scope="privatePlans" redirectTo="/alunos">
@@ -211,9 +213,9 @@ describe('Feature: modulo-3-3-frontend-gating, Property 17: Permissão de escrit
         id: 'u-pub-t',
         email: 't@publico.com',
         roles: ['Teacher'],
-        planType: 'Public',
+        planType: 'Publico',
         planStatus: 'Active',
-      };
+      } as AuthUser;
 
       render(
         <PlanGuard feature="alunosEscrita" scope="privatePlans" redirectTo="/alunos">

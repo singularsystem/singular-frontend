@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen, cleanup } from "@testing-library/react";
 import * as fc from "fast-check";
-import { PrimeiroAcessoContent, type Step } from "@/app/primeiro-acesso/page";
+import { PrimeiroAcessoContent, type Step } from "@/components/primeiro-acesso/primeiro-acesso-content";
 import { useAuth } from "@/contexts/auth-context";
 
 jest.mock("next/navigation", () => ({

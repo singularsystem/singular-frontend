@@ -55,4 +55,56 @@ describe("Student validation helpers", () => {
     expect(errors.cpf).toBeDefined();
     expect(errors.susCard).toBeDefined();
   });
+
+  test("validateStudentForm with requireAllFields enforces required fields without school when requireSchool is false", () => {
+    const errors = validateStudentForm({}, { requireAllFields: true, requireSchool: false });
+
+    expect(errors.fullName).toBeDefined();
+    expect(errors.sex).toBeDefined();
+    expect(errors.nameOfPersonResponsible).toBeDefined();
+    expect(errors.state).toBeDefined();
+    expect(errors.city).toBeDefined();
+    expect(errors.address).toBeDefined();
+    expect(errors.skinColor).toBeDefined();
+    expect(errors.maritalStatusParents).toBeDefined();
+    expect(errors.serie).toBeDefined();
+    expect(errors.dateOfBirth).toBeDefined();
+
+    expect(errors.schoolState).toBeUndefined();
+    expect(errors.schoolCity).toBeUndefined();
+    expect(errors.schoolName).toBeUndefined();
+  });
+
+  test("validateStudentForm with requireAllFields and requireSchool also enforces school fields", () => {
+    const errors = validateStudentForm({}, { requireAllFields: true, requireSchool: true });
+
+    expect(errors.schoolState).toBeDefined();
+    expect(errors.schoolCity).toBeDefined();
+    expect(errors.schoolName).toBeDefined();
+  });
+
+  test("validateStudentForm accepts a complete valid student payload", () => {
+    const errors = validateStudentForm(
+      {
+        fullName: "Ana Clara Souza",
+        dateOfBirth: "2014-08-12",
+        sex: "Feminino",
+        nameOfPersonResponsible: "Maria Souza",
+        state: "SP",
+        city: "São Paulo",
+        address: "Rua Exemplo, 100",
+        skinColor: "Parda",
+        maritalStatusParents: "Casados",
+        serie: "5º Ano",
+        schoolState: "SP",
+        schoolCity: "São Paulo",
+        schoolName: "Escola Municipal Modelo",
+        cpf: "",
+        susCard: "",
+      },
+      { requireAllFields: true, requireSchool: true },
+    );
+
+    expect(errors).toEqual({});
+  });
 });

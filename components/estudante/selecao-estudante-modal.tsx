@@ -110,9 +110,11 @@ export function SelecaoEstudanteModal({
   }, [open]);
 
   const filteredStudents = (alunos || []).filter((aluno) => {
+    const term = searchTerm.trim().toLowerCase();
     const matchesSearch =
-      aluno.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      aluno.schoolName.toLowerCase().includes(searchTerm.toLowerCase());
+      !term ||
+      (aluno.fullName ?? "").toLowerCase().includes(term) ||
+      (aluno.schoolName ?? "").toLowerCase().includes(term);
 
     if (!matchesSearch) return false;
 
@@ -140,6 +142,7 @@ export function SelecaoEstudanteModal({
 
   useEffect(() => {
     if (!open) return;
+    setSearchTerm("");
     setCurrentPage(1);
     setSelectedSchoolID("all");
   }, [open]);
@@ -172,119 +175,132 @@ export function SelecaoEstudanteModal({
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <div className="w-full sm:w-72">
-              <Select value={selectedSchoolID} onValueChange={setSelectedSchoolID}>
-                <SelectTrigger className="w-full bg-white border border-gray-300 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500">
-                  <SelectValue placeholder="Filtrar por Escola" />
-                </SelectTrigger>
-                <SelectContent className="max-h-60 overflow-y-auto">
-                  <SelectItem value="all">Todas as Escolas</SelectItem>
-                  {loadingSchools ? (
-                    <div className="px-2 py-1.5 text-sm text-muted-foreground text-center">
-                      Carregando escolas...
-                    </div>
-                  ) : schoolsList && schoolsList.length > 0 ? (
-                    schoolsList.map((school) => (
-                      <SelectItem key={school.id} value={school.id}>
-                        {school.name}
-                      </SelectItem>
-                    ))
-                  ) : (
-                    <div className="px-2 py-1.5 text-sm text-muted-foreground text-center">
-                      Nenhuma escola encontrada
-                    </div>
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          {/* Visão em cartões para celular */}
-          <div className="md:hidden space-y-3">
-            {filteredStudents.length > 0 ? (
-              filteredStudents.map((aluno) => (
-                <div
-                  key={aluno.id}
-                  className="rounded-xl border border-gray-200 bg-white p-3.5 shadow-sm flex flex-col gap-2"
-                >
-                  <div className="min-w-0">
-                    <p className="font-semibold text-brand-navy break-words">{aluno.fullName}</p>
-                    <p className="text-xs text-gray-600">
-                      Nascimento: {aluno.formattedDateOfBirth || "-"} • Série: {aluno.serie || "-"}
-                    </p>
-                    {(aluno.schoolName || aluno.schoolCity) && (
-                      <p className="text-xs text-gray-600 break-words">
-                        {aluno.schoolName || "-"} {aluno.schoolCity ? `• ${aluno.schoolCity}` : ""}
-                      </p>
-                    )}
-                  </div>
-                  <Button
-                    size="sm"
-                    className="self-start bg-brand-navy hover:bg-blue-800 text-white"
-                    onClick={() => handleStart(aluno)}
+            {(loadingSchools || (schoolsList && schoolsList.length > 0)) && (
+              <div className="w-full sm:w-72">
+                <Select value={selectedSchoolID} onValueChange={setSelectedSchoolID}>
+                  <SelectTrigger
+                    aria-label="Filtrar por Escola"
+                    className="w-full bg-white border border-gray-300 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500"
                   >
-                    Selecionar
-                  </Button>
-                </div>
-              ))
-            ) : (
-              <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-                Nenhum aluno encontrado.
+                    <SelectValue placeholder="Filtrar por Escola" />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-60 overflow-y-auto">
+                    <SelectItem value="all">Todas as Escolas</SelectItem>
+                    {loadingSchools ? (
+                      <div className="px-2 py-1.5 text-sm text-muted-foreground text-center">
+                        Carregando escolas...
+                      </div>
+                    ) : (
+                      schoolsList.map((school) => (
+                        <SelectItem key={school.id} value={school.id}>
+                          {school.name}
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
+                </Select>
               </div>
             )}
           </div>
 
-          <div className="hidden md:block overflow-x-auto">
-            <Table className="w-full">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nome</TableHead>
-                  <TableHead>Data de Nascimento</TableHead>
-                  <TableHead>Escola</TableHead>
-                  <TableHead>Série</TableHead>
-                  <TableHead>Município</TableHead>
-                  <TableHead className="w-[100px]">Ações</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredStudents.length > 0 ? (
-                  filteredStudents.map((aluno) => (
-                    <TableRow key={aluno.id}>
-                      <TableCell className="font-medium text-brand-navy">
+          {fetchLoading ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"
+            >
+              Carregando alunos...
+            </div>
+          ) : filteredStudents.length === 0 ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"
+            >
+              Nenhum aluno encontrado.
+            </div>
+          ) : (
+            <>
+              {/* Visão em cartões para celular */}
+              <div className="md:hidden space-y-3">
+                {filteredStudents.map((aluno) => (
+                  <div
+                    key={aluno.id}
+                    className="rounded-xl border border-gray-200 bg-white p-3.5 shadow-sm flex flex-col gap-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-semibold text-brand-navy break-words">
                         {aluno.fullName}
-                      </TableCell>
-                      <TableCell className="text-gray-800">
-                        {aluno.formattedDateOfBirth}
-                      </TableCell>
-                      <TableCell className="text-gray-800">
-                        {aluno.schoolName}
-                      </TableCell>
-                      <TableCell className="text-gray-800">
-                        {aluno.serie}
-                      </TableCell>
-                      <TableCell className="text-gray-800">
-                        {aluno.schoolCity}
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          className="text-blue-400 hover:underline bg-white hover:bg-slate-300"
-                          onClick={() => handleStart(aluno)}
-                        >
-                          Selecione
-                        </Button>
-                      </TableCell>
+                      </p>
+                      <p className="text-xs text-gray-600">
+                        Nascimento: {aluno.formattedDateOfBirth || "-"} • Série:{" "}
+                        {aluno.serie || "-"}
+                      </p>
+                      {(aluno.schoolName || aluno.schoolCity) && (
+                        <p className="text-xs text-gray-600 break-words">
+                          {aluno.schoolName || "-"}{" "}
+                          {aluno.schoolCity ? `• ${aluno.schoolCity}` : ""}
+                        </p>
+                      )}
+                    </div>
+                    <Button
+                      size="sm"
+                      className="self-start bg-brand-navy hover:bg-blue-800 text-white"
+                      onClick={() => handleStart(aluno)}
+                    >
+                      Selecionar
+                    </Button>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto">
+                <Table className="w-full">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Nome</TableHead>
+                      <TableHead>Data de Nascimento</TableHead>
+                      <TableHead>Escola</TableHead>
+                      <TableHead>Série</TableHead>
+                      <TableHead>Município</TableHead>
+                      <TableHead className="w-[120px]">Ações</TableHead>
                     </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={6} className="h-24 text-center">
-                      Nenhum aluno encontrado.
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredStudents.map((aluno) => (
+                      <TableRow key={aluno.id}>
+                        <TableCell className="font-medium text-brand-navy">
+                          {aluno.fullName}
+                        </TableCell>
+                        <TableCell className="text-gray-800">
+                          {aluno.formattedDateOfBirth}
+                        </TableCell>
+                        <TableCell className="text-gray-800">
+                          {aluno.schoolName || "—"}
+                        </TableCell>
+                        <TableCell className="text-gray-800">
+                          {aluno.serie || "—"}
+                        </TableCell>
+                        <TableCell className="text-gray-800">
+                          {aluno.schoolCity || "—"}
+                        </TableCell>
+                        <TableCell>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="border-brand-navy/30 text-brand-navy hover:bg-brand-navy hover:text-white"
+                            onClick={() => handleStart(aluno)}
+                          >
+                            Selecionar
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
+          )}
 
           {totalPages > 1 && (
             <Pagination className="mt-4">

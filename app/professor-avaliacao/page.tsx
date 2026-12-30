@@ -194,11 +194,11 @@ const [mySummary, setMySummary] = useState({
 
   if (authLoading) {
     return (
-      <main className="flex-1 p-6 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden">
+      <div className="flex-1 p-6 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden">
         <div className="flex items-center justify-center h-64">
           <p>Carregando...</p>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -207,7 +207,7 @@ const [mySummary, setMySummary] = useState({
     user?.roles?.some((r) => ["admin", "teacher"].includes(r.toLowerCase()));
 
   return (
-    <main className="flex-1 p-3 sm:p-6 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] min-w-0">
+    <div className="flex-1 p-3 sm:p-6 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] min-w-0">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
         <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-brand-navy break-words">
           Estudos de Caso
@@ -856,6 +856,6 @@ const [mySummary, setMySummary] = useState({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </main>
+    </div>
   );
 }

@@ -98,7 +98,7 @@ export default function RegularTeacherEvaluation({
     }
 
     if (evaluation?.signUrl && evaluation?.signUrl != "") {
-      window.open(evaluation.signUrl, "_blank");
+      window.open(evaluation.signUrl, "_blank", "noopener,noreferrer");
     } else {
       console.warn("URL de assinatura não disponível");
       toast({

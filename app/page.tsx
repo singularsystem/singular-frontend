@@ -2052,7 +2052,23 @@ export default function LandingPage() {
                     href="/termo"
                     className="hover:text-brand-orange transition-colors"
                   >
-                    Termos de Uso e LGPD
+                    Termos de Uso
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/privacidade"
+                    className="hover:text-brand-orange transition-colors"
+                  >
+                    Política de Privacidade e DPO
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/cookies"
+                    className="hover:text-brand-orange transition-colors"
+                  >
+                    Política de Cookies
                   </Link>
                 </li>
               </ul>
@@ -2092,159 +2108,54 @@ export default function LandingPage() {
             </DialogDescription>
           </DialogHeader>
 
-          {!submittedLead ? (
-            <form onSubmit={handleLeadSubmit} className="space-y-4 py-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="lead-name">Nome Completo</Label>
-                <Input
-                  id="lead-name"
-                  required
-                  placeholder="Ex: Profª. Maria Clara"
-                  value={leadForm.name}
-                  onChange={(e) =>
-                    setLeadForm((prev) => ({ ...prev, name: e.target.value }))
-                  }
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="lead-email">Melhor E-mail</Label>
-                  <Input
-                    id="lead-email"
-                    type="email"
-                    required
-                    placeholder="seu.email@exemplo.com"
-                    value={leadForm.email}
-                    onChange={(e) =>
-                      setLeadForm((prev) => ({
-                        ...prev,
-                        email: e.target.value,
-                      }))
-                    }
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="lead-phone">WhatsApp</Label>
-                  <Input
-                    id="lead-phone"
-                    type="tel"
-                    required
-                    placeholder="(00) 90000-0000"
-                    value={leadForm.phone}
-                    onChange={(e) =>
-                      setLeadForm((prev) => ({
-                        ...prev,
-                        phone: e.target.value,
-                      }))
-                    }
-                  />
-                </div>
-              </div>
-
-              {modalState.category === "institucional" && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="lead-org">
-                      Nome da Escola ou Secretaria
-                    </Label>
-                    <Input
-                      id="lead-org"
-                      required
-                      placeholder="Ex: Colégio Singular / SEC Municipal"
-                      value={leadForm.organization}
-                      onChange={(e) =>
-                        setLeadForm((prev) => ({
-                          ...prev,
-                          organization: e.target.value,
-                        }))
-                      }
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="lead-count">
-                      Qtd. estimada de senhas
-                    </Label>
-                    <Input
-                      id="lead-count"
-                      required
-                      placeholder="Ex: 15 professores, 2 psicólogos"
-                      value={leadForm.professionalsCount}
-                      onChange={(e) =>
-                        setLeadForm((prev) => ({
-                          ...prev,
-                          professionalsCount: e.target.value,
-                        }))
-                      }
-                    />
-                  </div>
-                </div>
-              )}
-
-              {modalState.category === "professor" && (
-                <div className="bg-brand-ice p-3.5 rounded-xl border border-slate-200 text-xs text-slate-700 space-y-1">
-                  <p className="font-semibold text-brand-navy flex items-center gap-1.5">
-                    <Gift className="h-4 w-4 text-brand-orange" />
-                    Bônus vinculados à sua escolha:
-                  </p>
-                  <p>
-                    • Acesso imediato ao login individual com cadastro autônomo
-                    de alunos.
-                  </p>
-                  <p>
-                    • Pagamento à vista ou anual libera o{" "}
-                    <strong>Curso na Plataforma Astra</strong> +{" "}
-                    <strong>E-book de AEE</strong>.
-                  </p>
-                </div>
-              )}
-
-              <DialogFooter className="pt-2 flex flex-col sm:flex-row gap-2">
-                {modalState.category === "professor" ? (
-                  <Button
-                    type="submit"
-                    className="w-full bg-brand-orange hover:bg-brand-orange-dark text-brand-navy font-bold"
-                  >
-                    Prosseguir para Assinatura
-                  </Button>
-                ) : (
-                  <Button
-                    type="submit"
-                    className="w-full bg-brand-orange hover:bg-brand-orange-dark text-brand-navy font-bold"
-                  >
-                    <MessageSquare className="h-4 w-4 mr-2" />
-                    Solicitar Liberação de Senhas
-                  </Button>
-                )}
-              </DialogFooter>
-            </form>
-          ) : (
-            <div className="py-6 text-center space-y-4">
-              <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
-                <Check className="h-6 w-6" />
-              </div>
-              <div className="space-y-1">
-                <h4 className="font-bold text-lg text-brand-navy">
-                  Solicitação registrada com sucesso!
-                </h4>
-                <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
-                  {modalState.category === "professor"
-                    ? "Nossa equipe recebeu seus dados para auxiliar na contratação do seu plano."
-                    : "Nossa equipe comercial recebeu os dados da sua instituição para dimensionar a quantidade exata de senhas."}
-                </p>
-              </div>
-              <div className="flex justify-center gap-3 pt-2">
-                <Button
-                  variant="outline"
-                  onClick={() =>
-                    setModalState((prev) => ({ ...prev, open: false }))
-                  }
+          <div className="py-4 space-y-4">
+            <div className="bg-brand-ice p-4 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 space-y-2">
+              <p className="font-semibold text-brand-navy">
+                Atendimento comercial direto
+              </p>
+              <p>
+                {modalState.category === "professor"
+                  ? "Para tirar dúvidas ou contratar seu plano individual com segurança, entre em contato diretamente com nossa equipe:"
+                  : "Para dimensionar a quantidade de senhas da sua escola, clínica ou secretaria, fale diretamente com nossa equipe comercial:"}
+              </p>
+              <p className="font-medium text-brand-navy">
+                E-mail:{" "}
+                <a
+                  href={`mailto:contato@singularsystem.com.br?subject=${encodeURIComponent(`Interesse — ${modalState.planName}`)}`}
+                  className="underline hover:text-brand-orange"
                 >
-                  Fechar
-                </Button>
-              </div>
+                  contato@singularsystem.com.br
+                </a>
+              </p>
             </div>
-          )}
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              Aviso de privacidade (LGPD): esta página não coleta nem armazena
+              dados pessoais automaticamente em formulários locais. Ao enviar um
+              e-mail, seus dados serão tratados exclusivamente para retorno
+              comercial.
+            </p>
+            <DialogFooter className="pt-2 flex flex-col sm:flex-row gap-2">
+              <Button
+                asChild
+                className="w-full bg-brand-orange hover:bg-brand-orange-dark text-brand-navy font-bold"
+              >
+                <a
+                  href={`mailto:contato@singularsystem.com.br?subject=${encodeURIComponent(`Interesse — ${modalState.planName}`)}`}
+                >
+                  <MessageSquare className="h-4 w-4 mr-2" />
+                  Enviar e-mail para equipe comercial
+                </a>
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setModalState((prev) => ({ ...prev, open: false }))
+                }
+              >
+                Fechar
+              </Button>
+            </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
 
@@ -2254,7 +2165,7 @@ export default function LandingPage() {
         onClick={scrollToTop}
         aria-label="Voltar ao início da página"
         title="Voltar ao topo"
-        className={`fixed bottom-6 right-5 z-40 h-10 w-10 rounded-full bg-brand-navy/90 text-white border border-white/15 shadow-md backdrop-blur-sm flex items-center justify-center transition-all duration-300 hover:bg-brand-orange hover:text-brand-navy hover:scale-105 ${
+        className={`fixed bottom-16 right-3 sm:bottom-20 sm:right-4 z-40 h-10 w-10 rounded-full bg-brand-navy/90 text-white border border-white/15 shadow-md backdrop-blur-sm flex items-center justify-center transition-all duration-300 hover:bg-brand-orange hover:text-brand-navy hover:scale-105 ${
           showBackToTop
             ? "opacity-100 translate-y-0 pointer-events-auto"
             : "opacity-0 translate-y-4 pointer-events-none"

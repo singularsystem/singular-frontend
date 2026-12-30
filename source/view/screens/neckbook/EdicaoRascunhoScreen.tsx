@@ -223,7 +223,7 @@ export function EdicaoRascunhoScreen({ bookId }: EdicaoRascunhoScreenProps) {
       </div>
 
       {/* Barra de Ações Fixa no Rodapé */}
-      <div className="pt-4 border-t flex items-center justify-between bg-white/80 backdrop-blur sticky bottom-0 p-4 rounded-xl border shadow-sm">
+      <div className="pt-4 border-t flex flex-wrap items-center justify-between gap-2 bg-white/90 backdrop-blur sticky bottom-0 p-4 pr-16 sm:pr-4 rounded-xl border shadow-sm">
         <Button
           type="button"
           variant="outline"

@@ -82,7 +82,7 @@ export function DashboardStatsGrid({
                 )}%`
               : "0%"
           }
-          changeText="alunos cadastrados no sistema vs total informado"
+          changeText="alunos cadastrados em relação ao total previsto"
           icon={Building2}
           className={className}
         />
@@ -116,7 +116,7 @@ export function DashboardStatsGrid({
             state.estatisticas?.selectedCityConfiguredStudents ?? 0
           }`}
           change={`${state.estatisticas?.selectedCityCoveragePercentage ?? 0}%`}
-          changeText="cadastrados no sistema vs total do município"
+          changeText="cadastrados em relação ao total do município"
           icon={Map}
           className={className}
         />
@@ -171,7 +171,7 @@ export function DashboardStatsGrid({
           title="Escolas"
           value={state.estatisticas?.totalSchools?.toString() ?? "0"}
           change={state.estatisticas?.totalSchools?.toString() ?? "0"}
-          changeText="com atendimento AEE"
+          changeText="em Atendimento Especializado (AEE)"
           icon={School}
           className={className}
         />
@@ -185,7 +185,7 @@ export function DashboardStatsGrid({
       render: (className) => (
         <StatsCard
           key="paees_concluidos"
-          title="PAEE Concluídos"
+          title="Planos de AEE Concluídos"
           value={state.estatisticas?.totalPAEEsCompleted.toString() ?? "0"}
           change={Math.round(
             state.estatisticas?.totalPAEEsLast30Days ?? 0
@@ -201,7 +201,7 @@ export function DashboardStatsGrid({
       render: (className) => (
         <StatsCard
           key="peis_concluidos"
-          title="PEI Concluídos"
+          title="PEIs Concluídos"
           value={state.estatisticas?.totalPEIsCompleted.toString() ?? "0"}
           change={state.estatisticas?.totalPEIsLast30Days?.toString() ?? "0"}
           changeText="nos últimos 30 dias"
@@ -215,7 +215,7 @@ export function DashboardStatsGrid({
       render: (className) => (
         <StatsCard
           key="total_alunos_aee"
-          title="Alunos com Deficiências/AEE"
+          title="Alunos em Atendimento Especializado (AEE)"
           value={state.estatisticas?.typeOfRegistration?.AEE?.toString() ?? "0"}
           change={`${
             state.estatisticas && state.estatisticas.totalStudents > 0
@@ -252,7 +252,7 @@ export function DashboardStatsGrid({
                 )
               : 0
           }%`}
-          changeText="já incluídos no bloco AEE"
+          changeText="já contabilizados em Atendimento Especializado (AEE)"
           icon={Brain}
           className={className}
         />
@@ -403,7 +403,7 @@ export function DashboardStatsGrid({
                       <div className="flex items-center gap-2.5">
                         <div className="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.4)]"></div>
                         <span className="text-sm font-medium text-blue-900">
-                          Concluídos
+                          Aguardando Assinatura
                         </span>
                       </div>
                       <span className="font-bold text-blue-700 text-lg">

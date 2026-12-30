@@ -7,7 +7,9 @@ import { PlanBlockedScreen } from '@/source/view/components/plan/PlanBlockedScre
 import { canAccessFeature } from '@/source/view-model/plan/canAccessFeature';
 import { PLAN_TEXTS } from '@/source/model/entities/plan/PlanTexts';
 import type { FeatureId } from '@/source/model/entities/plan/FeatureMatrix';
-import type { PlanType, SubscriptionStatus, AuthUser } from '@/types/usuario';
+import type { AuthUser } from '@/types/usuario';
+import type { PlanType } from '@/source/model/entities/plan/PlanType';
+import type { SubscriptionStatus } from '@/source/model/entities/plan/SubscriptionStatus';
 
 const mockReplace = jest.fn();
 jest.mock('next/navigation', () => ({
@@ -98,7 +100,7 @@ describe('Feature: modulo-3-3-frontend-gating, Property 11 & Exemplos de PlanGua
             roles,
             planType,
             planStatus,
-          };
+          } as AuthUser;
           mockIsLoading = false;
 
           const isAllowed = canAccessFeature(planType, planStatus, roles, feature);
@@ -131,7 +133,7 @@ describe('Feature: modulo-3-3-frontend-gating, Property 11 & Exemplos de PlanGua
       roles: ['admin'],
       planType: 'Publico',
       planStatus: 'Active',
-    };
+    } as AuthUser;
 
     render(
       <PlanGuard feature="usuariosEscola" scope="privatePlans" redirectTo="/dashboard">
@@ -151,7 +153,7 @@ describe('Feature: modulo-3-3-frontend-gating, Property 11 & Exemplos de PlanGua
       roles: ['teacher'],
       planType: 'Standard',
       planStatus: 'PastDue',
-    };
+    } as AuthUser;
 
     const { unmount } = render(<PlanStatusBanner />);
     const banner = screen.getByRole('status');
@@ -161,7 +163,7 @@ describe('Feature: modulo-3-3-frontend-gating, Property 11 & Exemplos de PlanGua
 
     unmount();
 
-    mockCurrentUser.planStatus = 'Active';
+    mockCurrentUser!.planStatus = 'Active';
     render(<PlanStatusBanner />);
     expect(screen.queryByRole('status')).toBeNull();
   });

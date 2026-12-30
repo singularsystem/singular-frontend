@@ -2,7 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useSecureFetch } from "@/hooks/useSecureFetch";
 import { AlunoRepositoryImpl } from "../../../infrastructure/alunos/AlunoRepositoryImpl";
 import { AlunoEditViewModel, AlunoEditState } from "../../../view-model/alunos/AlunoEditViewModel";
-import { CreateAlunoDTO } from "../../../model/entities/alunos/AlunoEntity";
+import {
+  CreateAlunoDTO,
+  ValidateStudentFormOptions,
+} from "../../../model/entities/alunos/AlunoEntity";
 
 export function useAlunoEdit(id: string) {
   const { secureFetch } = useSecureFetch();
@@ -28,6 +31,6 @@ export function useAlunoEdit(id: string) {
     state,
     updateField: <K extends keyof CreateAlunoDTO>(field: K, value: CreateAlunoDTO[K]) => 
       viewModel.updateFormField(field, value),
-    submit: () => viewModel.submit(),
+    submit: (options?: ValidateStudentFormOptions) => viewModel.submit(options),
   };
 }

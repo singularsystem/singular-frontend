@@ -336,8 +336,69 @@ export function validateBirthDate(dateStr: string): string | null {
   return null;
 }
 
-export function validateStudentForm(formData: Partial<CreateAlunoDTO>): Record<string, string> {
+export interface ValidateStudentFormOptions {
+  requireAllFields?: boolean;
+  requireSchool?: boolean;
+}
+
+export function validateStudentForm(
+  formData: Partial<CreateAlunoDTO>,
+  options?: ValidateStudentFormOptions,
+): Record<string, string> {
   const errors: Record<string, string> = {};
+
+  if (options?.requireAllFields) {
+    const fullName = (formData.fullName || "").trim();
+    if (!fullName) {
+      errors.fullName = "Nome completo é obrigatório.";
+    } else if (fullName.length < 3) {
+      errors.fullName = "Nome completo deve ter pelo menos 3 caracteres.";
+    }
+
+    if (!(formData.sex || "").trim()) {
+      errors.sex = "Sexo é obrigatório.";
+    }
+
+    if (!(formData.nameOfPersonResponsible || "").trim()) {
+      errors.nameOfPersonResponsible = "Nome dos pais ou responsáveis é obrigatório.";
+    }
+
+    if (!(formData.state || "").trim()) {
+      errors.state = "Estado de residência é obrigatório.";
+    }
+
+    if (!(formData.city || "").trim()) {
+      errors.city = "Cidade de residência é obrigatória.";
+    }
+
+    if (!(formData.address || "").trim()) {
+      errors.address = "Endereço completo é obrigatório.";
+    }
+
+    if (!(formData.skinColor || "").trim()) {
+      errors.skinColor = "Cor da pele é obrigatória.";
+    }
+
+    if (!(formData.maritalStatusParents || "").trim()) {
+      errors.maritalStatusParents = "Estado civil dos pais é obrigatório.";
+    }
+
+    if (!(formData.serie || "").trim()) {
+      errors.serie = "Série é obrigatória.";
+    }
+
+    if (options.requireSchool) {
+      if (!(formData.schoolState || "").trim()) {
+        errors.schoolState = "Estado da escola é obrigatório.";
+      }
+      if (!(formData.schoolCity || "").trim()) {
+        errors.schoolCity = "Município da escola é obrigatório.";
+      }
+      if (!(formData.schoolName || "").trim()) {
+        errors.schoolName = "Unidade escolar é obrigatória.";
+      }
+    }
+  }
 
   const birthDateError = validateBirthDate(formData.dateOfBirth || "");
   if (birthDateError) {

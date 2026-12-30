@@ -38,10 +38,10 @@ export function AccessibilityMenu() {
         <Button
           variant="outline"
           size="icon"
-          className="fixed bottom-4 right-4 z-50 rounded-full h-12 w-12 shadow-lg"
+          className="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-50 rounded-full h-10 w-10 sm:h-11 sm:w-11 bg-background/95 backdrop-blur shadow-lg"
           aria-label="Opções de acessibilidade"
         >
-          <Accessibility className="h-6 w-6" />
+          <Accessibility className="h-5 w-5" />
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px]">

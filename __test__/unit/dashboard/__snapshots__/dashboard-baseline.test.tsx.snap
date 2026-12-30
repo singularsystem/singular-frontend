@@ -13,7 +13,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       <h2
         class="text-2xl sm:text-3xl font-bold tracking-tight text-brand-navy"
       >
-        Dashboard
+        Painel Geral
       </h2>
     </div>
     <button
@@ -82,7 +82,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
                  
               </span>
               <span>
-                alunos cadastrados no sistema vs total informado
+                alunos cadastrados em relação ao total previsto
               </span>
             </p>
           </div>
@@ -229,7 +229,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
                  
               </span>
               <span>
-                cadastrados no sistema vs total do município
+                cadastrados em relação ao total do município
               </span>
             </p>
           </div>
@@ -373,7 +373,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
                  
               </span>
               <span>
-                com atendimento AEE
+                em Atendimento Especializado (AEE)
               </span>
             </p>
           </div>
@@ -429,7 +429,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
           <p
             class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
-            PAEE Concluídos
+            Planos de AEE Concluídos
           </p>
           <p
             class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
@@ -494,7 +494,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
           <p
             class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
-            PEI Concluídos
+            PEIs Concluídos
           </p>
           <p
             class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
@@ -556,7 +556,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
           <p
             class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
-            Alunos com Deficiências/AEE
+            Alunos em Atendimento Especializado (AEE)
           </p>
           <p
             class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
@@ -666,7 +666,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
                  
               </span>
               <span>
-                já incluídos no bloco AEE
+                já contabilizados em Atendimento Especializado (AEE)
               </span>
             </p>
           </div>
@@ -1058,7 +1058,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
                 <span
                   class="text-sm font-medium text-blue-900"
                 >
-                  Concluídos
+                  Aguardando Assinatura
                 </span>
               </div>
               <span
@@ -1161,7 +1161,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
                 <span
                   class="text-sm font-medium text-blue-900"
                 >
-                  Concluídos
+                  Aguardando Assinatura
                 </span>
               </div>
               <span
@@ -1272,7 +1272,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
                 <span
                   class="text-sm font-medium text-blue-900"
                 >
-                  Concluídos
+                  Aguardando Assinatura
                 </span>
               </div>
               <span
@@ -1753,7 +1753,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
               Total de alunos do município
             </label>
             <input
-              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+              class="flex h-10 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
               id="totalMunicipio"
               min="0"
               placeholder="Informe o total de alunos"
@@ -1950,7 +1950,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             class="p-6 pt-0 pl-2 flex justify-center items-center min-h-[300px]"
           >
             <div
-              data-props="{"data":[[2,1,0,3,1,0,2,1,0,1,1,0],[1,0,0,2,0,0,1,0,0,1,0,0]],"labels":["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"],"legends":["Total","AEE"],"colors":["#2563eb","#f59e0b"]}"
+              data-props="{"data":[[2,1,0,3,1,0,2,1,0,1,1,0],[1,0,0,2,0,0,1,0,0,1,0,0]],"labels":["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"],"legends":["Total de Alunos","Atendimento Especializado (AEE)"],"colors":["#2563eb","#f59e0b"]}"
               data-testid="stub-line-chart"
             />
           </div>
@@ -2052,7 +2052,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             <h1
               class="text-2xl font-bold text-brand-navy"
             >
-              Relatório do Dashboard
+              Relatório do Painel Geral
             </h1>
             <p
               class="text-sm text-slate-600"
@@ -2189,7 +2189,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             class="flex items-center justify-between rounded-md border p-3"
           >
             <span>
-              Alunos com Deficiências/AEE
+              Alunos em Atendimento Especializado (AEE)
             </span>
             <span
               class="font-semibold"
@@ -2237,7 +2237,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             class="flex items-center justify-between rounded-md border p-3"
           >
             <span>
-              Escolas (AEE)
+              Escolas com Atendimento Especializado
             </span>
             <span
               class="font-semibold"
@@ -2249,7 +2249,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             class="flex items-center justify-between rounded-md border p-3"
           >
             <span>
-              Total alunos (municípios configurados)
+              Total de alunos previstos nos municípios
             </span>
             <span
               class="font-semibold"
@@ -2276,7 +2276,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             class="flex items-center justify-between rounded-md border p-3"
           >
             <span>
-              Cobertura do município
+              Alcance no município
             </span>
             <span
               class="font-semibold"
@@ -2777,7 +2777,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
           <h3
             class="text-base font-semibold"
           >
-            Total configurado por município
+            Total previsto por município
           </h3>
           <div
             class="overflow-hidden rounded-md border"
@@ -3029,7 +3029,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
           <h3
             class="text-base font-semibold"
           >
-            Cadastros AEE por mês
+            Cadastros em Atendimento Especializado (AEE) por mês
           </h3>
           <div
             class="overflow-hidden rounded-md border"
@@ -3594,7 +3594,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
       <h2
         class="text-2xl sm:text-3xl font-bold tracking-tight text-brand-navy"
       >
-        Dashboard
+        Painel Geral
       </h2>
     </div>
     <button
@@ -3663,7 +3663,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
                  
               </span>
               <span>
-                alunos cadastrados no sistema vs total informado
+                alunos cadastrados em relação ao total previsto
               </span>
             </p>
           </div>
@@ -3810,7 +3810,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
                  
               </span>
               <span>
-                cadastrados no sistema vs total do município
+                cadastrados em relação ao total do município
               </span>
             </p>
           </div>
@@ -3954,7 +3954,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
                  
               </span>
               <span>
-                com atendimento AEE
+                em Atendimento Especializado (AEE)
               </span>
             </p>
           </div>
@@ -4010,7 +4010,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
           <p
             class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
-            PAEE Concluídos
+            Planos de AEE Concluídos
           </p>
           <p
             class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
@@ -4075,7 +4075,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
           <p
             class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
-            PEI Concluídos
+            PEIs Concluídos
           </p>
           <p
             class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
@@ -4137,7 +4137,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
           <p
             class="text-gray-600 text-sm font-medium mb-1 break-words"
           >
-            Alunos com Deficiências/AEE
+            Alunos em Atendimento Especializado (AEE)
           </p>
           <p
             class="text-2xl sm:text-3xl font-bold text-brand-navy mb-2 break-words"
@@ -4247,7 +4247,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
                  
               </span>
               <span>
-                já incluídos no bloco AEE
+                já contabilizados em Atendimento Especializado (AEE)
               </span>
             </p>
           </div>
@@ -4639,7 +4639,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
                 <span
                   class="text-sm font-medium text-blue-900"
                 >
-                  Concluídos
+                  Aguardando Assinatura
                 </span>
               </div>
               <span
@@ -4742,7 +4742,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
                 <span
                   class="text-sm font-medium text-blue-900"
                 >
-                  Concluídos
+                  Aguardando Assinatura
                 </span>
               </div>
               <span
@@ -4853,7 +4853,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
                 <span
                   class="text-sm font-medium text-blue-900"
                 >
-                  Concluídos
+                  Aguardando Assinatura
                 </span>
               </div>
               <span
@@ -5334,7 +5334,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
               Total de alunos do município
             </label>
             <input
-              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+              class="flex h-10 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
               id="totalMunicipio"
               min="0"
               placeholder="Informe o total de alunos"
@@ -5542,7 +5542,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             class="p-6 pt-0 pl-2 flex justify-center items-center min-h-[300px]"
           >
             <div
-              data-props="{"data":[5,2,5],"labels":["AEE","Transtornos","Geral"],"colors":["#f59e0b","#3b82f6","#10b981"]}"
+              data-props="{"data":[5,2,5],"labels":["Atendimento Especializado (AEE)","Transtornos","Ensino Regular"],"colors":["#f59e0b","#3b82f6","#10b981"]}"
               data-testid="stub-pie-chart"
             />
           </div>
@@ -5654,7 +5654,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             <h1
               class="text-2xl font-bold text-brand-navy"
             >
-              Relatório do Dashboard
+              Relatório do Painel Geral
             </h1>
             <p
               class="text-sm text-slate-600"
@@ -5791,7 +5791,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             class="flex items-center justify-between rounded-md border p-3"
           >
             <span>
-              Alunos com Deficiências/AEE
+              Alunos em Atendimento Especializado (AEE)
             </span>
             <span
               class="font-semibold"
@@ -5839,7 +5839,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             class="flex items-center justify-between rounded-md border p-3"
           >
             <span>
-              Escolas (AEE)
+              Escolas com Atendimento Especializado
             </span>
             <span
               class="font-semibold"
@@ -5851,7 +5851,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             class="flex items-center justify-between rounded-md border p-3"
           >
             <span>
-              Total alunos (municípios configurados)
+              Total de alunos previstos nos municípios
             </span>
             <span
               class="font-semibold"
@@ -5878,7 +5878,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
             class="flex items-center justify-between rounded-md border p-3"
           >
             <span>
-              Cobertura do município
+              Alcance no município
             </span>
             <span
               class="font-semibold"
@@ -6379,7 +6379,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
           <h3
             class="text-base font-semibold"
           >
-            Total configurado por município
+            Total previsto por município
           </h3>
           <div
             class="overflow-hidden rounded-md border"
@@ -6631,7 +6631,7 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
           <h3
             class="text-base font-semibold"
           >
-            Cadastros AEE por mês
+            Cadastros em Atendimento Especializado (AEE) por mês
           </h3>
           <div
             class="overflow-hidden rounded-md border"
@@ -7200,23 +7200,23 @@ exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente 
 exports[`Baseline do Dashboard (Público e Admin) renderiza árvore equivalente ao baseline para Plano Público e extrai seções/cabeçalho do PDF: pdf-publico-sections 1`] = `
 [
   "Total de alunos",
-  "Alunos com Deficiências/AEE",
+  "Alunos em Atendimento Especializado (AEE)",
   "Alunos com Transtornos",
   "Relatórios biopsicossociais",
   "Estudos de caso",
-  "Escolas (AEE)",
-  "Total alunos (municípios configurados)",
+  "Escolas com Atendimento Especializado",
+  "Total de alunos previstos nos municípios",
   "Comparativo",
-  "Cobertura do município",
+  "Alcance no município",
   "Distribuição por gênero",
   "Tipo de matrícula",
   "Distribuição por deficiência",
   "Alunos por idade",
   "Alunos por escola",
   "Alunos por município",
-  "Total configurado por município",
+  "Total previsto por município",
   "Cadastros totais por mês",
-  "Cadastros AEE por mês",
+  "Cadastros em Atendimento Especializado (AEE) por mês",
   "Relatórios por mês",
   "Profissionais por área",
   "Relatórios Recentes",

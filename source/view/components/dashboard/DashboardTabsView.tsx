@@ -96,7 +96,11 @@ export function DashboardTabsView({
             <CardContent className="pl-2 flex justify-center items-center min-h-[300px]">
               <PieChart
                 data={dataRegistration}
-                labels={["AEE", "Transtornos", "Geral"]}
+                labels={[
+                  "Atendimento Especializado (AEE)",
+                  "Transtornos",
+                  "Ensino Regular",
+                ]}
                 colors={["#f59e0b", "#3b82f6", "#10b981"]}
               />
             </CardContent>
@@ -174,7 +178,7 @@ export function DashboardTabsView({
               <LineChart
                 data={[dataEvolutionTotal, dataEvolutionAEE]}
                 labels={labelsEvolution}
-                legends={["Total", "AEE"]}
+                legends={["Total de Alunos", "Atendimento Especializado (AEE)"]}
                 colors={["#2563eb", "#f59e0b"]}
               />
             </CardContent>

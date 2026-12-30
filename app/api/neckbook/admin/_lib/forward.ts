@@ -8,6 +8,35 @@ export interface ServerEnvLike {
   NECKBOOK_API_URL?: string;
   NECKBOOK_ADMIN_KEY?: string;
   NEXT_PUBLIC_API_URL?: string;
+  NEXT_PUBLIC_ENABLE_NECKBOOK?: string;
+}
+
+const SAFE_PATH_SEGMENT_REGEX = /^[A-Za-z0-9_-]{1,128}$/;
+
+export function isNeckbookProxyEnabled(
+  env: ServerEnvLike = process.env as ServerEnvLike,
+): boolean {
+  return env?.NEXT_PUBLIC_ENABLE_NECKBOOK === "true";
+}
+
+export function isValidPathSegment(segment: string): boolean {
+  return typeof segment === "string" && SAFE_PATH_SEGMENT_REGEX.test(segment);
+}
+
+export function validatePathSegments(...segments: string[]): Response | null {
+  for (const segment of segments) {
+    if (!isValidPathSegment(segment)) {
+      return jsonResponse(
+        {
+          code: "INVALID_PATH_PARAMETER",
+          message: "Parâmetro de rota inválido",
+          details: null,
+        },
+        400,
+      );
+    }
+  }
+  return null;
 }
 
 export interface AuthenticatedCaller {
@@ -60,87 +89,20 @@ export function readServerAdminKey(
   return null;
 }
 
-function decodeBase64Url(input: string): string | null {
-  try {
-    const normalized = input.replace(/-/g, "+").replace(/_/g, "/");
-    const padLength = (4 - (normalized.length % 4)) % 4;
-    const padded = normalized + "=".repeat(padLength);
-    if (typeof Buffer !== "undefined") {
-      return Buffer.from(padded, "base64").toString("utf-8");
-    }
-    if (typeof atob === "function") {
-      return atob(padded);
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-export function tryDecodeJwtCaller(token: string): AuthenticatedCaller | null {
-  const parts = token.split(".");
-  if (parts.length !== 3) {
-    return null;
-  }
-  const payloadJson = decodeBase64Url(parts[1]);
-  if (!payloadJson) {
-    return null;
-  }
-  try {
-    const payload = JSON.parse(payloadJson) as Record<string, unknown>;
-    if (typeof payload.exp === "number" && payload.exp * 1000 <= Date.now()) {
-      return null;
-    }
-    const dotnetRoleClaim =
-      payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"];
-    let roles: string[] | null = null;
-    if (Array.isArray(payload.roles)) {
-      roles = payload.roles.map((r) => String(r));
-    } else if (typeof payload.role === "string") {
-      roles = [payload.role];
-    } else if (Array.isArray(payload.role)) {
-      roles = payload.role.map((r) => String(r));
-    } else if (typeof dotnetRoleClaim === "string") {
-      roles = [dotnetRoleClaim];
-    } else if (Array.isArray(dotnetRoleClaim)) {
-      roles = dotnetRoleClaim.map((r) => String(r));
-    } else if (
-      payload.user &&
-      typeof payload.user === "object" &&
-      Array.isArray((payload.user as Record<string, unknown>).roles)
-    ) {
-      roles = ((payload.user as Record<string, unknown>).roles as unknown[]).map((r) =>
-        String(r),
-      );
-    }
-    if (!roles) {
-      return null;
-    }
-    return {
-      id: typeof payload.sub === "string" ? payload.sub : undefined,
-      email: typeof payload.email === "string" ? payload.email : undefined,
-      roles,
-    };
-  } catch {
-    return null;
-  }
-}
-
 export async function defaultResolveCaller(
   token: string,
   _req: Request,
   env: ServerEnvLike = process.env as ServerEnvLike,
   fetchImpl: typeof fetch = fetch,
+  timeoutMs: number = PROXY_TIMEOUT_MS,
 ): Promise<AuthenticatedCaller | null> {
-  const jwtCaller = tryDecodeJwtCaller(token);
-  if (jwtCaller) {
-    return jwtCaller;
-  }
-
   const apiBase = env?.NEXT_PUBLIC_API_URL?.trim();
   if (!apiBase) {
     return null;
   }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const response = await fetchImpl(`${apiBase.replace(/\/+$/, "")}/api/v1/users/me`, {
@@ -149,6 +111,7 @@ export async function defaultResolveCaller(
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
+      signal: controller.signal,
     });
     if (!response.ok) {
       return null;
@@ -166,6 +129,8 @@ export async function defaultResolveCaller(
     };
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -188,11 +153,35 @@ export function extractBearerToken(authHeader: string | null): string | null {
   return token.length > 0 ? token : null;
 }
 
+export function extractCookieToken(cookieHeader: string | null, name = "singular_auth"): string | null {
+  if (!cookieHeader) {
+    return null;
+  }
+  const parts = cookieHeader.split(";");
+  for (const part of parts) {
+    const idx = part.indexOf("=");
+    if (idx === -1) continue;
+    const key = part.slice(0, idx).trim();
+    if (key === name) {
+      const value = part.slice(idx + 1).trim();
+      if (!value) return null;
+      try {
+        return decodeURIComponent(value);
+      } catch {
+        return value;
+      }
+    }
+  }
+  return null;
+}
+
 export async function authorizeAdminCaller(
   req: Request,
   options: ForwardOptions = {},
 ): Promise<Response | null> {
-  const token = extractBearerToken(req.headers.get("authorization"));
+  const token =
+    extractBearerToken(req.headers.get("authorization")) ??
+    extractCookieToken(req.headers.get("cookie"));
   if (!token) {
     return jsonResponse(
       {
@@ -210,7 +199,7 @@ export async function authorizeAdminCaller(
 
   const caller = resolver
     ? await resolver(token, req)
-    : await defaultResolveCaller(token, req, env, fetchImpl);
+    : await defaultResolveCaller(token, req, env, fetchImpl, options.timeoutMs ?? PROXY_TIMEOUT_MS);
 
   if (!caller || !Array.isArray(caller.roles)) {
     return jsonResponse(
@@ -242,6 +231,20 @@ export async function forwardToNeckbook(
   targetPath: string,
   options: ForwardOptions = {},
 ): Promise<Response> {
+  const env = options.env ?? (process.env as ServerEnvLike);
+
+  // (0) Respeitar feature flag server-side do módulo NeckBook
+  if (!isNeckbookProxyEnabled(env)) {
+    return jsonResponse(
+      {
+        code: "NECKBOOK_DISABLED",
+        message: "Módulo NeckBook desabilitado",
+        details: null,
+      },
+      404,
+    );
+  }
+
   // (1) Autorizar o chamador admin PRIMEIRO (Task 3.4)
   const authErrorResponse = await authorizeAdminCaller(req, options);
   if (authErrorResponse) {
@@ -249,7 +252,6 @@ export async function forwardToNeckbook(
   }
 
   // (2) Só então checar presença de NECKBOOK_ADMIN_KEY (Task 3.3)
-  const env = options.env ?? (process.env as ServerEnvLike);
   const adminKey = readServerAdminKey(env);
   if (!adminKey) {
     return jsonResponse(
@@ -297,11 +299,10 @@ export async function forwardToNeckbook(
     }
 
     const responseText = await upstream.text();
-    const contentType = upstream.headers.get("content-type") || "application/json";
 
     return new Response(responseText, {
       status: upstream.status,
-      headers: { "Content-Type": contentType },
+      headers: { "Content-Type": "application/json" },
     });
   } catch (err: unknown) {
     const isAbort =
@@ -312,7 +313,7 @@ export async function forwardToNeckbook(
       {
         code: "NECKBOOK_UNAVAILABLE",
         message: "Falha de comunicação com o servidor",
-        details: err instanceof Error ? err.message : String(err),
+        details: null,
       },
       status,
     );

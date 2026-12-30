@@ -1,4 +1,8 @@
-import { CreateAlunoDTO, validateStudentForm } from "../../model/entities/alunos/AlunoEntity";
+import {
+  CreateAlunoDTO,
+  validateStudentForm,
+  ValidateStudentFormOptions,
+} from "../../model/entities/alunos/AlunoEntity";
 import { IAlunoRepository } from "../../model/repositories/alunos/IAlunoRepository";
 import { maskCPF, maskRG, maskSUSCard } from "@/lib/utils";
 
@@ -84,8 +88,8 @@ export class AlunoFormViewModel {
     });
   }
 
-  async submit() {
-    const fieldErrors = validateStudentForm(this.state.formData);
+  async submit(options?: ValidateStudentFormOptions): Promise<boolean> {
+    const fieldErrors = validateStudentForm(this.state.formData, options);
     if (Object.keys(fieldErrors).length > 0) {
       const firstError = Object.values(fieldErrors)[0];
       this.updateState({
@@ -94,7 +98,7 @@ export class AlunoFormViewModel {
         error: firstError,
         isSuccess: false,
       });
-      return;
+      return false;
     }
 
     this.updateState({ isLoading: true, error: null, fieldErrors: {}, isSuccess: false });
@@ -108,11 +112,13 @@ export class AlunoFormViewModel {
 
       await this.repository.createAluno(dataToSubmit);
       this.updateState({ isLoading: false, isSuccess: true });
+      return true;
     } catch (error) {
       this.updateState({
         isLoading: false,
         error: error instanceof Error ? error.message : "Erro ao cadastrar aluno",
       });
+      return false;
     }
   }
 }

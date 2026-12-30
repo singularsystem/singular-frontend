@@ -25,7 +25,7 @@ ENV NEXT_PUBLIC_CHECKOUT_URL=$NEXT_PUBLIC_CHECKOUT_URL
 
 COPY package*.json ./
 
-RUN npm install
+RUN npm ci
 COPY . .
 RUN npm run build
 
@@ -72,5 +72,8 @@ USER nextjs
 EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD wget -qO- http://127.0.0.1:3000/ >/dev/null 2>&1 || exit 1
 
 CMD ["sh", "./entrypoint.sh"]

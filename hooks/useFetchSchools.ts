@@ -114,7 +114,6 @@ export function useFetchSchoolsByCity(city: string | null | undefined, state?: s
 
         const res = await secureFetch(url, {
           method: "GET",
-          auth: false,
           signal: controller.signal,
         });
         if (!res.ok) throw new Error("Failed to fetch schools");

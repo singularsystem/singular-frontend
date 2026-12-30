@@ -76,7 +76,7 @@ export default function PlanoPEI({
 
   const handleAssinar = () => {
     if (plano?.signUrl && plano?.signUrl != "") {
-      window.open(plano.signUrl, "_blank");
+      window.open(plano.signUrl, "_blank", "noopener,noreferrer");
     } else {
       console.warn("URL de assinatura não disponível");
       toast({
@@ -131,20 +131,20 @@ export default function PlanoPEI({
 
   if (authLoading || fetchPlanLoading) {
     return (
-      <main className="flex-1 p-6">
+      <div className="flex-1 p-6">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-3xl font-bold tracking-tight">Carregando...</h1>
           <Button variant="outline" onClick={back}>
             Voltar
           </Button>
         </div>
-      </main>
+      </div>
     );
   }
 
   if (plano == null) {
     return (
-      <main className="flex-1 p-6">
+      <div className="flex-1 p-6">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-3xl font-bold tracking-tight">
             Plano não encontrado
@@ -153,7 +153,7 @@ export default function PlanoPEI({
             Voltar
           </Button>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -249,10 +249,10 @@ export default function PlanoPEI({
   }
 
   return (
-    <main className="flex-1 p-3 sm:p-6 min-w-0">
+    <div className="flex-1 p-3 sm:p-6 min-w-0">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-6">
         <div className="flex items-center gap-2 min-w-0">
-          <Button variant="outline" size="icon" className="shrink-0" onClick={back}>
+          <Button variant="outline" size="icon" aria-label="Voltar" className="shrink-0" onClick={back}>
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight break-words">
@@ -471,6 +471,6 @@ export default function PlanoPEI({
           </p>
         </CardFooter>
       </Card>
-    </main>
+    </div>
   );
 }

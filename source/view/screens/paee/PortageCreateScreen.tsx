@@ -277,14 +277,14 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
 
   if (fetchLoading) {
     return (
-      <main className="flex-1 p-6">
+      <div className="flex-1 p-6">
         <div>Carregando...</div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="flex-1 p-3 sm:p-6 min-w-0">
+    <div className="flex-1 p-3 sm:p-6 min-w-0">
       <div className={`${openQuestions ? "hidden" : "block"}`}>
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
@@ -330,8 +330,16 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
         >
           <Card
             key="0-1"
-            className={`shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
+            role="button"
+            tabIndex={0}
+            className={`cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
             onClick={() => handleSelectAgeRange("0-1")}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleSelectAgeRange("0-1");
+              }
+            }}
           >
             <CardHeader className="flex flex-col items-center">
               <Baby className="h-16 w-16 border bg-blue-500 text-white rounded-full p-4 mb-4" />
@@ -348,8 +356,16 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
           </Card>
           <Card
             key="1-2"
-            className={`shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
+            role="button"
+            tabIndex={0}
+            className={`cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
             onClick={() => handleSelectAgeRange("1-2")}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleSelectAgeRange("1-2");
+              }
+            }}
           >
             <CardHeader className="flex flex-col items-center">
               <Car className="h-16 w-16 border bg-green-500 text-white rounded-full p-4 mb-4" />
@@ -366,8 +382,16 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
           </Card>
           <Card
             key="2-3"
-            className={`shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
+            role="button"
+            tabIndex={0}
+            className={`cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
             onClick={() => handleSelectAgeRange("2-3")}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleSelectAgeRange("2-3");
+              }
+            }}
           >
             <CardHeader className="flex flex-col items-center">
               <Handshake className="h-16 w-16 border bg-yellow-500 text-white rounded-full p-4 mb-4" />
@@ -384,8 +408,16 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
           </Card>
           <Card
             key="3-4"
-            className={`shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
+            role="button"
+            tabIndex={0}
+            className={`cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
             onClick={() => handleSelectAgeRange("3-4")}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleSelectAgeRange("3-4");
+              }
+            }}
           >
             <CardHeader className="flex flex-col items-center">
               <Users className="h-16 w-16 border bg-purple-500 text-white rounded-full p-4 mb-4" />
@@ -402,8 +434,16 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
           </Card>
           <Card
             key="4-5"
-            className={`shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
+            role="button"
+            tabIndex={0}
+            className={`cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
             onClick={() => handleSelectAgeRange("4-5")}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleSelectAgeRange("4-5");
+              }
+            }}
           >
             <CardHeader className="flex flex-col items-center">
               <Puzzle className="h-16 w-16 border bg-red-500 text-white rounded-full p-4 mb-4" />
@@ -420,8 +460,16 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
           </Card>
           <Card
             key="5-6"
-            className={`shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
+            role="button"
+            tabIndex={0}
+            className={`cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
             onClick={() => handleSelectAgeRange("5-6")}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleSelectAgeRange("5-6");
+              }
+            }}
           >
             <CardHeader className="flex flex-col items-center">
               <GraduationCap className="h-16 w-16 border bg-blue-500 text-white rounded-full p-4 mb-4" />
@@ -438,8 +486,16 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
           </Card>
           <Card
             key="7-mais"
-            className={`shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
+            role="button"
+            tabIndex={0}
+            className={`cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgb(0,0,0,0.15)] transition-all duration-300 transform hover:-translate-y-1`}
             onClick={() => handleSelectAgeRange("7-mais")}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleSelectAgeRange("7-mais");
+              }
+            }}
           >
             <CardHeader className="flex flex-col items-center">
               <GraduationCap className="h-16 w-16 border bg-blue-500 text-white rounded-full p-4 mb-4" />
@@ -535,11 +591,20 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
                     </div>
                     <div className="mt-6 space-y-4">
                       <div
+                        role="button"
+                        tabIndex={isAdvancing ? -1 : 0}
+                        aria-pressed={respostaAnterior === "Ainda Não"}
                         onClick={() =>
                           handleResposta("Ainda Não", pergunta.category)
                         }
+                        onKeyDown={(e) => {
+                          if (!isAdvancing && (e.key === "Enter" || e.key === " ")) {
+                            e.preventDefault();
+                            handleResposta("Ainda Não", pergunta.category);
+                          }
+                        }}
                         aria-disabled={isAdvancing}
-                        className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 transition-all duration-300 ${
+                        className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                           isAdvancing
                             ? "opacity-75 pointer-events-none"
                             : "hover:cursor-pointer transform hover:-translate-y-1"
@@ -562,11 +627,20 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
                         </div>
                       </div>
                       <div
+                        role="button"
+                        tabIndex={isAdvancing ? -1 : 0}
+                        aria-pressed={respostaAnterior === "Com Mediação"}
                         onClick={() =>
                           handleResposta("Com Mediação", pergunta.category)
                         }
+                        onKeyDown={(e) => {
+                          if (!isAdvancing && (e.key === "Enter" || e.key === " ")) {
+                            e.preventDefault();
+                            handleResposta("Com Mediação", pergunta.category);
+                          }
+                        }}
                         aria-disabled={isAdvancing}
-                        className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 transition-all duration-300 ${
+                        className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                           isAdvancing
                             ? "opacity-75 pointer-events-none"
                             : "hover:cursor-pointer transform hover:-translate-y-1"
@@ -589,11 +663,20 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
                         </div>
                       </div>
                       <div
+                        role="button"
+                        tabIndex={isAdvancing ? -1 : 0}
+                        aria-pressed={respostaAnterior === "Sozinho"}
                         onClick={() =>
                           handleResposta("Sozinho", pergunta.category)
                         }
+                        onKeyDown={(e) => {
+                          if (!isAdvancing && (e.key === "Enter" || e.key === " ")) {
+                            e.preventDefault();
+                            handleResposta("Sozinho", pergunta.category);
+                          }
+                        }}
                         aria-disabled={isAdvancing}
-                        className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 transition-all duration-300 ${
+                        className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                           isAdvancing
                             ? "opacity-75 pointer-events-none"
                             : "hover:cursor-pointer transform hover:-translate-y-1"
@@ -747,6 +830,6 @@ export function PortageCreateScreen({ id }: PortageCreateScreenProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </main>
+    </div>
   );
 }

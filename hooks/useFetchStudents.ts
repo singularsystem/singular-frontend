@@ -206,7 +206,11 @@ export function useFetchStudents(
   const { secureFetch } = useSecureFetch();
 
   useEffect(() => {
-    if (authLoading || options?.enabled === false) return;
+    if (options?.enabled === false) {
+      setLoading(false);
+      return;
+    }
+    if (authLoading) return;
 
     const state = filters.state ?? "";
     const city = filters.city ?? "";
@@ -252,8 +256,8 @@ export function useFetchStudents(
         const result = await response.json();
 
         if (result.success) {
-          setStudents(result.data);
-          setTotal(result.total);
+          setStudents(Array.isArray(result.data) ? result.data : []);
+          setTotal(typeof result.total === "number" ? result.total : 0);
         } else {
           setStudents([]);
           setTotal(0);
@@ -306,7 +310,11 @@ export function useFetchStudent(
   const { secureFetch } = useSecureFetch();
 
   useEffect(() => {
-    if (authLoading || options?.enabled === false) return;
+    if (options?.enabled === false) {
+      setLoading(false);
+      return;
+    }
+    if (authLoading) return;
     if (!id) return;
 
     const controller = new AbortController();
@@ -397,7 +405,11 @@ export function useFetchStudentDocuments(
   const { secureFetch } = useSecureFetch();
 
   useEffect(() => {
-    if (authLoading || options?.enabled === false) return;
+    if (options?.enabled === false) {
+      setLoading(false);
+      return;
+    }
+    if (authLoading) return;
     if (!id) return;
 
     const controller = new AbortController();

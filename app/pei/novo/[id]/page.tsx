@@ -26,6 +26,7 @@ import { portageData } from "@/lib/portage-data";
 import {
   CreatePEIApiPayload,
   disciplinasDisponiveis,
+  formatBnccCode,
   mapCurrentSubjectPayload,
   ORDEM_SERIES,
   PEIAnswerMap,
@@ -180,14 +181,15 @@ export default function NovoPEI({
     return new Set(peiExistente.subjects.map((s) => s.subject));
   }, [peiExistente]);
 
-  const SERIES_FUNDAMENTAL = ORDEM_SERIES.map((label, index) => {
-    const numero = index + 1;
+  const SERIES_CATALOG = ORDEM_SERIES.map((label, index) => {
+    const isHighSchool = label.includes("Ensino Médio");
+    const emYear = isHighSchool ? label.match(/^(\d+)/)?.[1] : null;
 
     return {
-      key: numero.toString(),
+      key: (index + 1).toString(),
       title: label,
-      description: "Ensino Fundamental",
-      number: numero,
+      description: isHighSchool ? "Ensino Médio" : "Ensino Fundamental",
+      circleText: isHighSchool && emYear ? `${emYear}ª EM` : (index + 1).toString(),
     };
   });
 
@@ -526,7 +528,7 @@ export default function NovoPEI({
   };
 
   return (
-    <main className="flex-1 p-3 sm:p-6 min-w-0">
+    <div className="flex-1 p-3 sm:p-6 min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
         <div className="flex items-center gap-2">
           <Button variant="outline" onClick={handleBack}>
@@ -607,12 +609,12 @@ export default function NovoPEI({
               setOpenEducacaoInfantil(true);
             }}
           />
-          {SERIES_FUNDAMENTAL.map((serie) => (
+          {SERIES_CATALOG.map((serie) => (
             <PEICardSerie
               key={serie.key}
               title={serie.title}
               description={serie.description}
-              circleText={serie.number}
+              circleText={serie.circleText}
               onClick={() => {
                 setOpenEducacaoInfantil(false);
                 setFaixaEducacaoInfantil(null);
@@ -800,6 +802,7 @@ export default function NovoPEI({
             autoAvancar={autoAvancar}
             loading={loading}
             disabled={isAdvancing}
+            bnccCode={formatBnccCode(perguntaAtual.id)}
             respostaSelecionada={respostaSelecionada}
             respostaAnterior={respostaAnterior}
             onAnswer={handleResposta}
@@ -813,6 +816,6 @@ export default function NovoPEI({
           />
         </div>
       )}
-    </main>
+    </div>
   );
 }

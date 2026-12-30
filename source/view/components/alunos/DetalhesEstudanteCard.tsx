@@ -56,6 +56,7 @@ export function DetalhesEstudanteCard({
             <Button 
               variant="outline" 
               size="icon" 
+              aria-label="Voltar"
               onClick={onBack}
               className="h-11 w-11 shrink-0 border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl transition-all duration-200 shadow-sm active:scale-95 focus-visible:ring-2 focus-visible:ring-slate-300"
             >

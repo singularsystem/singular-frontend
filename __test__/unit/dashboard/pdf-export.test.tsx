@@ -102,7 +102,7 @@ describe("Exportação de PDF coerente com o plano", () => {
       );
 
       const domText = container.textContent ?? "";
-      expect(domText).toContain("Titular: Titular Escola Teste");
+      expect(domText).toContain("Responsável: Titular Escola Teste");
       expect(domText).not.toContain("Estado:");
       expect(domText).not.toContain("Município:");
       expect(domText).not.toContain("Escola:");
@@ -125,7 +125,7 @@ describe("Exportação de PDF coerente com o plano", () => {
       });
 
       const allHtml = capturedHtmlPages.join("\n");
-      expect(allHtml).toContain("Titular:");
+      expect(allHtml).toContain("Responsável:");
       expect(allHtml).toContain("Titular Escola Teste");
       expect(allHtml).not.toContain("Relatórios por mês");
       expect(allHtml).not.toContain("Alunos por município");

@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { portageData } from "@/lib/portage-data";
 
-import { disciplinasDisponiveis } from "@/types/pei";
+import { disciplinasDisponiveis, formatBnccCode } from "@/types/pei";
 
 type SubjectResponse = {
   id: string;
@@ -181,7 +181,9 @@ export function SubjectSuggestionsCard({
                       <div className="space-y-1 min-w-0 flex-1">
                         <p className="text-sm font-medium break-words">{item.pergunta}</p>
                         <p className="text-xs text-muted-foreground">
-                          Código: {item.key}
+                          {formatBnccCode(item.key)
+                            ? `Habilidade BNCC: ${formatBnccCode(item.key)}`
+                            : `Código: ${item.key}`}
                         </p>
                       </div>
 

@@ -57,6 +57,9 @@ function LoginContent() {
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [resendDialogOpen, setResendDialogOpen] = useState(false);
+  const [mfaChallengeToken, setMfaChallengeToken] = useState<string | null>(null);
+  const [mfaCode, setMfaCode] = useState("");
+  const [mfaRecoveryCode, setMfaRecoveryCode] = useState("");
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
@@ -78,6 +81,8 @@ function LoginContent() {
     if (!authLoading && isAuthenticated && user) {
       if (user.mustChangePassword) {
         router.push("/primeiro-acesso");
+      } else if (user.mfaSetupRequired) {
+        router.push("/perfil?mfaSetup=1");
       } else {
         router.push(safeNext ?? "/dashboard");
       }
@@ -116,6 +121,7 @@ function LoginContent() {
     try {
       const response = await fetch(`${apiUrl}/api/v1/users/login`, {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
@@ -134,6 +140,16 @@ function LoginContent() {
       }
 
       if (result.success) {
+        if (result?.data?.mfaRequired && result?.data?.mfaChallengeToken) {
+          setMfaChallengeToken(result.data.mfaChallengeToken);
+          toast({
+            title: "Verificação em dois fatores",
+            description:
+              "Informe o código de 6 dígitos do seu aplicativo autenticador ou um código de recuperação.",
+          });
+          return;
+        }
+
         const authToken: string | undefined = result?.data?.token;
         const tokenExpiration: string | undefined =
           result?.data?.tokenExpiration;
@@ -142,73 +158,12 @@ function LoginContent() {
           throw new Error("Resposta de login inválida: token ausente.");
         }
 
-        const meResponse = await fetch(`${apiUrl}/api/v1/users/me`, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${authToken}`,
-          },
-        });
-
-        if (!meResponse.ok) {
-          const errorData = await meResponse.json().catch(() => ({}));
-          throw new Error(
-            errorData.message || "Falha ao carregar dados do usuário."
-          );
-        }
-
-        const meResult = await meResponse.json();
-        if (!meResult?.success || !meResult?.data?.id) {
-          throw new Error(
-            meResult?.message || "Falha ao carregar dados do usuário."
-          );
-        }
-
-        const userData = {
-          id: meResult.data.id,
-          userName: meResult.data.userName,
-          fullName: meResult.data.fullName,
-          email: meResult.data.email,
-          roles: meResult.data.roles ?? [],
-          state: meResult.data.state,
-          city: meResult.data.city,
-          schoolID: meResult.data.schoolID,
-          schoolName: meResult.data.schoolName,
-          dateOfBirth: meResult.data.formattedDateOfBirth,
-          sex: meResult.data.sex,
-          age: meResult.data.age,
-          address: meResult.data.address,
-          lastLogin: meResult.data.lastLogin,
-          localLastLogin: meResult.data.localLastLogin,
-          status: meResult.data.status,
-          mustChangePassword: Boolean(meResult.data.mustChangePassword),
-          formattedDateOfBirth: meResult.data.formattedDateOfBirth,
-          planType: meResult.data.planType,
-          planStatus: meResult.data.planStatus,
-          quotaDocuments: meResult.data.quotaDocuments,
-          quotaUsed: meResult.data.quotaUsed,
-        };
-
-        login(authToken, tokenExpiration, userData);
-
-        if (result.data.mustChangePassword || userData.mustChangePassword) {
-          toast({
-            title: "Troca de senha obrigatória",
-            description:
-              "Antes de acessar o sistema, você precisa definir uma nova senha.",
-            variant: "warning",
-          });
-
-          router.push("/primeiro-acesso");
-        } else {
-          toast({
-            title: "Login realizado com sucesso",
-            description: "Bem-vindo(a) ao Singular System",
-            variant: "success",
-          });
-
-          router.push(safeNext ?? "/dashboard");
-        }
+        await completeSessionLogin(
+          authToken,
+          tokenExpiration,
+          Boolean(result.data.mustChangePassword),
+          Boolean(result.data.mfaSetupRequired),
+        );
       } else {
         toast({
           variant: "destructive",
@@ -230,22 +185,144 @@ function LoginContent() {
     }
   };
 
+  const completeSessionLogin = async (
+    authToken: string,
+    tokenExpiration: string,
+    mustChangeFromLogin: boolean,
+    mfaSetupRequiredFromLogin: boolean,
+  ) => {
+    const meResponse = await fetch(`${apiUrl}/api/v1/users/me`, {
+      method: "GET",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${authToken}`,
+      },
+    });
+
+    if (!meResponse.ok) {
+      const errorData = await meResponse.json().catch(() => ({}));
+      throw new Error(
+        errorData.message || "Falha ao carregar dados do usuário."
+      );
+    }
+
+    const meResult = await meResponse.json();
+    if (!meResult?.success || !meResult?.data?.id) {
+      throw new Error(
+        meResult?.message || "Falha ao carregar dados do usuário."
+      );
+    }
+
+    const userData = {
+      id: meResult.data.id,
+      userName: meResult.data.userName,
+      fullName: meResult.data.fullName,
+      email: meResult.data.email,
+      roles: meResult.data.roles ?? [],
+      state: meResult.data.state,
+      city: meResult.data.city,
+      schoolID: meResult.data.schoolID,
+      schoolName: meResult.data.schoolName,
+      dateOfBirth: meResult.data.formattedDateOfBirth,
+      sex: meResult.data.sex,
+      age: meResult.data.age,
+      address: meResult.data.address,
+      lastLogin: meResult.data.lastLogin,
+      localLastLogin: meResult.data.localLastLogin,
+      status: meResult.data.status,
+      mustChangePassword: Boolean(meResult.data.mustChangePassword),
+      twoFactorEnabled: Boolean(meResult.data.twoFactorEnabled),
+      mfaSetupRequired: Boolean(meResult.data.mfaSetupRequired),
+      formattedDateOfBirth: meResult.data.formattedDateOfBirth,
+      planType: meResult.data.planType,
+      planStatus: meResult.data.planStatus,
+      quotaDocuments: meResult.data.quotaDocuments,
+      quotaUsed: meResult.data.quotaUsed,
+    };
+
+    login(authToken, tokenExpiration, userData);
+
+    if (mustChangeFromLogin || userData.mustChangePassword) {
+      toast({
+        title: "Troca de senha obrigatória",
+        description:
+          "Antes de acessar o sistema, você precisa definir uma nova senha.",
+        variant: "warning",
+      });
+      router.push("/primeiro-acesso");
+    } else if (mfaSetupRequiredFromLogin || meResult.data.mfaSetupRequired) {
+      toast({
+        title: "Configuração de 2FA obrigatória",
+        description:
+          "Contas Admin devem ativar a autenticação em dois fatores antes de continuar.",
+        variant: "warning",
+      });
+      router.push("/perfil?mfaSetup=1");
+    } else {
+      toast({
+        title: "Login realizado com sucesso",
+        description: "Bem-vindo(a) ao Singular System",
+        variant: "success",
+      });
+      router.push(safeNext ?? "/dashboard");
+    }
+  };
+
+  const handleMfaVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!mfaChallengeToken) return;
+    setIsLoading(true);
+    try {
+      const response = await fetch(`${apiUrl}/api/v1/users/mfa/verify-login`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          challengeToken: mfaChallengeToken,
+          code: mfaCode.trim() || undefined,
+          recoveryCode: mfaRecoveryCode.trim() || undefined,
+        }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.success || !result?.data?.token) {
+        throw new Error(result?.message || "Código 2FA inválido ou expirado.");
+      }
+
+      await completeSessionLogin(
+        result.data.token,
+        result.data.tokenExpiration,
+        Boolean(result.data.mustChangePassword),
+        Boolean(result.data.mfaSetupRequired),
+      );
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Falha na verificação 2FA",
+        description:
+          error instanceof Error ? error.message : "Código 2FA inválido.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   if (authLoading) {
     return <LoginSkeleton />;
   }
 
   return (
-    <div className="min-h-screen p-4 bg-brand-navy">
+    <main className="min-h-screen p-4 bg-brand-navy">
       <div className="w-full flex items-center justify-between pr-2 pl-2">
         <BrandLogo bg="dark" width={180} priority />
 
         <nav className="flex space-x-4">
-          <a
+          <Link
             href="/#planos"
             className="text-sm text-white/90 hover:text-brand-orange transition-colors font-medium"
           >
             Ver Planos e Preços
-          </a>
+          </Link>
         </nav>
       </div>
 
@@ -260,6 +337,51 @@ function LoginContent() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            {mfaChallengeToken ? (
+              <form onSubmit={handleMfaVerify} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="mfaCode">Código do aplicativo autenticador (6 dígitos)</Label>
+                  <Input
+                    id="mfaCode"
+                    inputMode="numeric"
+                    maxLength={6}
+                    placeholder="000000"
+                    value={mfaCode}
+                    onChange={(e) => setMfaCode(e.target.value)}
+                    disabled={isLoading}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="mfaRecoveryCode">Ou código de recuperação</Label>
+                  <Input
+                    id="mfaRecoveryCode"
+                    placeholder="XXXX-XXXX"
+                    value={mfaRecoveryCode}
+                    onChange={(e) => setMfaRecoveryCode(e.target.value)}
+                    disabled={isLoading}
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  className="w-full bg-brand-orange hover:bg-brand-orange-dark text-brand-navy font-semibold shadow-md"
+                  disabled={isLoading || (!mfaCode.trim() && !mfaRecoveryCode.trim())}
+                >
+                  {isLoading ? "Verificando..." : "Confirmar 2FA"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full"
+                  onClick={() => {
+                    setMfaChallengeToken(null);
+                    setMfaCode("");
+                    setMfaRecoveryCode("");
+                  }}
+                >
+                  Voltar para o login
+                </Button>
+              </form>
+            ) : (
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">E-mail</Label>
@@ -281,7 +403,7 @@ function LoginContent() {
                     type="button"
                     aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                     onClick={() => setShowPassword(!showPassword)}
-                    className="text-gray-500 hover:text-gray-700 focus:outline-none absolute right-3 bottom-3"
+                    className="text-gray-500 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm absolute right-3 bottom-3"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" />
@@ -333,6 +455,7 @@ function LoginContent() {
                 {isLoading ? "Entrando..." : "Entrar"}
               </Button>
             </form>
+            )}
           </CardContent>
           <CardFooter className="flex flex-col space-y-2 text-center">
             <button
@@ -364,7 +487,7 @@ function LoginContent() {
       <div className="text-center text-xs text-white">
         © {new Date().getFullYear()} Singular System
       </div>
-    </div>
+    </main>
   );
 }
 

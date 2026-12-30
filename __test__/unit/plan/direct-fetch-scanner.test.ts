@@ -14,6 +14,8 @@ describe('Feature: modulo-3-3-frontend-gating, Scanner de fetch direto e verific
     'hooks/term.ts',
     'contexts/notification-context.tsx',
     'app/perfil/page.tsx',
+    'components/perfil/mfa-security-section.tsx',
+    'source/infrastructure/privacy/PrivacyRepository.ts',
     'app/usuarios/page.tsx',
     'components/usuario/cadastro-modal.tsx',
   ]);

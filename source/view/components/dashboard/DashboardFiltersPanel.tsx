@@ -252,8 +252,8 @@ export function DashboardFiltersPanel({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="todos">Todos</SelectItem>
-                  <SelectItem value="Geral">Geral</SelectItem>
-                  <SelectItem value="AEE">AEE</SelectItem>
+                  <SelectItem value="Geral">Ensino Regular</SelectItem>
+                  <SelectItem value="AEE">Atendimento Especializado (AEE)</SelectItem>
                 </SelectContent>
               </Select>
             </div>

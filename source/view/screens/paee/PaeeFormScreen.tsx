@@ -387,21 +387,22 @@ export function PaeeFormScreen({ id, isEdit }: PaeeFormScreenProps) {
 
   if (fetchLoading || !entityObj) {
     return (
-      <main className="flex-1 p-6">
+      <div className="flex-1 p-6">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-3xl font-bold tracking-tight">Carregando...</h1>
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="flex-1 p-3 sm:p-6 max-w-screen-2xl mx-auto min-w-0">
+    <div className="flex-1 p-3 sm:p-6 max-w-screen-2xl mx-auto min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
         <div className="flex items-center gap-2 min-w-0">
           <Button
             variant="outline"
             size="icon"
+            aria-label="Voltar"
             className="shrink-0"
             onClick={() => (isEdit ? router.push("/paee") : setShowConfirm(true))}
           >
@@ -1045,6 +1046,6 @@ export function PaeeFormScreen({ id, isEdit }: PaeeFormScreenProps) {
           route="/paee"
         />
       )}
-    </main>
+    </div>
   );
 }

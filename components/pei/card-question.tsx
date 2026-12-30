@@ -28,6 +28,7 @@ type Props<TPergunta extends PerguntaBase> = {
   autoAvancar: boolean;
   loading?: boolean;
   disabled?: boolean;
+  bnccCode?: string | null;
 
   onAnswer: (resposta: Resposta) => void;
   onPrev: () => void;
@@ -49,6 +50,7 @@ export function QuestionCard<TPergunta extends PerguntaBase>({
   autoAvancar,
   loading,
   disabled,
+  bnccCode,
   onAnswer,
   onPrev,
   onNext,
@@ -64,12 +66,21 @@ export function QuestionCard<TPergunta extends PerguntaBase>({
   return (
     <Card className="w-full max-w-[850px]" key={currentIndex}>
       <CardHeader className="text-brand-navy">
-        <CardTitle className="uppercase text-lg sm:text-xl font-semibold break-words">
-          {pergunta.category}
-        </CardTitle>
-        <CardDescription className="text-brand-navy font-medium">
-          Pergunta {currentIndex + 1} de {total}
-        </CardDescription>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0">
+            <CardTitle className="uppercase text-lg sm:text-xl font-semibold break-words">
+              {pergunta.category}
+            </CardTitle>
+            <CardDescription className="text-brand-navy font-medium">
+              Pergunta {currentIndex + 1} de {total}
+            </CardDescription>
+          </div>
+          {bnccCode && (
+            <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-brand-navy shrink-0">
+              BNCC: {bnccCode}
+            </span>
+          )}
+        </div>
       </CardHeader>
 
       <CardContent>
@@ -79,11 +90,20 @@ export function QuestionCard<TPergunta extends PerguntaBase>({
 
         <div className="mt-6 space-y-4">
           <div
+            role="button"
+            tabIndex={disabled ? -1 : 0}
+            aria-pressed={selected("Ainda Não")}
+            onKeyDown={(e) => {
+              if (!disabled && (e.key === "Enter" || e.key === " ")) {
+                e.preventDefault();
+                onAnswer("Ainda Não");
+              }
+            }}
             onClick={() => {
               if (!disabled) onAnswer("Ainda Não");
             }}
             aria-disabled={disabled}
-            className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 transition-all duration-300 ${
+            className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               disabled
                 ? "opacity-75 pointer-events-none"
                 : "hover:cursor-pointer transform hover:-translate-y-1"
@@ -107,11 +127,20 @@ export function QuestionCard<TPergunta extends PerguntaBase>({
           </div>
 
           <div
+            role="button"
+            tabIndex={disabled ? -1 : 0}
+            aria-pressed={selected("Com Mediação")}
+            onKeyDown={(e) => {
+              if (!disabled && (e.key === "Enter" || e.key === " ")) {
+                e.preventDefault();
+                onAnswer("Com Mediação");
+              }
+            }}
             onClick={() => {
               if (!disabled) onAnswer("Com Mediação");
             }}
             aria-disabled={disabled}
-            className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 transition-all duration-300 ${
+            className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               disabled
                 ? "opacity-75 pointer-events-none"
                 : "hover:cursor-pointer transform hover:-translate-y-1"
@@ -135,11 +164,20 @@ export function QuestionCard<TPergunta extends PerguntaBase>({
           </div>
 
           <div
+            role="button"
+            tabIndex={disabled ? -1 : 0}
+            aria-pressed={selected("Sozinho")}
+            onKeyDown={(e) => {
+              if (!disabled && (e.key === "Enter" || e.key === " ")) {
+                e.preventDefault();
+                onAnswer("Sozinho");
+              }
+            }}
             onClick={() => {
               if (!disabled) onAnswer("Sozinho");
             }}
             aria-disabled={disabled}
-            className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 transition-all duration-300 ${
+            className={`flex items-center gap-3 sm:gap-4 border-2 rounded-lg p-3 sm:p-4 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               disabled
                 ? "opacity-75 pointer-events-none"
                 : "hover:cursor-pointer transform hover:-translate-y-1"

@@ -9,7 +9,7 @@ export const useNotifications = (accessToken: string) => {
   useEffect(() => {
     const connection = new signalR.HubConnectionBuilder()
       .withUrl(`${apiUrl}/api/hub/notifications`, {
-        accessTokenFactory: () => accessToken,
+        withCredentials: true,
       })
       .withAutomaticReconnect()
       .build();
@@ -23,7 +23,7 @@ export const useNotifications = (accessToken: string) => {
     return () => {
       connection.stop();
     };
-  }, [accessToken]);
+  }, [accessToken, apiUrl]);
 
   return { notifications };
 };

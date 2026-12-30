@@ -1,6 +1,7 @@
 "use client";
 export const dynamic = "force-dynamic";
 import { useAuth } from "@/contexts/auth-context";
+import { buildAuthHeaders } from "@/lib/auth-headers";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef } from "react";
 import { classifyBlock, parseBlockBody } from "@/source/infrastructure/plan/classifyBlock";
@@ -37,17 +38,15 @@ export function useSecureFetch() {
       const controller = new AbortController();
       const signal = options.signal ?? controller.signal;
 
-      const headers: Record<string, string> = {
-        ...(options.headers as Record<string, string>),
-      };
-
-      if (options.auth !== false && token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
+      const headers: Record<string, string> =
+        options.auth !== false
+          ? buildAuthHeaders(token, options.headers as Record<string, string>)
+          : { ...(options.headers as Record<string, string>) };
 
       try {
         const response = await fetch(input, {
           ...options,
+          credentials: options.credentials ?? "include",
           headers,
           signal,
         });

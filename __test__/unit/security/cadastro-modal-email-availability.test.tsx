@@ -69,8 +69,8 @@ describe("Fase 2 — CadastroUsuarioModal email-availability autenticado", () =>
       const [formData, setFormData] = React.useState<FormDataType>({
         fullName: "",
         email: "",
-        password: "user123!",
-        confirmPassword: "user123!",
+        password: "",
+        confirmPassword: "",
         sex: "",
         phoneNumber: "",
         dateOfBirth: "",

@@ -46,6 +46,7 @@ export function ActionsBar({
         onClick={() => {
           console.log("[ActionsBar] CLICK PRINT");
           const win = window.open("", "_blank"); // 👈 aqui, direto no clique
+          if (win) win.opener = null;
           if (!win) {
             alert(
               "Pop-up bloqueado pelo navegador. Permita pop-ups para este site.",

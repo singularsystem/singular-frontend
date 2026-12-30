@@ -91,7 +91,7 @@ describe("Feature: issuer-profile-onboarding, Property 4: Botão FileText aparec
       fc.property(usuariosArb, (items) => {
         cleanup();
 
-        const usuarios: Usuario[] = items.map((item, idx) => ({
+        const usuarios = items.map((item, idx) => ({
           id: `user-${idx}`,
           fullName: `Usuario ${idx}`,
           email: `user${idx}@example.com`,
@@ -99,7 +99,7 @@ describe("Feature: issuer-profile-onboarding, Property 4: Botão FileText aparec
           city: "Fortaleza",
           status: "Ativo",
           localLastLogin: "-",
-        }));
+        })) as unknown as Usuario[];
 
         mockedUseFetchUsers.mockReturnValue({
           usuarios,

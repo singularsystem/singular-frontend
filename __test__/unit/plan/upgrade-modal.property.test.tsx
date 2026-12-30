@@ -18,7 +18,7 @@ describe('Feature: modulo-3-3-frontend-gating, Property 16 & Exemplos de Upgrade
     fc.assert(
       fc.property(
         fc.oneof(
-          fc.webUrl({ validTargets: ['http', 'https'] }),
+          fc.webUrl({ validSchemes: ['http', 'https'] }),
           fc.constant(''),
           fc.constant('ftp://files.example.com'),
           fc.constant('not-a-url'),

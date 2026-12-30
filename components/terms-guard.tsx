@@ -12,6 +12,8 @@ const ALLOW_ROUTES_PREFIX = [
   "/recuperar-senha",
   "/validar",
   "/termo",
+  "/privacidade",
+  "/cookies",
   "/primeiro-acesso",
   "/public",
   "/admin",
@@ -26,9 +28,16 @@ export function TermsGuard({ children }: { children: React.ReactNode }) {
   const [blocked, setBlocked] = useState(false);
 
   const lastCheckKey = useRef<string>("");
+  const lastTokenRef = useRef<string | null>(null);
   const acceptedCache = useRef<boolean | null>(null); // cache em memória
 
   useEffect(() => {
+    if (lastTokenRef.current !== (token ?? null)) {
+      acceptedCache.current = null;
+      lastCheckKey.current = "";
+      lastTokenRef.current = token ?? null;
+    }
+
     if (authLoading) return;
 
     // rotas liberadas (incluindo a Landing Page na raiz "/")

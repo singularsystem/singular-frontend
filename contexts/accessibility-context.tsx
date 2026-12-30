@@ -139,6 +139,31 @@ export function AccessibilityProvider({
     }
   };
 
+  // Atalho global Alt + T para ler texto selecionado e Esc para parar
+  useEffect(() => {
+    if (!textToSpeechEnabled) return;
+
+    const handleTtsKeyDown = (e: KeyboardEvent) => {
+      if (e.altKey && e.key.toLowerCase() === "t") {
+        const selectedText = window.getSelection()?.toString().trim();
+        if (selectedText && "speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(selectedText);
+          utterance.lang = "pt-BR";
+          window.speechSynthesis.speak(utterance);
+          e.preventDefault();
+        }
+      }
+
+      if (e.key === "Escape" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+
+    window.addEventListener("keydown", handleTtsKeyDown);
+    return () => window.removeEventListener("keydown", handleTtsKeyDown);
+  }, [textToSpeechEnabled]);
+
   return (
     <AccessibilityContext.Provider
       value={{

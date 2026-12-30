@@ -2,6 +2,7 @@
 export const dynamic = "force-dynamic";
 
 import { Badge } from "@/components/ui/badge";
+import { buildAuthHeaders } from "@/lib/auth-headers";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -80,7 +81,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 export default function Usuarios() {
-  const defaultNewUserPassword = "user123!";
   const router = useRouter();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
@@ -134,8 +134,8 @@ export default function Usuarios() {
   const [formData, setFormData] = useState<FormDataType>({
     fullName: "",
     email: "",
-    password: defaultNewUserPassword,
-    confirmPassword: defaultNewUserPassword,
+    password: "",
+    confirmPassword: "",
     sex: "",
     phoneNumber: "",
     dateOfBirth: "",
@@ -268,10 +268,10 @@ export default function Usuarios() {
     try {
       const response = await fetch(`${apiUrl}/api/v1/users/register`, {
         method: "POST",
-        headers: {
+        credentials: "include",
+        headers: buildAuthHeaders(token, {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        }),
         body: JSON.stringify(formData),
       });
 
@@ -293,8 +293,8 @@ export default function Usuarios() {
         setFormData({
           fullName: "",
           email: "",
-          password: defaultNewUserPassword,
-          confirmPassword: defaultNewUserPassword,
+          password: "",
+          confirmPassword: "",
           phoneNumber: "",
           sex: "",
           dateOfBirth: "",
@@ -359,10 +359,10 @@ export default function Usuarios() {
 
       const response = await fetch(`${apiUrl}/api/v1/users`, {
         method: "PUT",
-        headers: {
+        credentials: "include",
+        headers: buildAuthHeaders(token, {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        }),
         body: JSON.stringify(payload),
       });
 
@@ -440,10 +440,10 @@ export default function Usuarios() {
     try {
       const response = await fetch(`${apiUrl}/api/v1/users/reset-password`, {
         method: "PUT",
-        headers: {
+        credentials: "include",
+        headers: buildAuthHeaders(token, {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        }),
         body: JSON.stringify(formData),
       });
 
@@ -515,10 +515,10 @@ export default function Usuarios() {
       try {
         const response = await fetch(`${apiUrl}/api/v1/users/${selectedId}`, {
           method: "DELETE",
-          headers: {
+          credentials: "include",
+          headers: buildAuthHeaders(token, {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
+          }),
         });
 
         if (!response.ok) {
@@ -570,9 +570,8 @@ export default function Usuarios() {
     try {
       const response = await fetch(`${apiUrl}/api/v1/users/template/xls`, {
         method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: "include",
+        headers: buildAuthHeaders(token),
       });
 
       if (!response.ok) {
@@ -687,9 +686,8 @@ export default function Usuarios() {
 
       const response = await fetch(`${apiUrl}/api/v1/users/import/xls`, {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: "include",
+        headers: buildAuthHeaders(token),
         body: payload,
       });
 
@@ -704,7 +702,7 @@ export default function Usuarios() {
       const importResult: ResultadoImportacaoUsuarios = {
         createdCount: result.data?.createdCount ?? 0,
         failedCount: result.data?.failedCount ?? 0,
-        defaultPassword: result.data?.defaultPassword ?? defaultNewUserPassword,
+        defaultPassword: result.data?.defaultPassword,
         successfulUsers: Array.isArray(result.data?.successfulUsers)
           ? result.data.successfulUsers
           : [],

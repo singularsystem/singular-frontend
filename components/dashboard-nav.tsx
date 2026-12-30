@@ -302,7 +302,9 @@ export function DashboardNav({
         className={cn(
           "bg-brand-navy text-white flex flex-col transition-all duration-300 ease-in-out",
           "fixed inset-y-0 left-0 z-50 w-[280px] max-w-[85vw]",
-          mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full",
+          mobileOpen
+            ? "translate-x-0 shadow-2xl visible"
+            : "-translate-x-full invisible lg:visible",
           "lg:static lg:translate-x-0 lg:flex-shrink-0 lg:shadow-none",
           isCollapsed ? "lg:w-20" : "lg:w-72",
         )}

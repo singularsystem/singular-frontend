@@ -1,3 +1,4 @@
+import { buildAuthHeaders } from "@/lib/auth-headers";
 import { ActiveTermStatusResponse, TermResponse } from "@/types/term";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL;
@@ -9,7 +10,8 @@ export async function fetchActiveTerm(
   const res = await fetch(
     `${apiUrl}/api/v1/terms/active?key=${encodeURIComponent(key)}`,
     {
-      headers: { Authorization: `Bearer ${token}` },
+      credentials: "include",
+      headers: buildAuthHeaders(token),
       cache: "no-store",
     },
   );
@@ -25,7 +27,8 @@ export async function fetchActiveTermStatus(
   const res = await fetch(
     `${apiUrl}/api/v1/terms/active/status?key=${encodeURIComponent(key)}`,
     {
-      headers: { Authorization: `Bearer ${token}` },
+      credentials: "include",
+      headers: buildAuthHeaders(token),
       cache: "no-store",
     },
   );
@@ -42,10 +45,10 @@ export async function acceptActiveTerm(
     `${apiUrl}/api/v1/terms/active/accept?key=${encodeURIComponent(key)}`,
     {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
+      credentials: "include",
+      headers: buildAuthHeaders(token, {
         "Content-Type": "application/json",
-      },
+      }),
       body: JSON.stringify({ accepted: true }),
     },
   );

@@ -1,7 +1,7 @@
 import type { SubscriptionStatus } from '../plan/SubscriptionStatus';
 
 export const DASHBOARD_TEXTS = {
-  title: 'Dashboard',
+  title: 'Painel Geral',
   emptyPrivate: 'Ainda não há dados para exibir. Cadastre alunos para começar.',
   tabs: {
     overview: 'Visão Geral',
@@ -20,19 +20,19 @@ export const DASHBOARD_TEXTS = {
     loadingUsers: 'Carregando contador de usuários...',
   },
   pdf: {
-    reportTitle: 'Relatório do Dashboard',
-    ownerLabel: 'Titular',
+    reportTitle: 'Relatório do Painel Geral',
+    ownerLabel: 'Responsável',
     schoolLabel: 'Escola',
     summaryTitles: {
       resumo_total_alunos: 'Total de alunos',
-      resumo_aee: 'Alunos com Deficiências/AEE',
+      resumo_aee: 'Alunos em Atendimento Especializado (AEE)',
       resumo_transtornos: 'Alunos com Transtornos',
       resumo_relatorios_bio: 'Relatórios biopsicossociais',
       resumo_estudos_caso: 'Estudos de caso',
-      resumo_escolas: 'Escolas (AEE)',
-      resumo_total_municipios: 'Total alunos (municípios configurados)',
+      resumo_escolas: 'Escolas com Atendimento Especializado',
+      resumo_total_municipios: 'Total de alunos previstos nos municípios',
       resumo_comparativo: 'Comparativo',
-      resumo_cobertura_municipio: 'Cobertura do município',
+      resumo_cobertura_municipio: 'Alcance no município',
     },
     sectionTitles: {
       genero: 'Distribuição por gênero',
@@ -41,21 +41,21 @@ export const DASHBOARD_TEXTS = {
       idade: 'Alunos por idade',
       porEscola: 'Alunos por escola',
       porMunicipio: 'Alunos por município',
-      totalConfiguradoPorMunicipio: 'Total configurado por município',
+      totalConfiguradoPorMunicipio: 'Total previsto por município',
       cadastrosTotaisPorMes: 'Cadastros totais por mês',
-      cadastrosAeePorMes: 'Cadastros AEE por mês',
+      cadastrosAeePorMes: 'Cadastros em Atendimento Especializado (AEE) por mês',
       relatoriosPorMes: 'Relatórios por mês',
       profissionais: 'Profissionais por área',
       relatoriosRecentes: 'Relatórios Recentes',
     },
   },
   toasts: {
-    statsError: 'Erro ao buscar estatisticas',
+    statsError: 'Erro ao buscar estatísticas',
     citiesError: 'Erro ao buscar cidades',
     schoolsError: 'Erro ao buscar escolas',
     citiesEmpty: 'Lista de cidades não foi encontrada',
     schoolsEmpty: 'Lista de escolas não foi encontrada',
-    statsEmptyTitle: 'Estatisticas não foram encontradas',
+    statsEmptyTitle: 'Estatísticas não foram encontradas',
     statsEmptyDescription: 'Por favor, cadastre alguma escola!',
   },
 } as const;

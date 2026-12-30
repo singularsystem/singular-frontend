@@ -1,4 +1,5 @@
 import { env } from "@/source/infrastructure/common/config/env";
+import { buildAuthHeaders } from "@/lib/auth-headers";
 import type {
   ApiResponseEnvelope,
   CompleteFirstAccessErrorData,
@@ -100,6 +101,7 @@ export class FirstAccessRepositoryImpl implements IFirstAccessRepository {
     try {
       const response = await this.fetchImpl(this.buildUrl(path), {
         method,
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
           ...extraHeaders,
@@ -249,7 +251,7 @@ export class FirstAccessRepositoryImpl implements IFirstAccessRepository {
     const { response, timeout, networkError } = await this.postJsonWithTimeout(
       "/api/v1/users/reset-password",
       dto,
-      { Authorization: `Bearer ${token}` },
+      buildAuthHeaders(token),
       "PUT"
     );
 
@@ -304,10 +306,10 @@ export class FirstAccessRepositoryImpl implements IFirstAccessRepository {
     try {
       const response = await this.fetchImpl(this.buildUrl("/api/v1/users/me"), {
         method: "GET",
-        headers: {
+        credentials: "include",
+        headers: buildAuthHeaders(token, {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        }),
         signal: controller.signal,
       });
 

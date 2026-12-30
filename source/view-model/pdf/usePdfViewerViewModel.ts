@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
+import { buildAuthHeaders } from "@/lib/auth-headers";
 import { useSecureFetch } from "@/hooks/useSecureFetch";
 
 export function usePdfViewerViewModel(documentId: string, initialIsOpen = false) {
@@ -23,10 +24,7 @@ export function usePdfViewerViewModel(documentId: string, initialIsOpen = false)
 
       try {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || "";
-        const headers: Record<string, string> = {};
-        if (token) {
-          headers.Authorization = `Bearer ${token}`;
-        }
+        const headers = buildAuthHeaders(token);
 
         const res = await secureFetch(`${apiUrl}/api/v1/documents/${documentId}/pdf?profile=${profile}`, {
           method: "GET",
@@ -81,7 +79,7 @@ export function usePdfViewerViewModel(documentId: string, initialIsOpen = false)
 
   const handleOpenInNewTab = useCallback(() => {
     if (!blobUrl) return;
-    window.open(blobUrl, "_blank");
+    window.open(blobUrl, "_blank", "noopener,noreferrer");
   }, [blobUrl]);
 
   useEffect(() => {

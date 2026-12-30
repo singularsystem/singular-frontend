@@ -21,7 +21,7 @@ describe("GeracaoLivroViewModel Polling e Fluxo de Rascunho (Task 9.5)", () => {
           return { status: "PROCESSING" as const, progress: 20, current_step: "Texto" };
         }
         return {
-          status: "COMPLETED",
+          status: "COMPLETED" as const,
           progress: 100,
           current_step: "Concluído",
           pdf_url: "https://neckbook.com/livro.pdf",
@@ -53,7 +53,7 @@ describe("GeracaoLivroViewModel Polling e Fluxo de Rascunho (Task 9.5)", () => {
     const mockRepo: INeckbookBooksRepository = {
       generate: jest.fn(),
       getJobStatus: jest.fn(async () => ({
-        status: "FAILED",
+        status: "FAILED" as const,
         progress: 50,
         current_step: "Erro",
         error_message: "Falha na renderização do PDF",
@@ -75,7 +75,7 @@ describe("GeracaoLivroViewModel Polling e Fluxo de Rascunho (Task 9.5)", () => {
     const mockRepo: INeckbookBooksRepository = {
       generate: jest.fn(),
       getJobStatus: jest.fn(async () => ({
-        status: "AWAITING_TEACHER_REVIEW",
+        status: "AWAITING_TEACHER_REVIEW" as const,
         progress: 50,
         current_step: "Aguardando revisão",
       })),
@@ -103,7 +103,7 @@ describe("GeracaoLivroViewModel Polling e Fluxo de Rascunho (Task 9.5)", () => {
           throw new Error("Conexão instável momentânea");
         }
         return {
-          status: "COMPLETED",
+          status: "COMPLETED" as const,
           progress: 100,
           current_step: "Pronto",
         };
@@ -163,7 +163,7 @@ describe("GeracaoLivroViewModel Polling e Fluxo de Rascunho (Task 9.5)", () => {
       generate: jest.fn(),
       getJobStatus: jest.fn(async () => {
         getStatusCalls++;
-        return { status: "COMPLETED", progress: 100, current_step: "Final" };
+        return { status: "COMPLETED" as const, progress: 100, current_step: "Final" };
       }),
       getDraft: jest.fn(),
       saveDraft: jest.fn(),

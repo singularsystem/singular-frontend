@@ -9,6 +9,9 @@ const ALLOWED_ROUTES_PREFIX = [
   "/cadastro",
   "/recuperar-senha",
   "/validar",
+  "/termo",
+  "/privacidade",
+  "/cookies",
   "/primeiro-acesso",
   "/public",
 ];

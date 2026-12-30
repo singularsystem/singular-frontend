@@ -1,5 +1,6 @@
 "use client";
 export const dynamic = "force-dynamic";
+import { buildAuthHeaders, COOKIE_SESSION_TOKEN } from "@/lib/auth-headers";
 import { AuthUser } from "@/types/usuario";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -19,22 +20,41 @@ interface AuthContextType {
   isLoading: boolean;
   login: (token: string, expirationIso: string, userData: AuthUser) => void;
   logout: () => void;
-  fetchUser: (token: string) => Promise<boolean>;
+  fetchUser: (token?: string | null) => Promise<boolean>;
   setupAutoLogout: (expirationTs: number) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function clearLegacyTokenStorage() {
+  try {
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("tokenExpiration");
+  } catch {
+    // Ignore storage errors in restricted contexts
+  }
+}
+
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [isMounted, setIsMounted] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
   const pathname = usePathname() ?? "";
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
+  const isMountedRef = useRef(false);
+  const tokenRef = useRef<string | null>(null);
+  const pathnameRef = useRef(pathname);
   const logoutTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    tokenRef.current = token;
+  }, [token]);
+
+  useEffect(() => {
+    pathnameRef.current = pathname;
+  }, [pathname]);
 
   const logout = useCallback(async () => {
     if (logoutTimerRef.current) {
@@ -42,48 +62,55 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       logoutTimerRef.current = null;
     }
 
+    const currentToken = tokenRef.current;
+
     try {
-      if (token) {
-        const response = await fetch(`${apiUrl}/api/v1/users/logout`, {
-          method: "POST",
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!response.ok) console.warn("API logout falhou");
-      }
+      await fetch(`${apiUrl}/api/v1/users/logout`, {
+        method: "POST",
+        credentials: "include",
+        headers: buildAuthHeaders(currentToken),
+      });
     } catch (error) {
       console.error("Logout error:", error);
     } finally {
-      localStorage.removeItem("authToken");
-      localStorage.removeItem("tokenExpiration");
+      clearLegacyTokenStorage();
+      try {
+        sessionStorage.clear();
+      } catch {
+        // Ignore storage errors in restricted contexts
+      }
       setToken(null);
       setUser(null);
+      const currentPath = pathnameRef.current;
       const isPublicRoute =
-        pathname === "/" ||
-        pathname.startsWith("/login") ||
-        pathname.startsWith("/cadastro") ||
-        pathname.startsWith("/primeiro-acesso") ||
-        pathname.startsWith("/recuperar-senha") ||
-        pathname.startsWith("/validar");
-      if (isMounted && !isPublicRoute) {
+        currentPath === "/" ||
+        currentPath.startsWith("/login") ||
+        currentPath.startsWith("/cadastro") ||
+        currentPath.startsWith("/primeiro-acesso") ||
+        currentPath.startsWith("/recuperar-senha") ||
+        currentPath.startsWith("/validar") ||
+        currentPath.startsWith("/termo") ||
+        currentPath.startsWith("/privacidade") ||
+        currentPath.startsWith("/cookies");
+      if (isMountedRef.current && !isPublicRoute) {
         router.push("/login");
       }
     }
-  }, [apiUrl, token, isMounted, pathname, router]);
+  }, [apiUrl, router]);
 
   const fetchUser = useCallback(
-    async (currentAuthToken: string) => {
+    async (currentAuthToken?: string | null) => {
       try {
         const response = await fetch(`${apiUrl}/api/v1/users/me`, {
           method: "GET",
-          headers: {
+          credentials: "include",
+          headers: buildAuthHeaders(currentAuthToken, {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${currentAuthToken}`,
-          },
+          }),
         });
 
         if (response.status === 401) {
-          localStorage.removeItem("authToken");
-          localStorage.removeItem("tokenExpiration");
+          clearLegacyTokenStorage();
           setToken(null);
           setUser(null);
           return false;
@@ -109,6 +136,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           lastLogin: result.data.lastLogin,
           status: result.data.status,
           mustChangePassword: result.data.mustChangePassword,
+          twoFactorEnabled: Boolean(result.data.twoFactorEnabled),
+          mfaSetupRequired: Boolean(result.data.mfaSetupRequired),
           localLastLogin: result.data.localLastLogin,
           formattedDateOfBirth: result.data.formattedDateOfBirth,
           planType: result.data.planType,
@@ -120,11 +149,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         return true;
       } catch (error) {
         console.error("Error fetching user:", error);
-        logout();
+        setToken(null);
+        setUser(null);
         return false;
       }
     },
-    [apiUrl, logout],
+    [apiUrl],
   );
 
   const setupAutoLogout = useCallback(
@@ -148,47 +178,45 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     [logout],
   );
 
+  const fetchUserRef = useRef(fetchUser);
   useEffect(() => {
-    setIsMounted(true);
-    const storedToken = localStorage.getItem("authToken");
-    const storedExp = localStorage.getItem("tokenExpiration");
+    fetchUserRef.current = fetchUser;
+  }, [fetchUser]);
 
+  useEffect(() => {
+    isMountedRef.current = true;
+    clearLegacyTokenStorage();
+
+    let cancelled = false;
     const initializeAuth = async () => {
-      if (storedToken && storedExp) {
-        const expTs = Number(storedExp);
-        if (expTs > Date.now()) {
-          const success = await fetchUser(storedToken);
-          if (success) {
-            setToken(storedToken);
-            setupAutoLogout(expTs);
-          }
-        } else {
-          logout();
+      const success = await fetchUserRef.current(null);
+      if (!cancelled) {
+        if (success) {
+          setToken(COOKIE_SESSION_TOKEN);
         }
+        setIsLoading(false);
       }
-      setIsLoading(false);
     };
 
     initializeAuth();
     return () => {
-      setIsMounted(false);
+      cancelled = true;
+      isMountedRef.current = false;
       if (logoutTimerRef.current) clearTimeout(logoutTimerRef.current);
     };
-  }, [fetchUser, logout, setupAutoLogout]);
+  }, []);
 
-  const login = (
-    newToken: string,
-    expirationIso: string,
-    userData: AuthUser,
-  ) => {
-    const expTs = new Date(expirationIso).getTime();
-    localStorage.setItem("authToken", newToken);
-    localStorage.setItem("tokenExpiration", String(expTs));
-    setToken(newToken);
-    setUser(userData);
-    setupAutoLogout(expTs);
-    fetchUser(newToken);
-  };
+  const login = useCallback(
+    (newToken: string, expirationIso: string, userData: AuthUser) => {
+      clearLegacyTokenStorage();
+      const expTs = new Date(expirationIso).getTime();
+      setToken(newToken || COOKIE_SESSION_TOKEN);
+      setUser(userData);
+      setupAutoLogout(expTs);
+      fetchUser(newToken);
+    },
+    [fetchUser, setupAutoLogout],
+  );
 
   const isAuthenticated = Boolean(token);
 

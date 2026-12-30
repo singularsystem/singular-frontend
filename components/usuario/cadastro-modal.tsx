@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useAuth } from "@/contexts/auth-context";
+import { buildAuthHeaders } from "@/lib/auth-headers";
 import { useFetchCitiesByUf } from "@/hooks/useFetchCitiesByUf";
 import { useFetchSchoolsByCity } from "@/hooks/useFetchSchools";
 import { estados, roleLabels } from "@/lib/constants";
@@ -47,11 +48,8 @@ export function CadastroUsuarioModal({
   formData,
   setFormData,
 }: CadastroUsuarioModalProps) {
-  const defaultNewUserPassword = "user123!";
   const [scrollIndicator, setScrollIndicator] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [filteredRoles, setFilteredRoles] = useState<string[]>([]);
   const { user, token } = useAuth();
@@ -70,8 +68,8 @@ export function CadastroUsuarioModal({
   const [initialFormData, setInitialFormData] = useState<FormDataType>({
     fullName: "",
     email: "",
-    password: defaultNewUserPassword,
-    confirmPassword: defaultNewUserPassword,
+    password: "",
+    confirmPassword: "",
     sex: "",
     phoneNumber: "",
     dateOfBirth: "",
@@ -174,8 +172,6 @@ export function CadastroUsuarioModal({
   useEffect(() => {
     if (!open) {
       setFormData(initialFormData);
-      setShowPassword(false);
-      setShowConfirmPassword(false);
       setEmailTouched(false);
       setIsCheckingEmail(false);
       setIsEmailAvailable(null);
@@ -220,16 +216,6 @@ export function CadastroUsuarioModal({
 
     if (emailTouched && isEmailAvailable === false) {
       alert("Este email já está cadastrado. Por favor, use outro.");
-      return;
-    }
-
-    if (formData.password.length < 6) {
-      alert("A senha precisa ter no mínimo 6 caracteres");
-      return;
-    }
-
-    if (formData.password != formData.confirmPassword) {
-      alert("Senhas não coincidem");
       return;
     }
 
@@ -286,9 +272,8 @@ export function CadastroUsuarioModal({
           `${apiUrl}/api/v1/users/email-availability?email=${encodeURIComponent(email)}`,
           {
             signal: controller.signal,
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
+            credentials: "include",
+            headers: buildAuthHeaders(token),
           },
         );
 
@@ -377,64 +362,8 @@ export function CadastroUsuarioModal({
                 )}
               </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-              <div className="space-y-2">
-                <Label htmlFor="password">Senha</Label>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    type={showPassword ? "text" : "password"}
-                    autoComplete="new-password"
-                    placeholder="Senha padrão"
-                    className="mb-4 pr-10"
-                    readOnly
-                    required
-                  ></Input>
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Senha padrão dos novos usuários: <strong>user123!</strong>
-                </p>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="confirmPassword">Confirmar Senha</Label>
-                <div className="relative">
-                  <Input
-                    id="confirmPassword"
-                    value={formData.confirmPassword}
-                    onChange={handleChange}
-                    type={showConfirmPassword ? "text" : "password"}
-                    autoComplete="new-password"
-                    placeholder="Senha padrão"
-                    className="mb-4 pr-10"
-                    readOnly
-                    required
-                  ></Input>
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
-                  >
-                    {showConfirmPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
+            <div className="mb-6 rounded-md border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+              O usuário receberá um e-mail com um link seguro de primeiro acesso para definir sua própria senha.
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               <div className="space-y-2">

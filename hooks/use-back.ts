@@ -1,6 +1,7 @@
 "use client";
 
 import { useLastRoute } from "@/contexts/navigation-context";
+import { validateNextSafe } from "@/source/view-model/login/validateNextSafe";
 import { useRouter } from "next/navigation";
 
 export function useBack(fallback = "/") {
@@ -9,10 +10,13 @@ export function useBack(fallback = "/") {
 
   return () => {
     const sp = new URLSearchParams(window.location.search);
-    const returnTo = sp.get("returnTo");
+    const safeReturnTo = validateNextSafe(sp.get("returnTo"));
+    if (safeReturnTo) return router.push(safeReturnTo);
 
-    if (returnTo) return router.push(returnTo);
-    if (lastRoute) return router.push(lastRoute);
-    return router.push(fallback);
+    const safeLastRoute = validateNextSafe(lastRoute);
+    if (safeLastRoute) return router.push(safeLastRoute);
+
+    const safeFallback = validateNextSafe(fallback) ?? "/";
+    return router.push(safeFallback);
   };
 }

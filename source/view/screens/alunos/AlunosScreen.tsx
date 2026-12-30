@@ -160,7 +160,7 @@ export function AlunosScreen() {
   };
 
   return (
-    <main className="flex-1 p-3 sm:p-6 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] min-w-0">
+    <div className="flex-1 p-3 sm:p-6 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] min-w-0">
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-brand-navy break-words">
@@ -211,6 +211,7 @@ export function AlunosScreen() {
             className="flex items-center gap-2"
             onClick={() => {
               const win = window.open("", "_blank");
+    if (win) win.opener = null;
               if (!win) {
                 alert("Pop-up bloqueado pelo navegador. Permita pop-ups para este site.");
                 return;
@@ -294,12 +295,19 @@ export function AlunosScreen() {
         </div>
       </div>
 
-      {/* Visão em cartões para celular */}
-      <div className="md:hidden space-y-3">
-        {listState.isLoading ? (
-          <div className="text-center py-8 text-sm text-muted-foreground">Carregando alunos...</div>
-        ) : listState.alunos.length > 0 ? (
-          listState.alunos.map((aluno) => (
+      {listState.isLoading ? (
+        <div role="status" className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+          Carregando alunos...
+        </div>
+      ) : listState.alunos.length === 0 ? (
+        <div role="status" className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+          Nenhum aluno encontrado.
+        </div>
+      ) : (
+        <>
+          {/* Visão em cartões para celular */}
+          <div className="md:hidden space-y-3">
+            {listState.alunos.map((aluno) => (
             <div
               key={aluno.id}
               className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm space-y-3"
@@ -365,121 +373,111 @@ export function AlunosScreen() {
                     </Button>
                   </>
                 )}
+                </div>
               </div>
-            </div>
-          ))
-        ) : (
-          <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-            Nenhum aluno encontrado.
+            ))}
           </div>
-        )}
-      </div>
 
-      <div className="hidden md:block rounded-md border overflow-x-auto">
-        <Table className="w-full min-w-[900px]">
-          <TableHeader>
-            <TableRow>
-              <TableHead>Nome</TableHead>
-              <TableHead>Data de Nascimento</TableHead>
-              <TableHead>Escola</TableHead>
-              <TableHead>Série</TableHead>
-              <TableHead>Município</TableHead>
-              <TableHead>Estado</TableHead>
-              <TableHead className="w-[150px] text-center text-brand-navy font-bold">Ações</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {listState.isLoading ? (
-              <AlunosTableSkeleton />
-            ) : listState.alunos.length > 0 ? (
-              listState.alunos.map((aluno) => (
-                <TableRow key={aluno.id}>
-                  <TableCell className="font-medium text-brand-navy">{aluno.fullName}</TableCell>
-                  <TableCell className="text-gray-800">{aluno.dataNascimento}</TableCell>
-                  <TableCell className="text-gray-800">{formatOptionalText(aluno.schoolName)}</TableCell>
-                  <TableCell className="text-gray-800">{formatOptionalText(aluno.serie)}</TableCell>
-                  <TableCell className="text-gray-800">{formatOptionalText(aluno.city)}</TableCell>
-                  <TableCell className="text-gray-800">{formatOptionalText(aluno.state)}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center justify-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-blue-600 hover:text-blue-800 hover:bg-blue-50"
-                        onClick={() => router.push(`/alunos/${aluno.id}`)}
-                        title="Visualizar"
-                      >
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                      {alunosWrite.canWrite && (
-                        <>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className={`h-8 w-8 text-amber-600 hover:text-amber-800 hover:bg-amber-50 ${
-                              !alunosWrite.canEditOrRemove
-                                ? "opacity-50 cursor-not-allowed"
-                                : ""
-                            }`}
-                            onClick={() =>
-                              alunosWrite.canEditOrRemove &&
-                              router.push(`/alunos/${aluno.id}/editar`)
-                            }
-                            disabled={!alunosWrite.canEditOrRemove}
-                            title={
-                              !alunosWrite.canEditOrRemove
-                                ? alunosWrite.editDisabledReason
-                                : "Editar"
-                            }
-                            aria-describedby={
-                              !alunosWrite.canEditOrRemove
-                                ? `editar-${aluno.id}-disabled`
-                                : undefined
-                            }
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className={`h-8 w-8 text-red-600 hover:text-red-800 hover:bg-red-50 ${
-                              !alunosWrite.canEditOrRemove
-                                ? "opacity-50 cursor-not-allowed"
-                                : ""
-                            }`}
-                            onClick={() =>
-                              alunosWrite.canEditOrRemove && handleRemove(aluno.id)
-                            }
-                            disabled={!alunosWrite.canEditOrRemove}
-                            title={
-                              !alunosWrite.canEditOrRemove
-                                ? alunosWrite.editDisabledReason
-                                : "Excluir"
-                            }
-                            aria-describedby={
-                              !alunosWrite.canEditOrRemove
-                                ? `excluir-${aluno.id}-disabled`
-                                : undefined
-                            }
-                          >
-                            <Trash className="h-4 w-4" />
-                          </Button>
-                        </>
-                      )}
-                    </div>
-                  </TableCell>
+          <div className="hidden md:block rounded-md border overflow-x-auto">
+            <Table className="w-full min-w-[900px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nome</TableHead>
+                  <TableHead>Data de Nascimento</TableHead>
+                  <TableHead>Escola</TableHead>
+                  <TableHead>Série</TableHead>
+                  <TableHead>Município</TableHead>
+                  <TableHead>Estado</TableHead>
+                  <TableHead className="w-[150px] text-center text-brand-navy font-bold">Ações</TableHead>
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={7} className="h-24 text-center">
-                  Nenhum aluno encontrado.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+              </TableHeader>
+              <TableBody>
+                {listState.alunos.map((aluno) => (
+                  <TableRow key={aluno.id}>
+                    <TableCell className="font-medium text-brand-navy">{aluno.fullName}</TableCell>
+                    <TableCell className="text-gray-800">{aluno.dataNascimento}</TableCell>
+                    <TableCell className="text-gray-800">{formatOptionalText(aluno.schoolName)}</TableCell>
+                    <TableCell className="text-gray-800">{formatOptionalText(aluno.serie)}</TableCell>
+                    <TableCell className="text-gray-800">{formatOptionalText(aluno.city)}</TableCell>
+                    <TableCell className="text-gray-800">{formatOptionalText(aluno.state)}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center justify-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-blue-600 hover:text-blue-800 hover:bg-blue-50"
+                          onClick={() => router.push(`/alunos/${aluno.id}`)}
+                          title="Visualizar"
+                          aria-label={`Visualizar ${aluno.fullName}`}
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                        {alunosWrite.canWrite && (
+                          <>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className={`h-8 w-8 text-amber-600 hover:text-amber-800 hover:bg-amber-50 ${
+                                !alunosWrite.canEditOrRemove
+                                  ? "opacity-50 cursor-not-allowed"
+                                  : ""
+                              }`}
+                              onClick={() =>
+                                alunosWrite.canEditOrRemove &&
+                                router.push(`/alunos/${aluno.id}/editar`)
+                              }
+                              disabled={!alunosWrite.canEditOrRemove}
+                              title={
+                                !alunosWrite.canEditOrRemove
+                                  ? alunosWrite.editDisabledReason
+                                  : "Editar"
+                              }
+                              aria-label={`Editar ${aluno.fullName}`}
+                              aria-describedby={
+                                !alunosWrite.canEditOrRemove
+                                  ? `editar-${aluno.id}-disabled`
+                                  : undefined
+                              }
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className={`h-8 w-8 text-red-600 hover:text-red-800 hover:bg-red-50 ${
+                                !alunosWrite.canEditOrRemove
+                                  ? "opacity-50 cursor-not-allowed"
+                                  : ""
+                              }`}
+                              onClick={() =>
+                                alunosWrite.canEditOrRemove && handleRemove(aluno.id)
+                              }
+                              disabled={!alunosWrite.canEditOrRemove}
+                              title={
+                                !alunosWrite.canEditOrRemove
+                                  ? alunosWrite.editDisabledReason
+                                  : "Excluir"
+                              }
+                              aria-label={`Excluir ${aluno.fullName}`}
+                              aria-describedby={
+                                !alunosWrite.canEditOrRemove
+                                  ? `excluir-${aluno.id}-disabled`
+                                  : undefined
+                              }
+                            >
+                              <Trash className="h-4 w-4" />
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </>
+      )}
 
       {/* Paginação e Seletor de Page Size */}
       {totalPages > 0 && (
@@ -572,7 +570,7 @@ export function AlunosScreen() {
         currentFilters={listState.filters}
         onApply={setFilters}
       />
-    </main>
+    </div>
   );
 }
 

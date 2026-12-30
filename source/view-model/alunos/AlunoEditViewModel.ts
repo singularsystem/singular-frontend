@@ -1,4 +1,9 @@
-import { CreateAlunoDTO, UpdateAlunoDTO, validateStudentForm } from "../../model/entities/alunos/AlunoEntity";
+import {
+  CreateAlunoDTO,
+  UpdateAlunoDTO,
+  validateStudentForm,
+  ValidateStudentFormOptions,
+} from "../../model/entities/alunos/AlunoEntity";
 import { IAlunoRepository } from "../../model/repositories/alunos/IAlunoRepository";
 import { maskCPF, maskRG, maskSUSCard } from "@/lib/utils";
 
@@ -124,10 +129,10 @@ export class AlunoEditViewModel {
     });
   }
 
-  async submit() {
-    if (!this.state.id) return;
+  async submit(options?: ValidateStudentFormOptions): Promise<boolean> {
+    if (!this.state.id) return false;
 
-    const fieldErrors = validateStudentForm(this.state.formData);
+    const fieldErrors = validateStudentForm(this.state.formData, options);
     if (Object.keys(fieldErrors).length > 0) {
       const firstError = Object.values(fieldErrors)[0];
       this.updateState({
@@ -136,7 +141,7 @@ export class AlunoEditViewModel {
         error: firstError,
         isSuccess: false,
       });
-      return;
+      return false;
     }
 
     this.updateState({ isLoading: true, error: null, fieldErrors: {}, isSuccess: false });
@@ -154,11 +159,13 @@ export class AlunoEditViewModel {
       };
       await this.repository.updateAluno(payload);
       this.updateState({ isLoading: false, isSuccess: true });
+      return true;
     } catch (error) {
       this.updateState({
         isLoading: false,
         error: error instanceof Error ? error.message : "Erro ao atualizar aluno",
       });
+      return false;
     }
   }
 }

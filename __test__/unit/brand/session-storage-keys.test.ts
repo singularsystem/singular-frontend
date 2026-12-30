@@ -49,33 +49,33 @@ describe("sessionStorage keys migration (ipaags_ -> singular_)", () => {
 
     const alunosVm = new AlunosListViewModel(fakeRepo, fakeRepo);
     expect(() => alunosVm.restoreStateFromSession()).not.toThrow();
-    expect(alunosVm.state.currentPage).toBe(1);
-    expect(alunosVm.state.filters.searchTerm).toBe("");
+    expect((alunosVm as any).state.currentPage).toBe(1);
+    expect((alunosVm as any).state.filters.searchTerm).toBe("");
 
     const escolasVm = new EscolasListViewModel(fakeRepo);
     expect(() => escolasVm.restoreStateFromSession()).not.toThrow();
-    expect(escolasVm.state.currentPage).toBe(1);
-    expect(escolasVm.state.searchTerm).toBe("");
+    expect((escolasVm as any).state.currentPage).toBe(1);
+    expect((escolasVm as any).state.searchTerm).toBe("");
 
     const paeeVm = new PAEEListViewModel(fakeRepo);
     expect(() => paeeVm.restoreStateFromSession()).not.toThrow();
-    expect(paeeVm.state.currentPage).toBe(1);
-    expect(paeeVm.state.filters.searchTerm).toBe("");
+    expect((paeeVm as any).state.currentPage).toBe(1);
+    expect((paeeVm as any).state.filters.searchTerm).toBe("");
 
     const caseVm = new CaseStudiesTrackingViewModel(fakeRepo);
     expect(() => caseVm.restoreStateFromSession()).not.toThrow();
-    expect(caseVm.state.currentPage).toBe(1);
-    expect(caseVm.state.searchTerm).toBe("");
+    expect((caseVm as any).state.currentPage).toBe(1);
+    expect((caseVm as any).state.searchTerm).toBe("");
 
     const bioVm = new BiopsychosocialTrackingViewModel(fakeRepo);
     expect(() => bioVm.restoreStateFromSession()).not.toThrow();
-    expect(bioVm.state.currentPage).toBe(1);
-    expect(bioVm.state.searchTerm).toBe("");
+    expect((bioVm as any).state.currentPage).toBe(1);
+    expect((bioVm as any).state.searchTerm).toBe("");
 
     expect(SESSION_STORAGE_KEY).toBe("singular_neckbook_cotas_state");
     const cotasVm = new MunicipiosCotasViewModel(fakeRepo);
-    expect(cotasVm.state.currentPage).toBe(1);
-    expect(cotasVm.state.searchTerm).toBe("");
+    expect((cotasVm as any).state.currentPage).toBe(1);
+    expect((cotasVm as any).state.searchTerm).toBe("");
   });
 
   it("reads and restores state when singular_* keys are present", () => {
@@ -104,27 +104,27 @@ describe("sessionStorage keys migration (ipaags_ -> singular_)", () => {
 
     const alunosVm = new AlunosListViewModel(fakeRepo, fakeRepo);
     alunosVm.restoreStateFromSession();
-    expect(alunosVm.state.currentPage).toBe(5);
-    expect(alunosVm.state.filters.searchTerm).toBe("joao");
+    expect((alunosVm as any).state.currentPage).toBe(5);
+    expect((alunosVm as any).state.filters.searchTerm).toBe("joao");
 
     const escolasVm = new EscolasListViewModel(fakeRepo);
     escolasVm.restoreStateFromSession();
-    expect(escolasVm.state.currentPage).toBe(3);
-    expect(escolasVm.state.searchTerm).toBe("escola central");
+    expect((escolasVm as any).state.currentPage).toBe(3);
+    expect((escolasVm as any).state.searchTerm).toBe("escola central");
 
     const paeeVm = new PAEEListViewModel(fakeRepo);
     paeeVm.restoreStateFromSession();
-    expect(paeeVm.state.currentPage).toBe(4);
-    expect(paeeVm.state.filters.searchTerm).toBe("maria");
+    expect((paeeVm as any).state.currentPage).toBe(4);
+    expect((paeeVm as any).state.filters.searchTerm).toBe("maria");
 
     const caseVm = new CaseStudiesTrackingViewModel(fakeRepo);
     caseVm.restoreStateFromSession();
-    expect(caseVm.state.currentPage).toBe(2);
-    expect(caseVm.state.searchTerm).toBe("pedro");
+    expect((caseVm as any).state.currentPage).toBe(2);
+    expect((caseVm as any).state.searchTerm).toBe("pedro");
 
     const bioVm = new BiopsychosocialTrackingViewModel(fakeRepo);
     bioVm.restoreStateFromSession();
-    expect(bioVm.state.currentPage).toBe(6);
-    expect(bioVm.state.searchTerm).toBe("ana");
+    expect((bioVm as any).state.currentPage).toBe(6);
+    expect((bioVm as any).state.searchTerm).toBe("ana");
   });
 });

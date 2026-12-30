@@ -59,9 +59,8 @@ export function ImportacaoResultadoModal({
                   {result.createdCount}
                 </p>
                 <p className="text-sm text-green-700">
-                  usuário(s) criado(s) com a senha padrão `{
-                    result.defaultPassword
-                  }`
+                  usuário(s) criado(s) — link de primeiro acesso enviado por
+                  e-mail
                 </p>
               </div>
             </div>

@@ -16,6 +16,9 @@ const PUBLIC_ROUTES = [
   "/primeiro-acesso",
   "/recuperar-senha",
   "/recuperar-senha/redefinir",
+  "/termo",
+  "/privacidade",
+  "/cookies",
 ];
 
 export function LayoutWithSidebar({ children }: { children: React.ReactNode }) {
@@ -57,6 +60,12 @@ export function LayoutWithSidebar({ children }: { children: React.ReactNode }) {
   return (
     <AuthGuard>
       <div className="min-h-screen bg-gray-50 flex">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:rounded-md focus:bg-brand-navy focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+        >
+          Pular para o conteúdo principal
+        </a>
         <DashboardNav
           isCollapsed={sidebarCollapsed}
           onToggle={() => setSidebarCollapsed((prev) => !prev)}
@@ -69,7 +78,7 @@ export function LayoutWithSidebar({ children }: { children: React.ReactNode }) {
             onMenuToggle={() => setMobileMenuOpen((prev) => !prev)}
           />
           {isReadOnly && <PlanStatusBanner />}
-          <main id="main-content" className="p-2 sm:p-4 flex-1 min-w-0">
+          <main id="main-content" className="p-2 sm:p-4 pb-24 sm:pb-16 flex-1 min-w-0">
             {showBlockedScreen ? <PlanBlockedScreen status={status} /> : children}
           </main>
         </div>

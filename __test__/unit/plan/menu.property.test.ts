@@ -2,7 +2,8 @@ import * as fc from 'fast-check';
 import { MENU_ITEMS } from '@/components/dashboard-nav';
 import { canAccessFeature } from '@/source/view-model/plan/canAccessFeature';
 import { isAdmin } from '@/source/infrastructure/common/config/roles';
-import type { PlanType, SubscriptionStatus } from '@/types/usuario';
+import type { PlanType } from '@/source/model/entities/plan/PlanType';
+import type { SubscriptionStatus } from '@/source/model/entities/plan/SubscriptionStatus';
 
 describe('Feature: modulo-3-3-frontend-gating, Property 10: O menu é exatamente o conjunto de itens permitidos', () => {
   const ALL_ROLES = [

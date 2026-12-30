@@ -88,12 +88,12 @@ describe('Feature: modulo-3-3-frontend-gating, Tarefa 9.3: Aluno sem escola', ()
     it('deve exibir "(opcional)" para usuário com plano Standard', () => {
       mockUser = {
         id: 'user-std',
-        name: 'Prof Autonomo',
+        fullName: 'Prof Autonomo',
         email: 'autonomo@test.com',
         roles: ['Teacher', 'AutonomousProfessional'],
         planType: 'Standard',
         planStatus: 'Active',
-      };
+      } as any;
 
       render(<AlunoFormScreen />);
       const heading = screen.getByText(/Dados Escolares/i);
@@ -104,12 +104,12 @@ describe('Feature: modulo-3-3-frontend-gating, Tarefa 9.3: Aluno sem escola', ()
     it('deve exibir "(opcional)" para usuário com plano Empresa', () => {
       mockUser = {
         id: 'user-emp',
-        name: 'Admin Escola',
+        fullName: 'Admin Escola',
         email: 'escola@test.com',
         roles: ['SchoolAdmin'],
         planType: 'Empresa',
         planStatus: 'Active',
-      };
+      } as any;
 
       render(<AlunoFormScreen />);
       expect(screen.getByText('(opcional)')).not.toBeNull();
@@ -118,12 +118,12 @@ describe('Feature: modulo-3-3-frontend-gating, Tarefa 9.3: Aluno sem escola', ()
     it('NÃO deve exibir "(opcional)" para plano Público', () => {
       mockUser = {
         id: 'user-pub',
-        name: 'Prof Público',
+        fullName: 'Prof Público',
         email: 'publico@test.com',
         roles: ['Teacher'],
-        planType: 'Public',
+        planType: 'Publico',
         planStatus: 'Active',
-      };
+      } as any;
 
       render(<AlunoFormScreen />);
       expect(screen.queryByText('(opcional)')).toBeNull();
@@ -132,12 +132,12 @@ describe('Feature: modulo-3-3-frontend-gating, Tarefa 9.3: Aluno sem escola', ()
     it('NÃO deve exibir "(opcional)" para usuário Admin da plataforma', () => {
       mockUser = {
         id: 'user-adm',
-        name: 'Admin Master',
+        fullName: 'Admin Master',
         email: 'admin@test.com',
         roles: ['Admin'],
         planType: undefined,
         planStatus: undefined,
-      };
+      } as any;
 
       render(<AlunoFormScreen />);
       expect(screen.queryByText('(opcional)')).toBeNull();

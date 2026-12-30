@@ -13,6 +13,7 @@ import { toast } from "@/hooks/use-toast";
 import { renderTermTemplate } from "@/lib/term-template";
 import type { TermResponse } from "@/types/term";
 import DOMPurify from "dompurify";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
@@ -39,22 +40,19 @@ export default function TermoPage() {
   useEffect(() => {
     if (authLoading) return;
 
-    if (!token) {
-      router.push("/login");
-      return;
-    }
-
     (async () => {
       try {
         setLoading(true);
 
-        const status = await fetchActiveTermStatus(token, TERM_KEY);
-        if (status.hasAccepted) {
-          router.push("/"); // ou /dashboard
-          return;
+        if (token) {
+          const status = await fetchActiveTermStatus(token, TERM_KEY);
+          if (status.hasAccepted) {
+            router.push("/"); // ou /dashboard
+            return;
+          }
         }
 
-        const t = await fetchActiveTerm(token, TERM_KEY);
+        const t = await fetchActiveTerm(token ?? "", TERM_KEY);
         setTerm(t);
       } catch (err: any) {
         toast({
@@ -76,7 +74,7 @@ export default function TermoPage() {
 
     return renderTermTemplate(term.content, {
       NOME_COMPLETO: nome,
-      // CPF: cpf,
+      CPF: "",
     });
   }, [term, user]);
 
@@ -122,7 +120,11 @@ export default function TermoPage() {
         title: "Aceite registrado",
         description: "Você já pode utilizar o sistema.",
       });
-      router.push("/dashboard");
+      if (user?.mfaSetupRequired) {
+        router.push("/perfil?mfaSetup=1");
+      } else {
+        router.push("/dashboard");
+      }
     } catch (err: any) {
       toast({
         title: "Erro",
@@ -154,23 +156,43 @@ export default function TermoPage() {
             {contentNode}
           </div>
 
-          <div className="flex items-center gap-2">
-            <Checkbox
-              checked={checked}
-              onCheckedChange={(v) => setChecked(Boolean(v))}
-            />
-            <span className="text-sm">Li e concordo com o termo acima.</span>
-          </div>
+          {token ? (
+            <>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  checked={checked}
+                  onCheckedChange={(v) => setChecked(Boolean(v))}
+                />
+                <span className="text-sm">Li e concordo com o termo acima.</span>
+              </div>
 
-          <div className="flex gap-2">
-            <Button onClick={handleAccept} disabled={!checked || accepting}>
-              {accepting ? "Registrando..." : "Aceitar e continuar"}
-            </Button>
+              <div className="flex gap-2">
+                <Button onClick={handleAccept} disabled={!checked || accepting}>
+                  {accepting ? "Registrando..." : "Aceitar e continuar"}
+                </Button>
 
-            <Button variant="outline" onClick={async () => await logout()}>
-              Sair
-            </Button>
-          </div>
+                <Button variant="outline" onClick={async () => await logout()}>
+                  Sair
+                </Button>
+              </div>
+            </>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-3 text-sm pt-2 border-t">
+              <div className="flex flex-wrap gap-4">
+                <Link href="/privacidade" className="text-brand-link hover:underline">
+                  Política de Privacidade e DPO
+                </Link>
+                <Link href="/cookies" className="text-brand-link hover:underline">
+                  Política de Cookies
+                </Link>
+              </div>
+              <Link href="/login">
+                <Button variant="outline" size="sm">
+                  Entrar para aceitar
+                </Button>
+              </Link>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

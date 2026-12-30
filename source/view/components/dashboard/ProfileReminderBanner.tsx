@@ -26,8 +26,8 @@ export function ProfileReminderBanner({
             Complete seu perfil profissional
           </p>
           <p className="text-xs text-slate-600 leading-relaxed">
-            Cadastre seu nome de exibição, registro profissional e logotipo para
-            personalizar os cabeçalhos dos seus documentos.
+            Informe seu nome completo e dados profissionais para identificar
+            corretamente os documentos que você gerar.
           </p>
         </div>
       </div>

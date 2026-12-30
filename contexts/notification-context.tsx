@@ -1,5 +1,6 @@
 "use client";
 export const dynamic = "force-dynamic";
+import { buildAuthHeaders } from "@/lib/auth-headers";
 import { Notification, NotificationContextType } from "@/types/notificacao";
 import * as signalR from "@microsoft/signalr";
 import { createContext, useContext, useEffect, useState } from "react";
@@ -25,7 +26,8 @@ export function NotificationProvider({
     const fetchNotifications = async () => {
       try {
         const res = await fetch(`${apiUrl}/api/v1/notifications/${user.id}`, {
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: "include",
+          headers: buildAuthHeaders(token),
         });
         if (!res.ok) throw new Error("Erro ao buscar notificações");
         const result = await res.json();
@@ -47,7 +49,7 @@ export function NotificationProvider({
 
     const connection = new signalR.HubConnectionBuilder()
       .withUrl(`${apiUrl}/api/hub/notifications`, {
-        accessTokenFactory: () => token,
+        withCredentials: true,
       })
       .withAutomaticReconnect()
       .build();
@@ -73,7 +75,8 @@ export function NotificationProvider({
     try {
       await fetch(`${apiUrl}/api/v1/notifications/${id}/read`, {
         method: "PUT",
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: "include",
+        headers: buildAuthHeaders(token),
       });
       setNotifications((prev) =>
         prev.map((n) => (n.id === id ? { ...n, read: true } : n))
@@ -88,7 +91,8 @@ export function NotificationProvider({
     try {
       await fetch(`${apiUrl}/api/v1/notifications/read-all`, {
         method: "PUT",
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: "include",
+        headers: buildAuthHeaders(token),
       });
       setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
       setUnreadCount(0);

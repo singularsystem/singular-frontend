@@ -98,27 +98,56 @@ export function AlunoEditScreen({ id }: AlunoEditScreenProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await submit();
+    const ok = await submit({
+      requireAllFields: true,
+      requireSchool: !isPrivatePlan,
+    });
+    if (!ok) {
+      setTimeout(() => {
+        const firstInvalid = document.querySelector<HTMLElement>(
+          "#edicao-aluno-form [aria-invalid='true']",
+        );
+        if (firstInvalid) {
+          firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+          firstInvalid.focus({ preventScroll: true });
+        }
+      }, 50);
+    }
   };
 
   if (state.isFetching) {
     return (
-      <main className="flex-1 p-6 text-center">
+      <div className="flex-1 p-6 text-center">
         <p className="text-muted-foreground animate-pulse text-lg text-brand-navy">Carregando dados do aluno...</p>
-      </main>
+      </div>
     );
   }
 
+  const reqMark = (
+    <span className="text-red-600 ml-0.5" aria-hidden="true">
+      *
+    </span>
+  );
+  const errorCount = Object.keys(state.fieldErrors || {}).length;
+
   return (
-    <main className="flex-1 p-3 sm:p-6 max-w-5xl mx-auto w-full">
+    <div className="flex-1 p-3 sm:p-6 pb-24 sm:pb-12 max-w-5xl mx-auto w-full">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6 sm:mb-8">
         <div className="flex items-start sm:items-center gap-3">
-          <Button variant="ghost" size="icon" className="shrink-0" onClick={() => router.back()}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Voltar"
+            className="shrink-0"
+            onClick={() => router.back()}
+          >
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="min-w-0">
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-brand-navy break-words">Editar Aluno</h1>
-            <p className="text-sm sm:text-base text-muted-foreground">Atualize as informações do aluno abaixo.</p>
+            <p className="text-sm sm:text-base text-muted-foreground">
+              Atualize as informações abaixo. Campos marcados com <span className="text-red-600 font-semibold">*</span> são obrigatórios.
+            </p>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -136,7 +165,25 @@ export function AlunoEditScreen({ id }: AlunoEditScreenProps) {
         </div>
       </div>
 
-      <form id="edicao-aluno-form" onSubmit={handleSubmit} className="space-y-8">
+      {errorCount > 0 && (
+        <div
+          role="alert"
+          className="mb-6 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-900"
+        >
+          <p className="font-semibold">
+            {errorCount === 1
+              ? "Há 1 campo obrigatório ou inválido que precisa de atenção:"
+              : `Há ${errorCount} campos obrigatórios ou inválidos que precisam de atenção:`}
+          </p>
+          <ul className="mt-1 list-disc list-inside space-y-0.5 text-xs">
+            {Object.values(state.fieldErrors).map((msg, idx) => (
+              <li key={idx}>{msg}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <form id="edicao-aluno-form" noValidate onSubmit={handleSubmit} className="space-y-8">
         {/* Dados Pessoais */}
         <Card className="border-l-4 border-l-blue-600 shadow-sm">
           <CardHeader className="pb-4">
@@ -149,25 +196,34 @@ export function AlunoEditScreen({ id }: AlunoEditScreenProps) {
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <Label htmlFor="fullName">Nome Completo</Label>
+              <div className="space-y-2 min-w-0">
+                <Label htmlFor="fullName">Nome Completo{reqMark}</Label>
                 <Input
                   id="fullName"
                   placeholder="Nome completo do aluno"
                   value={state.formData.fullName}
                   onChange={(e) => updateField("fullName", e.target.value)}
+                  aria-invalid={Boolean(state.fieldErrors?.fullName)}
+                  aria-describedby={state.fieldErrors?.fullName ? "fullName-error" : undefined}
                   required
-                  className="h-10"
+                  className={`h-10 ${state.fieldErrors?.fullName ? "border-red-500 focus-visible:ring-red-500" : ""}`}
                 />
+                {state.fieldErrors?.fullName && (
+                  <p id="fullName-error" className="text-xs text-red-600">{state.fieldErrors.fullName}</p>
+                )}
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="sex">Sexo</Label>
+              <div className="space-y-2 min-w-0">
+                <Label htmlFor="sex">Sexo{reqMark}</Label>
                 <Select
                   key={state.formData.sex}
                   value={state.formData.sex}
                   onValueChange={(v) => updateField("sex", v)}
                 >
-                  <SelectTrigger id="sex" className="h-10">
+                  <SelectTrigger
+                    id="sex"
+                    aria-invalid={Boolean(state.fieldErrors?.sex)}
+                    className={`h-10 ${state.fieldErrors?.sex ? "border-red-500 focus:ring-red-500" : ""}`}
+                  >
                     <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
                   <SelectContent>
@@ -175,12 +231,15 @@ export function AlunoEditScreen({ id }: AlunoEditScreenProps) {
                     <SelectItem value="Feminino">Feminino</SelectItem>
                   </SelectContent>
                 </Select>
+                {state.fieldErrors?.sex && (
+                  <p id="sex-error" className="text-xs text-red-600">{state.fieldErrors.sex}</p>
+                )}
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="space-y-2">
-                <Label htmlFor="dateOfBirth">Data de Nascimento</Label>
+              <div className="space-y-2 min-w-0">
+                <Label htmlFor="dateOfBirth">Data de Nascimento{reqMark}</Label>
                 <Input
                   id="dateOfBirth"
                   type="date"
@@ -188,31 +247,38 @@ export function AlunoEditScreen({ id }: AlunoEditScreenProps) {
                   max={getTodayLocalDateString()}
                   value={state.formData.dateOfBirth || ""}
                   onChange={(e) => updateField("dateOfBirth", e.target.value)}
+                  aria-invalid={Boolean(state.fieldErrors?.dateOfBirth)}
+                  aria-describedby={state.fieldErrors?.dateOfBirth ? "dateOfBirth-error" : undefined}
                   required
                   className={`h-10 ${state.fieldErrors?.dateOfBirth ? "border-red-500 focus-visible:ring-red-500" : ""}`}
                 />
                 {state.fieldErrors?.dateOfBirth && (
-                  <p className="text-xs text-red-600">{state.fieldErrors.dateOfBirth}</p>
+                  <p id="dateOfBirth-error" className="text-xs text-red-600">{state.fieldErrors.dateOfBirth}</p>
                 )}
               </div>
-              <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="nameOfPersonResponsible">Nome dos Pais / Responsáveis</Label>
+              <div className="space-y-2 min-w-0 md:col-span-2">
+                <Label htmlFor="nameOfPersonResponsible">Nome dos Pais / Responsáveis{reqMark}</Label>
                 <Input
                   id="nameOfPersonResponsible"
                   placeholder="Nome dos pais ou responsáveis legais"
                   value={state.formData.nameOfPersonResponsible}
                   onChange={(e) => updateField("nameOfPersonResponsible", e.target.value)}
+                  aria-invalid={Boolean(state.fieldErrors?.nameOfPersonResponsible)}
+                  aria-describedby={state.fieldErrors?.nameOfPersonResponsible ? "nameOfPersonResponsible-error" : undefined}
                   required
-                  className="h-10"
+                  className={`h-10 ${state.fieldErrors?.nameOfPersonResponsible ? "border-red-500 focus-visible:ring-red-500" : ""}`}
                 />
+                {state.fieldErrors?.nameOfPersonResponsible && (
+                  <p id="nameOfPersonResponsible-error" className="text-xs text-red-600">{state.fieldErrors.nameOfPersonResponsible}</p>
+                )}
               </div>
             </div>
 
             <Separator className="my-4" />
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="space-y-2 md:col-span-1">
-                <Label htmlFor="state">Estado (Residência)</Label>
+              <div className="space-y-2 min-w-0 md:col-span-1">
+                <Label htmlFor="state">Estado (Residência){reqMark}</Label>
                 <Combobox
                   options={estados.map((estado) => ({ value: estado.nome, label: estado.nome }))}
                   value={state.formData.state}
@@ -223,9 +289,12 @@ export function AlunoEditScreen({ id }: AlunoEditScreenProps) {
                   placeholder="Selecione..."
                   searchPlaceholder="Buscar estado..."
                 />
+                {state.fieldErrors?.state && (
+                  <p id="state-error" className="text-xs text-red-600">{state.fieldErrors.state}</p>
+                )}
               </div>
-              <div className="space-y-2 md:col-span-1">
-                <Label htmlFor="city">Cidade (Residência)</Label>
+              <div className="space-y-2 min-w-0 md:col-span-1">
+                <Label htmlFor="city">Cidade (Residência){reqMark}</Label>
                 <Combobox
                   options={cities.map((city) => ({ value: city.nome, label: city.nome }))}
                   value={getMatchingCityName(state.formData.city, cities)}
@@ -234,29 +303,41 @@ export function AlunoEditScreen({ id }: AlunoEditScreenProps) {
                   placeholder={loadingCities ? "Carregando..." : "Selecione..."}
                   searchPlaceholder="Buscar cidade..."
                 />
+                {state.fieldErrors?.city && (
+                  <p id="city-error" className="text-xs text-red-600">{state.fieldErrors.city}</p>
+                )}
               </div>
-              <div className="space-y-2 md:col-span-1">
-                <Label htmlFor="address">Endereço Completo</Label>
+              <div className="space-y-2 min-w-0 md:col-span-1">
+                <Label htmlFor="address">Endereço Completo{reqMark}</Label>
                 <Input
                   id="address"
                   placeholder="Rua, número, bairro..."
                   value={state.formData.address}
                   onChange={(e) => updateField("address", e.target.value)}
+                  aria-invalid={Boolean(state.fieldErrors?.address)}
+                  aria-describedby={state.fieldErrors?.address ? "address-error" : undefined}
                   required
-                  className="h-10"
+                  className={`h-10 ${state.fieldErrors?.address ? "border-red-500 focus-visible:ring-red-500" : ""}`}
                 />
+                {state.fieldErrors?.address && (
+                  <p id="address-error" className="text-xs text-red-600">{state.fieldErrors.address}</p>
+                )}
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <Label htmlFor="skinColor">Cor da Pele</Label>
+              <div className="space-y-2 min-w-0">
+                <Label htmlFor="skinColor">Cor da Pele{reqMark}</Label>
                 <Select
                   key={state.formData.skinColor}
                   value={state.formData.skinColor}
                   onValueChange={(v) => updateField("skinColor", v)}
                 >
-                  <SelectTrigger id="skinColor" className="h-10">
+                  <SelectTrigger
+                    id="skinColor"
+                    aria-invalid={Boolean(state.fieldErrors?.skinColor)}
+                    className={`h-10 ${state.fieldErrors?.skinColor ? "border-red-500 focus:ring-red-500" : ""}`}
+                  >
                     <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
                   <SelectContent>
@@ -267,15 +348,22 @@ export function AlunoEditScreen({ id }: AlunoEditScreenProps) {
                     ))}
                   </SelectContent>
                 </Select>
+                {state.fieldErrors?.skinColor && (
+                  <p id="skinColor-error" className="text-xs text-red-600">{state.fieldErrors.skinColor}</p>
+                )}
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="maritalStatusParents">Estado Civil dos Pais</Label>
+              <div className="space-y-2 min-w-0">
+                <Label htmlFor="maritalStatusParents">Estado Civil dos Pais{reqMark}</Label>
                 <Select
                   key={state.formData.maritalStatusParents}
                   value={state.formData.maritalStatusParents}
                   onValueChange={(v) => updateField("maritalStatusParents", v)}
                 >
-                  <SelectTrigger id="maritalStatusParents" className="h-10">
+                  <SelectTrigger
+                    id="maritalStatusParents"
+                    aria-invalid={Boolean(state.fieldErrors?.maritalStatusParents)}
+                    className={`h-10 ${state.fieldErrors?.maritalStatusParents ? "border-red-500 focus:ring-red-500" : ""}`}
+                  >
                     <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
                   <SelectContent>
@@ -286,6 +374,9 @@ export function AlunoEditScreen({ id }: AlunoEditScreenProps) {
                     ))}
                   </SelectContent>
                 </Select>
+                {state.fieldErrors?.maritalStatusParents && (
+                  <p id="maritalStatusParents-error" className="text-xs text-red-600">{state.fieldErrors.maritalStatusParents}</p>
+                )}
               </div>
             </div>
           </CardContent>
@@ -305,8 +396,8 @@ export function AlunoEditScreen({ id }: AlunoEditScreenProps) {
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <Label htmlFor="schoolState">Estado da Escola</Label>
+              <div className="space-y-2 min-w-0">
+                <Label htmlFor="schoolState">Estado da Escola{!isPrivatePlan && reqMark}</Label>
                 <Combobox
                   options={estados.map((est) => ({ value: est.nome, label: est.nome }))}
                   value={state.formData.schoolState}
@@ -317,9 +408,12 @@ export function AlunoEditScreen({ id }: AlunoEditScreenProps) {
                   placeholder="Selecione..."
                   searchPlaceholder="Buscar estado..."
                 />
+                {state.fieldErrors?.schoolState && (
+                  <p id="schoolState-error" className="text-xs text-red-600">{state.fieldErrors.schoolState}</p>
+                )}
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="schoolCity">Município da Escola</Label>
+              <div className="space-y-2 min-w-0">
+                <Label htmlFor="schoolCity">Município da Escola{!isPrivatePlan && reqMark}</Label>
                 <Combobox
                   options={schoolCities.map((city) => ({ value: city.nome, label: city.nome }))}
                   value={getMatchingCityName(state.formData.schoolCity, schoolCities)}
@@ -328,11 +422,14 @@ export function AlunoEditScreen({ id }: AlunoEditScreenProps) {
                   placeholder={loadingSchoolCities ? "Carregando..." : "Selecione..."}
                   searchPlaceholder="Buscar município..."
                 />
+                {state.fieldErrors?.schoolCity && (
+                  <p id="schoolCity-error" className="text-xs text-red-600">{state.fieldErrors.schoolCity}</p>
+                )}
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <Label htmlFor="schoolName">Unidade Escolar</Label>
+              <div className="space-y-2 min-w-0">
+                <Label htmlFor="schoolName">Unidade Escolar{!isPrivatePlan && reqMark}</Label>
                 <Combobox
                   options={schools?.map((school) => ({ value: school.name, label: school.name })) || []}
                   value={state.formData.schoolName}
@@ -345,15 +442,22 @@ export function AlunoEditScreen({ id }: AlunoEditScreenProps) {
                   placeholder={loadingSchools ? "Carregando..." : "Selecione..."}
                   searchPlaceholder="Buscar unidade escolar..."
                 />
+                {state.fieldErrors?.schoolName && (
+                  <p id="schoolName-error" className="text-xs text-red-600">{state.fieldErrors.schoolName}</p>
+                )}
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="serie">Série</Label>
+              <div className="space-y-2 min-w-0">
+                <Label htmlFor="serie">Série{reqMark}</Label>
                 <Select
                   key={state.formData.serie}
                   value={state.formData.serie}
                   onValueChange={(v) => updateField("serie", v)}
                 >
-                  <SelectTrigger id="serie" className="h-10">
+                  <SelectTrigger
+                    id="serie"
+                    aria-invalid={Boolean(state.fieldErrors?.serie)}
+                    className={`h-10 ${state.fieldErrors?.serie ? "border-red-500 focus:ring-red-500" : ""}`}
+                  >
                     <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
                   <SelectContent>
@@ -366,6 +470,9 @@ export function AlunoEditScreen({ id }: AlunoEditScreenProps) {
                     ))}
                   </SelectContent>
                 </Select>
+                {state.fieldErrors?.serie && (
+                  <p id="serie-error" className="text-xs text-red-600">{state.fieldErrors.serie}</p>
+                )}
               </div>
             </div>
           </CardContent>
@@ -531,6 +638,6 @@ export function AlunoEditScreen({ id }: AlunoEditScreenProps) {
         actionName="edição"
         route="/alunos"
       />
-    </main>
+    </div>
   );
 }

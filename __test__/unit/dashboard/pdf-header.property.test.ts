@@ -51,7 +51,7 @@ describe('Feature: modulo-3-3b-dashboard-por-plano, Property 8: O cabeçalho do 
             expect(fields[0].value).toBe(escapeHtml(expectedOwner));
           } else {
             expect(labels).not.toContain('Escola');
-            expect(labels[0]).toBe('Titular');
+            expect(labels[0]).toBe('Responsável');
             expect(fields[0].value).toBe(escapeHtml(expectedOwner));
           }
 

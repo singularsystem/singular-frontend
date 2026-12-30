@@ -108,7 +108,7 @@ export function PlanBlockProvider({ children }: { children: React.ReactNode }) {
         <div
           role="alert"
           data-testid="trial-quota-exceeded-banner"
-          className="fixed bottom-4 right-4 z-50 max-w-md rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-brand-navy shadow-lg"
+          className="fixed bottom-16 left-3 right-3 sm:bottom-20 sm:right-4 sm:left-auto z-50 sm:max-w-md rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-brand-navy shadow-lg"
         >
           <div className="flex items-start justify-between gap-3">
             <p className="leading-relaxed">

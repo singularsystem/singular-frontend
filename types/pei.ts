@@ -59,6 +59,26 @@ import {
   questionsMatematica8Ano,
   questionsMatematica9Ano,
 } from "@/lib/pei-matematica";
+import {
+  questionsCiencias1EM,
+  questionsCiencias2EM,
+  questionsCiencias3EM,
+  questionsGeografia1EM,
+  questionsGeografia2EM,
+  questionsGeografia3EM,
+  questionsHistoria1EM,
+  questionsHistoria2EM,
+  questionsHistoria3EM,
+  questionsIngles1EM,
+  questionsIngles2EM,
+  questionsIngles3EM,
+  questionsLinguaPortuguesa1EM,
+  questionsLinguaPortuguesa2EM,
+  questionsLinguaPortuguesa3EM,
+  questionsMatematica1EM,
+  questionsMatematica2EM,
+  questionsMatematica3EM,
+} from "@/lib/pei-ensino-medio";
 import { StudentSummary } from "./aluno";
 import { ProfessionalSummary } from "./usuario";
 
@@ -200,7 +220,30 @@ export const ORDEM_SERIES = [
   "7º Ano",
   "8º Ano",
   "9º Ano",
+  "1º Ano - Ensino Médio",
+  "2º Ano - Ensino Médio",
+  "3º Ano - Ensino Médio",
 ];
+
+const LEGACY_LP1_BNCC_MAP: Record<string, string> = {
+  lp1_leitura_1: "EF01LP16",
+  lp1_escrita_1: "EF01LP02",
+  lp1_analise_1: "EF01LP07",
+  lp1_oralidade_1: "EF15LP09",
+  lp1_vida_cotidiana_1: "EF01LP17",
+  lp1_artistico_literario_1: "EF01LP25",
+};
+
+export function formatBnccCode(key?: string | null): string | null {
+  if (!key) return null;
+  const trimmed = key.trim();
+  if (!trimmed) return null;
+  if (LEGACY_LP1_BNCC_MAP[trimmed]) return LEGACY_LP1_BNCC_MAP[trimmed];
+  if (/^(EF\d{2}[A-Z]{2}\d{2}|EM13[A-Z]{2,3}\d{2,3})$/i.test(trimmed)) {
+    return trimmed.toUpperCase();
+  }
+  return null;
+}
 
 const DISCIPLINAS = [
   "Ciências",
@@ -305,5 +348,29 @@ export const disciplinasDisponiveis = {
     História: questionsHistoria9Ano,
     Geografia: questionsGeografia9Ano,
     Inglês: questionsIngles9Ano,
+  },
+  "1º Ano - Ensino Médio": {
+    "Língua Portuguesa": questionsLinguaPortuguesa1EM,
+    Matemática: questionsMatematica1EM,
+    Ciências: questionsCiencias1EM,
+    História: questionsHistoria1EM,
+    Geografia: questionsGeografia1EM,
+    Inglês: questionsIngles1EM,
+  },
+  "2º Ano - Ensino Médio": {
+    "Língua Portuguesa": questionsLinguaPortuguesa2EM,
+    Matemática: questionsMatematica2EM,
+    Ciências: questionsCiencias2EM,
+    História: questionsHistoria2EM,
+    Geografia: questionsGeografia2EM,
+    Inglês: questionsIngles2EM,
+  },
+  "3º Ano - Ensino Médio": {
+    "Língua Portuguesa": questionsLinguaPortuguesa3EM,
+    Matemática: questionsMatematica3EM,
+    Ciências: questionsCiencias3EM,
+    História: questionsHistoria3EM,
+    Geografia: questionsGeografia3EM,
+    Inglês: questionsIngles3EM,
   },
 };
