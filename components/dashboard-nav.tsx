@@ -51,7 +51,7 @@ export interface NavMenuItem {
 
 export const MENU_ITEMS: NavMenuItem[] = [
   {
-    title: "Dashboard",
+    title: "Painel Geral",
     href: "/dashboard",
     icon: Home,
     feature: "dashboard",

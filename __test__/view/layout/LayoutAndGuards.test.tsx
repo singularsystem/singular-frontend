@@ -217,4 +217,31 @@ describe("Layout e Guards (Task 9.5)", () => {
     global.fetch = originalFetch;
     void useRealAuth;
   });
+
+  it("LayoutWithSidebar renders skip link targeting #main-content on authenticated routes", async () => {
+    mockPathname = "/dashboard";
+    mockAuthValue = {
+      token: "valid-token",
+      isAuthenticated: true,
+      isLoading: false,
+      user: { id: "u1", roles: ["Teacher"] },
+      logout: jest.fn(),
+      fetchUser: jest.fn(),
+    };
+
+    const { container } = render(
+      <LayoutWithSidebar>
+        <div data-testid="dash-content">Painel</div>
+      </LayoutWithSidebar>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("dash-content")).toBeTruthy();
+    });
+
+    const skipLink = container.querySelector('a[href="#main-content"]');
+    expect(skipLink).not.toBeNull();
+    expect(skipLink?.textContent).toBe("Pular para o conteúdo principal");
+    expect(container.querySelector("main#main-content")).not.toBeNull();
+  });
 });

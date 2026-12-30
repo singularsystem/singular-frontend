@@ -34,7 +34,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/auth-context";
-import { formatOptionalText, useAlunosWrite } from "@/source/view-model/plan";
+import { useAlunosWrite } from "@/source/view-model/plan";
 import { getDocumentTypeLabel } from "../../../model/entities/alunos/AlunoEntity";
 import { DetalhesEstudanteCard } from "../../components/alunos/DetalhesEstudanteCard";
 import { GuardianConsentSection } from "../../components/privacy/GuardianConsentSection";
@@ -283,10 +283,10 @@ export function AlunoDetailsScreen({ id }: AlunoDetailsScreenProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-12">
               <div className="space-y-1.5">
                 <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-widest">
-                  Escola
+                  Unidade escolar
                 </span>
                 <p className="text-slate-800 font-semibold text-sm md:text-base leading-relaxed">
-                  {formatOptionalText(aluno.schoolName)}
+                  {aluno.schoolName?.trim() || "Não informado"}
                 </p>
               </div>
               <div className="space-y-1.5">
