@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
-import { Check, Copy, ShieldAlert, ShieldCheck, KeyRound, RefreshCw } from "lucide-react";
+import { Check, Copy, ShieldAlert, ShieldCheck, KeyRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,7 +21,6 @@ import { buildAuthHeaders, COOKIE_SESSION_TOKEN } from "@/lib/auth-headers";
 interface MfaStatus {
   twoFactorEnabled: boolean;
   isMandatoryForUser: boolean;
-  recoveryCodesLeft: number;
 }
 
 interface MfaSetup {
@@ -40,7 +39,6 @@ export function MfaSecuritySection() {
   const [setup, setSetup] = useState<MfaSetup | null>(null);
   const [verifyCode, setVerifyCode] = useState("");
   const [disablePassword, setDisablePassword] = useState("");
-  const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [copiedKey, setCopiedKey] = useState(false);
 
@@ -91,7 +89,6 @@ export function MfaSecuritySection() {
         throw new Error(body?.message || "Falha ao iniciar configuração 2FA.");
       }
       setSetup(body.data as MfaSetup);
-      setRecoveryCodes(null);
     } catch (err) {
       toast({
         variant: "destructive",
@@ -120,7 +117,6 @@ export function MfaSecuritySection() {
       }
       setSetup(null);
       setVerifyCode("");
-      setRecoveryCodes(body?.data?.recoveryCodes ?? []);
       if (user && body?.data?.tokenExpiration) {
         login(COOKIE_SESSION_TOKEN, body.data.tokenExpiration, {
           ...user,
@@ -134,46 +130,13 @@ export function MfaSecuritySection() {
       toast({
         title: "2FA ativado",
         description:
-          "Guarde os códigos de recuperação em um local seguro — eles são exibidos apenas uma vez.",
+          "Sua conta agora está protegida com autenticação em dois fatores.",
       });
     } catch (err) {
       toast({
         variant: "destructive",
         title: "Erro",
         description: err instanceof Error ? err.message : "Falha ao ativar 2FA.",
-      });
-    } finally {
-      setIsBusy(false);
-    }
-  }
-
-  async function handleRegenerateCodes() {
-    if (!token) return;
-    setIsBusy(true);
-    try {
-      const res = await fetch(`${apiUrl}/api/v1/users/mfa/recovery-codes`, {
-        method: "POST",
-        credentials: "include",
-        headers: buildAuthHeaders(token),
-      });
-      const body = await res.json().catch(() => null);
-      if (!res.ok || !body?.success) {
-        throw new Error(body?.message || "Falha ao gerar novos códigos.");
-      }
-      setRecoveryCodes(body?.data?.recoveryCodes ?? []);
-      if (user && body?.data?.tokenExpiration) {
-        login(COOKIE_SESSION_TOKEN, body.data.tokenExpiration, user);
-      }
-      await loadStatus(COOKIE_SESSION_TOKEN);
-      toast({
-        title: "Códigos regenerados",
-        description: "Os códigos anteriores foram invalidados.",
-      });
-    } catch (err) {
-      toast({
-        variant: "destructive",
-        title: "Erro",
-        description: err instanceof Error ? err.message : "Erro ao regenerar códigos.",
       });
     } finally {
       setIsBusy(false);
@@ -196,7 +159,6 @@ export function MfaSecuritySection() {
         throw new Error(body?.message || "Falha ao desativar 2FA.");
       }
       setDisablePassword("");
-      setRecoveryCodes(null);
       await loadStatus(COOKIE_SESSION_TOKEN);
       await fetchUser(COOKIE_SESSION_TOKEN);
       toast({ title: "2FA desativado" });
@@ -323,42 +285,12 @@ export function MfaSecuritySection() {
           </form>
         )}
 
-        {recoveryCodes && recoveryCodes.length > 0 && (
-          <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 space-y-2">
-            <p className="text-sm font-semibold text-amber-900">
-              Códigos de recuperação (exibidos apenas uma vez)
-            </p>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 font-mono text-xs">
-              {recoveryCodes.map((code) => (
-                <code
-                  key={code}
-                  className="rounded bg-white border px-2 py-1 text-center select-all"
-                >
-                  {code}
-                </code>
-              ))}
-            </div>
-          </div>
-        )}
-
         {status?.twoFactorEnabled && (
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span>
-                Códigos de recuperação restantes:{" "}
-                <strong>{status.recoveryCodesLeft}</strong>
-              </span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={isBusy}
-                onClick={() => void handleRegenerateCodes()}
-              >
-                <RefreshCw className="h-4 w-4 mr-1" />
-                Regenerar códigos
-              </Button>
-            </div>
+            <p className="text-xs text-muted-foreground">
+              Caso perca acesso ao aplicativo autenticador, entre em contato com
+              o suporte.
+            </p>
 
             {status.isMandatoryForUser ? (
               <p className="text-xs text-muted-foreground">

@@ -59,7 +59,6 @@ function LoginContent() {
   const [resendDialogOpen, setResendDialogOpen] = useState(false);
   const [mfaChallengeToken, setMfaChallengeToken] = useState<string | null>(null);
   const [mfaCode, setMfaCode] = useState("");
-  const [mfaRecoveryCode, setMfaRecoveryCode] = useState("");
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
@@ -145,7 +144,7 @@ function LoginContent() {
           toast({
             title: "Verificação em dois fatores",
             description:
-              "Informe o código de 6 dígitos do seu aplicativo autenticador ou um código de recuperação.",
+              "Informe o código de 6 dígitos do seu aplicativo autenticador.",
           });
           return;
         }
@@ -280,8 +279,7 @@ function LoginContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           challengeToken: mfaChallengeToken,
-          code: mfaCode.trim() || undefined,
-          recoveryCode: mfaRecoveryCode.trim() || undefined,
+          code: mfaCode.trim(),
         }),
       });
       const result = await response.json().catch(() => null);
@@ -349,22 +347,16 @@ function LoginContent() {
                     value={mfaCode}
                     onChange={(e) => setMfaCode(e.target.value)}
                     disabled={isLoading}
+                    required
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="mfaRecoveryCode">Ou código de recuperação</Label>
-                  <Input
-                    id="mfaRecoveryCode"
-                    placeholder="XXXX-XXXX"
-                    value={mfaRecoveryCode}
-                    onChange={(e) => setMfaRecoveryCode(e.target.value)}
-                    disabled={isLoading}
-                  />
-                </div>
+                <p className="text-xs text-muted-foreground text-center">
+                  Perdeu acesso ao autenticador? Entre em contato com o suporte.
+                </p>
                 <Button
                   type="submit"
                   className="w-full bg-brand-orange hover:bg-brand-orange-dark text-brand-navy font-semibold shadow-md"
-                  disabled={isLoading || (!mfaCode.trim() && !mfaRecoveryCode.trim())}
+                  disabled={isLoading || mfaCode.trim().length !== 6}
                 >
                   {isLoading ? "Verificando..." : "Confirmar 2FA"}
                 </Button>
@@ -375,7 +367,6 @@ function LoginContent() {
                   onClick={() => {
                     setMfaChallengeToken(null);
                     setMfaCode("");
-                    setMfaRecoveryCode("");
                   }}
                 >
                   Voltar para o login
